@@ -1,7 +1,9 @@
 import sys, json
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8123/"
+import os
+BASE = os.environ.get("BASE_URL", "http://localhost:8123/")
+PREFIX = os.environ.get("SHOT_PREFIX", "opic")
 SHOTS = []
 
 STRONG = ("I live in an apartment in a quiet residential area, about twenty minutes from the city center. "
@@ -40,13 +42,14 @@ def main():
         pg.on("requestfailed", lambda r: failed.append(f"{r.url} :: {r.failure}"))
 
         pg.goto(BASE, wait_until="networkidle")
+        pg.add_style_tag(content=".topbar{position:static !important}")
         print("TITLE:", pg.title())
         print("H1:", pg.inner_text("h1").replace("\n", " / "))
         print("QDB count:", pg.evaluate("QDB.length"))
         print("cats:", pg.evaluate("""() => { const o={}; QDB.forEach(q=>o[q.cat]=(o[q.cat]||0)+1); return o; }"""))
         print("survey chips:", pg.locator("#surveyChips .chip").count())
         print("grade cards:", pg.locator("#gradeGrid .grade-card").count())
-        pg.screenshot(path="../browser/opic-home-1440.png", full_page=False)
+        pg.screenshot(path=f"../browser/{PREFIX}-home-1440.png", full_page=False)
         SHOTS.append("../browser/opic-home-1440.png")
 
         # start exam (default IM3, 15 questions)
@@ -54,7 +57,7 @@ def main():
         pg.wait_for_selector("#view-exam:not([hidden])")
         total = pg.inner_text("#qTotal")
         print("EXAM total:", total, "| timer:", pg.inner_text("#timerText"))
-        pg.screenshot(path="../browser/opic-exam-1440.png")
+        pg.screenshot(path=f"../browser/{PREFIX}-exam-1440.png")
         SHOTS.append("../browser/opic-exam-1440.png")
 
         # replay limit test
@@ -94,7 +97,7 @@ def main():
         print("domain rows:", pg.locator("#domainList .domain").count())
         print("qlist items:", pg.locator("#qlist .qi").count())
         print("gap items:", pg.locator("#gapList li").count())
-        pg.screenshot(path="../browser/opic-result-1440.png", full_page=True)
+        pg.screenshot(path=f"../browser/{PREFIX}-result-1440.png", full_page=True)
         SHOTS.append("../browser/opic-result-1440.png")
 
         # self-check click updates score
@@ -122,9 +125,10 @@ def main():
         pg2.on("console", lambda m: errors.append(f"[m.console.{m.type}] {m.text}") if m.type == "error" else None)
         pg2.on("pageerror", lambda e: errors.append(f"[m.pageerror] {e}"))
         pg2.goto(BASE, wait_until="networkidle")
+        pg2.add_style_tag(content=".topbar{position:static !important}")
         ov2 = pg2.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         print("mobile overflow px:", ov2)
-        pg2.screenshot(path="../browser/opic-home-390.png", full_page=False)
+        pg2.screenshot(path=f"../browser/{PREFIX}-home-390.png", full_page=False)
         SHOTS.append("../browser/opic-home-390.png")
 
         # drill mode: roleplay combo
@@ -143,13 +147,13 @@ def main():
         pg2.wait_for_timeout(400)
         print("drill feedback visible:", not pg2.is_hidden("#drillFeedback"))
         print("drill feedback head:", pg2.inner_text("#drillFeedback h3"))
-        pg2.screenshot(path="../browser/opic-drill-390.png", full_page=True)
+        pg2.screenshot(path=f"../browser/{PREFIX}-drill-390.png", full_page=True)
         SHOTS.append("../browser/opic-drill-390.png")
         pg2.click("#drillFinishBtn")
         pg2.wait_for_selector("#view-result:not([hidden])", timeout=8000)
         pg2.wait_for_timeout(300)
         print("mobile result band:", pg2.inner_text("#bandText"))
-        pg2.screenshot(path="../browser/opic-result-390.png", full_page=True)
+        pg2.screenshot(path=f"../browser/{PREFIX}-result-390.png", full_page=True)
         SHOTS.append("../browser/opic-result-390.png")
         print("mobile result overflow:", pg2.evaluate("document.documentElement.scrollWidth - window.innerWidth"))
         ctx2.close()
