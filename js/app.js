@@ -528,15 +528,15 @@
     $('#qNow').textContent = S.idx + 1;
     $('#qCat').textContent = CAT_LABEL[q.cat] || q.cat;
     $('#qFn').textContent = q.cat === 'roleplay'
-      ? (RP_SUB[q.id] === 'ask' ? '질문하기 3~4개' : RP_SUB[q.id] === 'solve' ? '문제해결' : '대안제시')
+      ? ((q.sub || RP_SUB[q.id]) === 'ask' ? '질문하기 3~4개' : (q.sub || RP_SUB[q.id]) === 'solve' ? '문제해결' : '대안제시')
       : (FN_LABEL[q.fn] || q.fn);
     $('#qLevel').textContent = '목표 ' + S.target;
     $('#qText').textContent = q.q;
     $('#qKo').textContent = q.ko;
     $('#qTip').textContent = q.fn === '롤플레이'
-      ? (RP_SUB[q.id] === 'ask'
+      ? ((q.sub || RP_SUB[q.id]) === 'ask'
         ? `질문하기 유형입니다. 최소 ${q.asks || 3}개의 완전한 의문문을 만들어 물어보세요. (Who/What/When/How much/Is there …)`
-        : RP_SUB[q.id] === 'solve'
+        : (q.sub || RP_SUB[q.id]) === 'solve'
           ? '문제해결 유형입니다. ① 사실 설명 → ② 내 요청 → ③ 해결되지 않을 때의 대안 순서로 말하세요.'
           : '대안제시 유형입니다. 대안 2~3개를 제시하고 마지막에 하나를 추천하며 선택을 요청하세요.')
       : `${FUNCTION_LIB[q.fn] ? FUNCTION_LIB[q.fn].intent : ''} 목표 ${S.target} 기준 ${GRADE_MAP[S.target].words}단어 이상.`;
@@ -827,7 +827,7 @@
     } else if (q.fn === '비교') {
       reqRatio = Math.min(1, uniqHits(low, COMPARE_MARKERS) / 3);
     } else if (q.fn === '롤플레이') {
-      const sub = RP_SUB[q.id];
+      const sub = q.sub || RP_SUB[q.id];
       const qMarks = (text.match(/\?/g) || []).length;
       if (sub === 'ask') {
         reqRatio = Math.min(1, Math.min(qMarks, q.asks || 3) / (q.asks || 3));
@@ -917,7 +917,7 @@
     if (uniqHits(low, REASON_MARKERS) === 0) notes.push('이유 표현이 없습니다 — because / since 로 근거를 붙이세요');
     if (uniqHits(low, EXAMPLE_MARKERS) === 0) notes.push('예시가 없습니다 — for example / for instance / such as 로 구체화하세요');
     if (uniqHits(low, CONNECTORS) < 2) notes.push('연결어가 부족합니다 — actually, honestly, overall 같은 담화 표지를 넣어 보세요');
-    if (q.fn === '롤플레이' && RP_SUB[q.id] === 'ask' && (text.match(/\?/g) || []).length < (q.asks || 3)) {
+    if (q.fn === '롤플레이' && (q.sub || RP_SUB[q.id]) === 'ask' && (text.match(/\?/g) || []).length < (q.asks || 3)) {
       notes.push(`질문이 ${(text.match(/\?/g) || []).length}개입니다 — 최소 ${q.asks || 3}개의 의문문이 필요합니다`);
     }
     if (vocHits.length) notes.push('주제 어휘 사용: ' + vocHits.slice(0, 4).join(', '));
