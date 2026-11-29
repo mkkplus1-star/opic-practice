@@ -1,19 +1,56 @@
 /* ============================================================
    OPIc 실전 모의고사 · 등급별 분석 연습기
    100% 자체 제작 오리지널 질문 DB (특정 학원·ACTFL 유료 문항 미사용)
+   구성: 목표 등급 기준(IL 포함 6단계) · 실제 시험 6파트 Background Survey ·
+        주제 매칭 출제용 TOPIC_FALLBACK · 과제 유형별 등급 표현 · 질문 DB
    ============================================================ */
 
-/* ---------- 목표 등급 기준 (ACTFL / OPIc 공개 기술 기준 요약) ---------- */
+/* ---------- 목표 등급 기준 (ACTFL / OPIc 공개 기술 기준 요약) ----------
+   IL: 일상 소재를 짧은 문장 3~4개로 답하는 단계.
+   NH: 단어·외운 표현 수준. 결과 화면에서 'NH~IL' 구간으로만 표시한다. */
 const GRADES = [
+  {
+    id: 'NH',
+    label: 'NH',
+    sub: 'Novice High · 초급 상',
+    words: 15,
+    wpm: 40,
+    sentences: 2,
+    desc: '외운 표현과 짧은 문장 한두 개로 답한다. 단어만 나열하면 여기서 멈춘다.',
+    req: [
+      '질문의 핵심 단어를 골라 15~20단어로 답한다',
+      '외운 문장 1~2개(I like …, It is …)로 완전한 문장을 만든다',
+      'Yes/No 뒤에 이유 한 문장을 더 붙인다',
+      '모르면 Well, I am not sure, but … 로 시작해 아는 것만 말한다'
+    ],
+    warn: '단어만 나열하거나(Yes. Good. Very nice.) 침묵하면 NH다. 문장 하나를 끝까지 만드는 것이 목표.'
+  },
+  {
+    id: 'IL',
+    label: 'IL',
+    sub: 'Intermediate Low · 중하',
+    words: 30,
+    wpm: 55,
+    sentences: 3,
+    desc: '익숙한 소재라면 짧은 문장 3~4개로 답한다. 질문마다 한 문장에서 멈추면 여기에 머문다.',
+    req: [
+      '질문 하나에 완전한 문장 3문장 이상으로 답한다 (30초 분량)',
+      '한 문장 뒤에 and / because / so 로 문장을 하나씩 더 붙인다',
+      '현재 시제는 현재로, 경험은 과거로 — 한 답변 안에서 섞지 않는다',
+      '외운 표현 2개(There is …, I usually …)를 자연스럽게 붙인다'
+    ],
+    warn: '단어만 나열하면 NH, 질문마다 한 문장으로 끝내면 IL에서 올라가지 못한다.'
+  },
   {
     id: 'IM1',
     label: 'IM1',
     sub: 'Intermediate Mid 1',
     words: 40,
     wpm: 70,
+    sentences: 4,
     desc: '문장으로 답할 수 있지만 주제가 넓어지면 끊긴다.',
     req: [
-      '질문 하나에 3~5문장으로 답한다',
+      '질문 하나에 4~5문장으로 답한다',
       '현재 시제 중심의 짧은 문장을 정확히 만든다',
       '외운 표현 2~3개를 자연스럽게 붙인다',
       '말이 막혀도 침묵 대신 필러(well, you know)를 쓴다'
@@ -26,9 +63,10 @@ const GRADES = [
     sub: 'Intermediate Mid 2',
     words: 55,
     wpm: 80,
+    sentences: 5,
     desc: '익숙한 주제라면 이유와 예를 붙여 문단으로 말한다.',
     req: [
-      '문항당 50단어 이상, 5~7문장으로 답한다',
+      '문항당 55단어 이상, 5~7문장으로 답한다',
       'because / for example 로 이유와 예를 붙인다',
       '과거 경험을 과거 시제로 끝까지 유지한다',
       '연결어 2개 이상(actually, so, but, also)을 쓴다'
@@ -41,6 +79,7 @@ const GRADES = [
     sub: 'Intermediate High 진입 구간',
     words: 75,
     wpm: 90,
+    sentences: 7,
     desc: '대부분의 주제에서 문단 단위로, 구체적 근거와 함께 말한다.',
     req: [
       '문항당 75단어 이상, 7~9문장으로 답한다',
@@ -56,6 +95,7 @@ const GRADES = [
     sub: 'Intermediate High',
     words: 100,
     wpm: 100,
+    sentences: 9,
     desc: '여러 문장을 엮어 설명·서사·비교를 스스로 구성한다.',
     req: [
       '문항당 100단어 이상, 9문장 이상으로 답한다',
@@ -71,6 +111,7 @@ const GRADES = [
     sub: 'Advanced Low',
     words: 130,
     wpm: 110,
+    sentences: 10,
     desc: '복잡한 주제를 논리적으로 길게 전개하고 뉘앙스를 조절한다.',
     req: [
       '문항당 130단어 이상, 10문장 이상으로 답한다',
@@ -82,36 +123,161 @@ const GRADES = [
   }
 ];
 
-/* ---------- 백그라운드 서베이 (실제 오픽 서베이 구조 축약) ---------- */
+/* ---------- Background Survey (실제 OPIc 6파트 구조) ----------
+   Part 1 현재 분야·직업 + 학생/수강 여부 (각 1개)
+   Part 2 거주 형태 (1개)
+   Part 3~6 여가·취미·운동·휴가/출장 → 합계 12개 이상 (실제 시험과 동일 규칙)
+   item.topics 는 출제 매칭에 쓰는 주제 태그다. */
+const SURVEY_MIN_TOTAL = 12;
+
 const SURVEY = [
-  { id: 'home',     label: '거주지',        icon: '🏠', hint: '집·동네·이사' },
-  { id: 'work',     label: '직장',          icon: '💼', hint: '업무·동료·회사' },
-  { id: 'school',   label: '학생',          icon: '🎓', hint: '전공·수업·학교' },
-  { id: 'hobby',    label: '취미/여가',     icon: '🎨', hint: '관심사·주말 활동' },
-  { id: 'exercise', label: '운동',          icon: '🏃', hint: '헬스·러닝·구기' },
-  { id: 'travel',   label: '휴가/여행',     icon: '✈️', hint: '국내·해외·휴가' },
-  { id: 'food',     label: '음식/외식',     icon: '🍽️', hint: '요리·맛집' },
-  { id: 'shopping', label: '쇼핑',          icon: '🛍️', hint: '온라인·오프라인' },
-  { id: 'music',    label: '음악',          icon: '🎧', hint: '장르·공연' },
-  { id: 'movie',    label: '영화/공연',     icon: '🎬', hint: '영화관·넷플릭스' }
+  {
+    id: 'p1', part: 1, block: 'field', title: '현재 분야 / 직업',
+    intro: '어느 분야에 종사하고 있나요?', type: 'single',
+    note: '직장·업무 콤보가 열립니다. 부담스러우면 “일 경험 없음”을 고르세요.',
+    items: [
+      { id: 'office',    label: '사무·관리직',            icon: '🏢', topics: ['work'] },
+      { id: 'pro',       label: '전문직 (의료·법률·회계)', icon: '🧑‍⚕️', topics: ['work'] },
+      { id: 'eng',       label: '엔지니어링·IT',          icon: '⚙️', topics: ['work'] },
+      { id: 'self',      label: '자영업·사업',            icon: '🏪', topics: ['work'] },
+      { id: 'teacher',   label: '교사·교육',              icon: '🏫', topics: ['school', 'work'] },
+      { id: 'nowork',    label: '일 경험 없음',           icon: '🙅', topics: [] }
+    ]
+  },
+  {
+    id: 'p1b', part: 1, block: 'student', step: 2, title: '학생 / 최근 수강 여부',
+    intro: '현재 학생인가요? 아니라면 최근 수강 시기는?', type: 'single',
+    note: '학생을 고르면 전공·수업 주제가 열립니다.',
+    items: [
+      { id: 'student', label: '현재 학생',              icon: '🎓', topics: ['school'] },
+      { id: 'recent',  label: '최근 5년 내 수강',       icon: '📚', topics: ['school'] },
+      { id: 'old',     label: '수강 후 5년 이상 지남',  icon: '🕰️', topics: [] },
+      { id: 'never',   label: '수강 경험 없음',         icon: '🚫', topics: [] }
+    ]
+  },
+  {
+    id: 'p2', part: 2, block: 'housing', title: '거주 형태',
+    intro: '현재 어디에 살고 있나요?', type: 'single',
+    note: '집 묘사 콤보와 가족·룸메이트 파생 질문이 여기서 갈립니다.',
+    items: [
+      { id: 'alone',    label: '개인 주택·아파트에 홀로 거주', icon: '🏠', topics: ['home'] },
+      { id: 'family',   label: '가족과 함께 거주',             icon: '👨‍👩‍👧', topics: ['home', 'family'] },
+      { id: 'roommate', label: '룸메이트와 함께',              icon: '🛋️', topics: ['home', 'roommate'] },
+      { id: 'dorm',     label: '기숙사·단체 숙소',             icon: '🏫', topics: ['home', 'dorm'] }
+    ]
+  },
+  {
+    id: 'p3', part: 3, block: 'leisure', title: '여가 활동', type: 'multi', min: 2,
+    note: '2개 이상 · 실제 시험에서 가장 많이 출제되는 파트',
+    items: [
+      { id: 'movie',      label: '영화 보기',            icon: '🎬', topics: ['movie'] },
+      { id: 'performance',label: '공연 보기',            icon: '🎭', topics: ['performance', 'movie'] },
+      { id: 'concert',    label: '콘서트 보기',          icon: '🎤', topics: ['concert', 'music'] },
+      { id: 'museum',     label: '박물관·미술관 가기',   icon: '🖼️', topics: ['museum'] },
+      { id: 'park',       label: '공원 가기',            icon: '🌳', topics: ['park'] },
+      { id: 'beach',      label: '해변 가기',            icon: '🏖️', topics: ['beach'] },
+      { id: 'cafe',       label: '카페·커피전문점 가기', icon: '☕', topics: ['cafe', 'food'] },
+      { id: 'camping',    label: '캠핑 가기',            icon: '⛺', topics: ['camping'] },
+      { id: 'game',       label: '게임하기',             icon: '🎮', topics: ['game'] },
+      { id: 'shopping',   label: '쇼핑하기',             icon: '🛍️', topics: ['shopping'] },
+      { id: 'sportsview', label: '스포츠 경기 관람',     icon: '⚾', topics: ['sportsview', 'exercise'] },
+      { id: 'drive',      label: '드라이브하기',         icon: '🚗', topics: ['drive', 'travel'] },
+      { id: 'volunteer',  label: '자원봉사하기',         icon: '🤝', topics: ['volunteer'] },
+      { id: 'interior',   label: '집 꾸미기',            icon: '🪴', topics: ['interior', 'home'] }
+    ]
+  },
+  {
+    id: 'p4', part: 4, block: 'hobby', title: '취미 / 관심사', type: 'multi', min: 1,
+    note: '1개 이상 · 실제로는 평균 2개만 고릅니다',
+    items: [
+      { id: 'music',       label: '음악 감상',       icon: '🎧', topics: ['music'] },
+      { id: 'instrument',  label: '악기 연주',       icon: '🎹', topics: ['instrument', 'music'] },
+      { id: 'singing',     label: '노래 부르기',     icon: '🎙️', topics: ['singing', 'music'] },
+      { id: 'reading',     label: '독서',            icon: '📖', topics: ['reading'] },
+      { id: 'cooking',     label: '요리하기',        icon: '🍳', topics: ['cooking', 'food'] },
+      { id: 'photography', label: '사진 찍기',       icon: '📷', topics: ['photography'] },
+      { id: 'writing',     label: '글쓰기',          icon: '✍️', topics: ['writing'] },
+      { id: 'drawing',     label: '그림 그리기',     icon: '🎨', topics: ['drawing'] },
+      { id: 'pet',         label: '반려동물 기르기', icon: '🐶', topics: ['pet'] },
+      { id: 'stock',       label: '주식 투자',       icon: '📈', topics: ['stock', 'issue'] },
+      { id: 'dance',       label: '춤추기',          icon: '💃', topics: ['dance', 'music'] },
+      { id: 'gardening',   label: '식물·텃밭 가꾸기', icon: '🌱', topics: ['gardening', 'home'] }
+    ]
+  },
+  {
+    id: 'p5', part: 5, block: 'exercise', title: '운동', type: 'multi', min: 1,
+    note: '1개 이상 · “운동을 전혀 하지 않음”도 선택 가능',
+    items: [
+      { id: 'jogging',  label: '조깅',          icon: '🏃', topics: ['jogging', 'park'] },
+      { id: 'walking',  label: '걷기',          icon: '🚶', topics: ['walking', 'park'] },
+      { id: 'gym',      label: '헬스',          icon: '🏋️', topics: ['gym'] },
+      { id: 'swimming', label: '수영',          icon: '🏊', topics: ['swimming'] },
+      { id: 'cycling',  label: '자전거',        icon: '🚴', topics: ['cycling', 'park'] },
+      { id: 'hiking',   label: '등산·트레킹',   icon: '⛰️', topics: ['hiking'] },
+      { id: 'golf',     label: '골프',          icon: '⛳', topics: ['golf'] },
+      { id: 'yoga',     label: '요가·필라테스', icon: '🧘', topics: ['yoga'] },
+      { id: 'soccer',   label: '축구',          icon: '⚽', topics: ['soccer'] },
+      { id: 'badminton',label: '배드민턴',      icon: '🏸', topics: ['badminton'] },
+      { id: 'tennis',   label: '테니스',        icon: '🎾', topics: ['tennis'] },
+      { id: 'noexercise', label: '운동을 전혀 하지 않음', icon: '🛌', topics: ['noexercise'] }
+    ]
+  },
+  {
+    id: 'p6', part: 6, block: 'vacation', title: '휴가 / 출장', type: 'multi', min: 1,
+    note: '1개 이상 · 여행 경험담 콤보가 여기서 나옵니다',
+    items: [
+      { id: 'trip_domestic',  label: '국내 여행',        icon: '🚆', topics: ['trip_domestic', 'travel'] },
+      { id: 'trip_overseas',  label: '해외 여행',        icon: '✈️', topics: ['trip_overseas', 'travel'] },
+      { id: 'staycation',     label: '집에서 보내는 휴가', icon: '🏡', topics: ['staycation', 'home'] },
+      { id: 'biz_domestic',   label: '국내 출장',        icon: '💼', topics: ['biz', 'work'] },
+      { id: 'biz_overseas',   label: '해외 출장',        icon: '🌏', topics: ['biz_overseas', 'biz', 'travel'] }
+    ]
+  }
 ];
+
+/* 주제 → 대체 주제 체인 (세부 항목에 질문이 부족할 때 넓은 주제로 내려간다) */
+const TOPIC_FALLBACK = {
+  movie: ['movie'], performance: ['performance', 'movie', 'music'],
+  concert: ['concert', 'music', 'performance'], museum: ['museum'],
+  park: ['park', 'hobby', 'exercise'], beach: ['beach', 'travel', 'hobby'],
+  cafe: ['cafe', 'food', 'hobby'], camping: ['camping', 'travel'],
+  game: ['game', 'hobby'], shopping: ['shopping'], sportsview: ['sportsview', 'exercise'],
+  drive: ['drive', 'travel'], volunteer: ['volunteer', 'hobby'], interior: ['interior', 'home'],
+  music: ['music'], instrument: ['instrument', 'music'], singing: ['singing', 'music'],
+  reading: ['reading', 'hobby'], cooking: ['cooking', 'food'], photography: ['photography', 'hobby'],
+  writing: ['writing', 'hobby'], drawing: ['drawing', 'hobby'], pet: ['pet', 'hobby'],
+  stock: ['stock', 'issue'], dance: ['dance', 'music'], gardening: ['gardening', 'home'],
+  jogging: ['jogging', 'exercise', 'park'], walking: ['walking', 'exercise', 'park'],
+  gym: ['gym', 'exercise'], swimming: ['swimming', 'exercise'], cycling: ['cycling', 'exercise'],
+  hiking: ['hiking', 'exercise'], golf: ['golf', 'exercise'], yoga: ['yoga', 'exercise'],
+  soccer: ['soccer', 'exercise'], badminton: ['badminton', 'exercise'], tennis: ['tennis', 'exercise'],
+  noexercise: ['noexercise', 'exercise'],
+  trip_domestic: ['trip_domestic', 'travel'], trip_overseas: ['trip_overseas', 'travel'],
+  staycation: ['staycation', 'home'], biz: ['biz', 'work'], biz_overseas: ['biz_overseas', 'biz', 'travel'],
+  home: ['home'], family: ['home'], roommate: ['home'], dorm: ['home'],
+  work: ['work'], school: ['school'], intro: ['intro'], exercise: ['exercise'], hobby: ['hobby']
+};
 
 /* ---------- 집중 연습 콤보 ---------- */
 const COMBOS = [
-  { id: 'home',     label: '집/동네',        cats: ['home'],                  desc: '거주지 묘사 · 이사 경험 · 집 비교' },
-  { id: 'work',     label: '회사/업무',      cats: ['work', 'school'],        desc: '직장·학교 묘사 · 프로젝트 · 업무 이슈' },
-  { id: 'hobby',    label: '취미/여가',      cats: ['hobby', 'music', 'movie'], desc: '관심사 · 주말 · 음악과 영화' },
-  { id: 'travel',   label: '여행/휴가',      cats: ['travel'],                desc: '여행지 묘사 · 여행 경험 · 비교' },
-  { id: 'daily',    label: '운동/음식/쇼핑', cats: ['exercise', 'food', 'shopping'], desc: '생활 밀착 주제 콤보' },
-  { id: 'roleplay', label: '롤플레이',       cats: ['roleplay'],              desc: '질문하기 · 문제해결 · 대안제시' },
-  { id: 'issue',    label: '돌발/사회이슈',  cats: ['issue'],                 desc: '비교 · 의견 제시 · 사회 문제' }
+  { id: 'home',    label: '집·동네',        cats: ['home', 'interior', 'staycation', 'family', 'roommate'], desc: '거주지 묘사 · 이사 · 과거와 현재 비교' },
+  { id: 'work',    label: '회사·학교',      cats: ['work', 'school'],                    desc: '직장·업무 · 프로젝트 · 수업' },
+  { id: 'leisure', label: '여가(관람·나들이)', cats: ['movie', 'performance', 'concert', 'museum', 'park', 'beach', 'cafe', 'camping', 'game', 'shopping', 'sportsview', 'drive', 'volunteer'], desc: '영화·공연·공원·카페·캠핑' },
+  { id: 'hobby',   label: '취미·관심사',    cats: ['hobby', 'music', 'instrument', 'singing', 'reading', 'cooking', 'photography', 'writing', 'drawing', 'pet', 'stock', 'dance', 'gardening'], desc: '음악·독서·요리·사진·반려동물' },
+  { id: 'exercise',label: '운동',           cats: ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'], desc: '조깅·헬스·수영·골프·요가' },
+  { id: 'travel',  label: '여행·출장',      cats: ['travel', 'trip', 'biz'],              desc: '국내·해외 여행 · 집에서 보내는 휴가 · 출장' },
+  { id: 'daily',   label: '생활 돌발',      cats: ['bank', 'post', 'health', 'pharmacy', 'weather', 'holiday', 'salon', 'library', 'restaurant', 'neighbor', 'housework', 'furniture', 'appliance', 'appointment', 'community', 'food'], desc: '은행·우체국·병원·날씨·명절' },
+  { id: 'tech',    label: '기술·환경·교통', cats: ['tech', 'internet', 'recycling', 'environment', 'transit', 'traffic', 'industry', 'geography', 'fashion'], desc: '스마트기기 변화 · 재활용 · 대중교통' },
+  { id: 'roleplay',label: '롤플레이',       cats: ['roleplay'],                           desc: '질문하기 · 문제해결 · 대안제시' },
+  { id: 'issue',   label: '돌발·사회이슈',  cats: ['issue'],                              desc: '과거 vs 현재 · 의견 제시 · 사회 문제' }
 ];
 
-/* ---------- 과제 유형별 등급 표현 라이브러리 ---------- */
+/* ---------- 과제 유형별 등급 표현 라이브러리 (IL 포함) ---------- */
 const FUNCTION_LIB = {
   '묘사': {
     name: '묘사 (Description)',
     intent: '무엇인지, 어떻게 생겼는지, 어떤 특징인지 구체적으로 설명한다.',
+    IL: ['It is near my house.', 'There is a big park and a small cafe.', 'It is quiet and clean.'],
     IM2: ['It is located near my office.', 'There are three rooms in my apartment.', 'It looks clean and modern.'],
     IM3: ['What I like most about it is the view from the window.', 'It is not very big, but it is well organized.'],
     IH: ['It has a cozy atmosphere that makes me feel at home right away.', 'The best part is that everything I need is within walking distance.'],
@@ -120,6 +286,7 @@ const FUNCTION_LIB = {
   '과거경험': {
     name: '과거 경험 (Past Experience)',
     intent: '언제, 어디서, 누구와, 무엇을 했고 어떻게 느꼈는지 이야기한다.',
+    IL: ['I went there last summer.', 'It was fun.', 'I want to go again.'],
     IM2: ['I went there last summer with my friend.', 'It was really fun and I want to go again.'],
     IM3: ['It happened about two years ago, when I had just started my job.', 'At first I was nervous, but in the end it turned out well.'],
     IH: ['Looking back, that experience changed the way I see my daily routine.', 'I still remember how relieved I felt when it was finally over.'],
@@ -128,6 +295,7 @@ const FUNCTION_LIB = {
   '습관/루틴': {
     name: '습관·루틴 (Habit & Routine)',
     intent: '평소에 언제, 얼마나 자주, 어떤 순서로 하는지 말한다.',
+    IL: ['I usually do it on weekends.', 'I do it with my friend.', 'It takes about one hour.'],
     IM2: ['I usually do it on weekends.', 'I do it two or three times a week.'],
     IM3: ['I have a pretty fixed routine, and it starts right after I wake up.', 'I try to keep it simple so that I do not skip it.'],
     IH: ['It has become such a habit that I feel strange when I skip it.', 'I did not plan it, but it slowly became part of my day.'],
@@ -136,6 +304,7 @@ const FUNCTION_LIB = {
   '비교': {
     name: '비교 (Comparison)',
     intent: '두 대상의 차이와 공통점을 근거와 함께 말하고 선호를 밝힌다.',
+    IL: ['A is cheap. B is expensive.', 'I like A more.', 'A is close to my house.'],
     IM2: ['A is cheaper than B.', 'I like A better because it is more convenient.'],
     IM3: ['The biggest difference is that one is quiet and the other is busy.', 'Both have good points, but I prefer the first one.'],
     IH: ['While A gives you more freedom, B saves you a lot of time.', 'Compared to the past, people care more about convenience than price.'],
@@ -144,6 +313,7 @@ const FUNCTION_LIB = {
   '롤플레이': {
     name: '롤플레이 (Role-play)',
     intent: '상황에 맞는 질문·요청·대안을 실제 대화처럼 말한다.',
+    IL: ['How much is it?', 'What time is it open?', 'Can I book it?'],
     IM2: ['Can I ask you a few questions?', 'Could you help me with this?'],
     IM3: ['I am calling to ask about the schedule for this weekend.', 'Would it be possible to change the date?'],
     IH: ['Before I make a decision, I would like to check a couple of things.', 'If that is not available, could you suggest another option?'],
@@ -152,6 +322,7 @@ const FUNCTION_LIB = {
   '이슈': {
     name: '의견·이슈 (Opinion & Issue)',
     intent: '입장을 정하고 이유·반대 관점·결론을 차례로 말한다.',
+    IL: ['I think it is good.', 'It is very convenient.', 'But it is a little expensive.'],
     IM2: ['I think it is a good idea because it is convenient.', 'In my opinion, it is a problem.'],
     IM3: ['I think this is a serious issue, especially for young people.', 'For example, many people around me have changed their habits because of it.'],
     IH: ['Although it has clear benefits, I do not think we should ignore the side effects.', 'The key is not to stop it, but to manage it properly.'],
@@ -160,6 +331,7 @@ const FUNCTION_LIB = {
   '선호': {
     name: '선호 (Preference)',
     intent: '무엇을 더 좋아하는지, 왜 그런지 이유와 함께 말한다.',
+    IL: ['I like this one.', 'It is fun and easy.', 'I do it every weekend.'],
     IM2: ['I prefer A because it is more comfortable.', 'I like it because it is fun.'],
     IM3: ['I would choose the second one, mainly because of the price.', 'What I enjoy most about it is that I can do it alone.'],
     IH: ['It depends on the situation, but generally I lean toward the first option.', 'The reason I keep coming back to it is simple: it never gets boring.'],
@@ -167,10 +339,86 @@ const FUNCTION_LIB = {
   }
 };
 
+/* ---------- 카테고리별 IL 한 줄 표현 (기존 문항용 보조) ---------- */
+/* ---------- 주제+과제 유형별 IL 표현 (기존 문항 보강용) ---------- */
+const IL_LIB = {
+  'intro|묘사': 'I work at a company. I live in an apartment. I like movies.',
+  'home|묘사': 'I live in an apartment. It has two rooms. It is quiet.',
+  'home|습관/루틴': 'I clean my room on Sunday. I usually cook at home.',
+  'home|과거경험': 'I moved here two years ago. The move was hard.',
+  'home|비교': 'My old house was small. My new house is big.',
+  'home|이슈': 'The rent is too high. It is a big problem.',
+  'work|묘사': 'I work at a company. I have many meetings. I am busy.',
+  'work|습관/루틴': 'I go to work at nine. I check my email first.',
+  'work|과거경험': 'I started this job two years ago. I was nervous.',
+  'work|비교': 'My old job was easy. My new job is difficult.',
+  'work|이슈': 'My job is stressful. I want more free time.',
+  'school|묘사': 'I am a student. I study business. My school is big.',
+  'school|습관/루틴': 'I have class every morning. I study in the library.',
+  'school|과거경험': 'I took a class last year. It was interesting.',
+  'school|비교': 'My high school was strict. My university is free.',
+  'school|이슈': 'School is expensive. Many students have a part-time job.',
+  'hobby|묘사': 'I like this hobby. I do it on weekends. It is fun.',
+  'hobby|습관/루틴': 'I do it every Sunday. It takes about two hours.',
+  'hobby|과거경험': 'I started it last year. It was difficult at first.',
+  'hobby|비교': 'This hobby is cheap. The other one is expensive.',
+  'hobby|이슈': 'Many people enjoy this hobby. It is good for stress.',
+  'exercise|묘사': 'I exercise every morning. I run for thirty minutes.',
+  'exercise|습관/루틴': 'I go to the gym after work. I stay for one hour.',
+  'exercise|과거경험': 'I started exercising last year. I feel better now.',
+  'exercise|비교': 'Running outside is fun. The gym is more comfortable.',
+  'exercise|선호': 'I like walking. It is easy and cheap.',
+  'exercise|이슈': 'Many people do not exercise. They are too busy.',
+  'food|묘사': 'I like this food. It is spicy. I eat it with rice.',
+  'food|습관/루틴': 'I eat breakfast at home. I usually cook simple food.',
+  'food|과거경험': 'I ate this food last week. It was delicious.',
+  'food|비교': 'Home cooking is cheap. Restaurants are convenient.',
+  'food|선호': 'I like Korean food. I eat it every day.',
+  'food|이슈': 'Eating out is expensive. I cook at home more now.',
+  'shopping|묘사': 'I shop at a big store. It is near my house.',
+  'shopping|습관/루틴': 'I shop online once a week. It is fast and easy.',
+  'shopping|과거경험': 'I bought a shirt last month. It was on sale.',
+  'shopping|비교': 'Online shopping is cheaper. The store is faster.',
+  'shopping|선호': 'I prefer online shopping. I can compare prices.',
+  'shopping|이슈': 'Shopping online is easy. But returns are difficult.',
+  'music|묘사': 'I listen to music every day. I like K-pop.',
+  'music|습관/루틴': 'I listen to music on the subway. I use my phone.',
+  'music|과거경험': 'I went to a concert last year. It was fun.',
+  'music|비교': 'Old songs are calm. New songs are exciting.',
+  'music|선호': 'I like pop music. It makes me happy.',
+  'music|이슈': 'Music is free now. But artists need money.',
+  'movie|묘사': 'I watch movies at home. I like action movies.',
+  'movie|습관/루틴': 'I watch a movie on Friday night. I eat snacks.',
+  'movie|과거경험': 'I saw a movie last week. It was very funny.',
+  'movie|비교': 'The theater is big. My home is comfortable.',
+  'movie|선호': 'I like comedies. They are easy and fun.',
+  'movie|이슈': 'Tickets are expensive. Many people use Netflix.',
+  'travel|묘사': 'I like the sea. It is beautiful and quiet.',
+  'travel|습관/루틴': 'I travel in summer. I usually stay for three days.',
+  'travel|과거경험': 'I went to the beach last year. It was fun.',
+  'travel|비교': 'A train is slow. A plane is fast.',
+  'travel|이슈': 'Travel is expensive now. Hotels cost too much.',
+  'roleplay|롤플레이': 'Hello. Can I ask some questions? How much is it?'
+};
+
+const CAT_IL = {
+  intro: 'I work at a company. I live in an apartment. I like movies.',
+  home: 'I live in an apartment. It has two rooms. It is quiet.',
+  work: 'I work at a company. I have meetings every day. It is busy.',
+  school: 'I am a student. I study business. I have three classes.',
+  hobby: 'I like this hobby. I do it on weekends. It is fun.',
+  exercise: 'I usually exercise in the morning. It is hard but good.',
+  travel: 'I went there last year. The food was good. I want to go again.',
+  food: 'I like this food. It is spicy. I eat it with my family.',
+  shopping: 'I usually shop online. It is cheap and fast.',
+  music: 'I listen to music every day. I like K-pop.',
+  movie: 'I watch movies on weekends. I like action movies.',
+  issue: 'I think it is good. It is convenient. But it has problems.'
+};
+
 /* ============================================================
-   질문 DB
-   id / cat / fn / q(영어 질문) / ko(해석) / open(도입) /
-   body(전개 3) / close(마무리) / voc(핵심 어휘) / im·ih(등급 표현) / mis(실수)
+   질문 DB (기본 세트)
+   id / cat / topic(선택) / fn / q / ko / open / body / close / voc / il·im·ih / mis
    ============================================================ */
 const QDB = [
   /* ---------------- 자기소개 ---------------- */

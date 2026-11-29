@@ -26,12 +26,12 @@ d.text((158, 112), "무료 · 실전 모의고사 · 등급별 분석", font=fon
 
 d.text((72, 196), "OPIc 실전 모의고사", font=font(70), fill=(255, 255, 255), stroke_width=2, stroke_fill=(255, 255, 255))
 d.text((72, 282), "등급별 4영역 분석 연습기", font=font(50), fill=(245, 196, 81), stroke_width=2, stroke_fill=(245, 196, 81))
-d.text((72, 368), "15문항 · 40분 타이머 · 원어민 음성 · 마이크 녹음 · 음성인식", font=font(24), fill=(197, 210, 234))
+d.text((72, 368), "15문항 · 40분 · 6파트 실제 서베이 · 250+ 자체 질문", font=font(24), fill=(197, 210, 234))
 
-chips = ["IM1", "IM2", "IM3", "IH", "AL"]
+chips = ["NH", "IL", "IM1", "IM2", "IM3", "IH", "AL"]
 x = 72
 for c in chips:
-    w = 84
+    w = 78
     on = (c == "IM3")
     d.rounded_rectangle([x, 420, x + w, 466], radius=23, fill=(245, 196, 81) if on else (23, 35, 60),
                         outline=(245, 196, 81) if on else (50, 65, 95))
@@ -39,7 +39,7 @@ for c in chips:
            stroke_width=1 if on else 0, stroke_fill=(18, 32, 58))
     x += w + 12
 
-d.text((72, 492), "목표 등급 대비 부족한 항목을 자동으로 진단합니다", font=font(23), fill=(154, 171, 201))
+d.text((72, 492), "NH·IL부터 AL까지, 목표 등급 대비 부족한 항목을 자동 진단", font=font(22), fill=(154, 171, 201))
 
 cx0, cy0, cx1, cy1 = 828, 168, 1128, 492
 d.rounded_rectangle([cx0, cy0, cx1, cy1], radius=22, fill=(20, 31, 56), outline=(50, 65, 95))

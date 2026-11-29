@@ -27,10 +27,31 @@
     '비교': '비교', '롤플레이': '롤플레이', '이슈': '의견·이슈', '선호': '선호'
   };
   const CAT_LABEL = {};
-  SURVEY.forEach(s => { CAT_LABEL[s.id] = s.label; });
-  CAT_LABEL.intro = '자기소개';
-  CAT_LABEL.issue = '돌발·사회이슈';
-  CAT_LABEL.roleplay = '롤플레이';
+  SURVEY.forEach(part => part.items.forEach(it => {
+    CAT_LABEL[part.block] = part.title;
+  }));
+  Object.assign(CAT_LABEL, {
+    intro: '자기소개', issue: '돌발·사회이슈', roleplay: '롤플레이',
+    home: '집·동네', work: '직장', school: '학교', hobby: '취미·여가',
+    exercise: '운동', travel: '여행', food: '음식·외식', shopping: '쇼핑',
+    music: '음악', movie: '영화·공연',
+    park: '공원', beach: '해변', cafe: '카페', camping: '캠핑', game: '게임',
+    museum: '박물관·미술관', concert: '콘서트', performance: '공연',
+    sportsview: '스포츠 관람', drive: '드라이브', volunteer: '자원봉사', interior: '집 꾸미기',
+    reading: '독서', cooking: '요리', photography: '사진', instrument: '악기 연주',
+    pet: '반려동물', stock: '주식 투자', gardening: '식물·텃밭', singing: '노래',
+    writing: '글쓰기', drawing: '그림', dance: '춤',
+    gym: '헬스', swimming: '수영', cycling: '자전거', hiking: '등산', golf: '골프',
+    yoga: '요가', soccer: '축구', badminton: '배드민턴', tennis: '테니스', noexercise: '운동 안 함',
+    staycation: '집에서 보내는 휴가', trip: '여행', biz: '출장',
+    family: '가족·친구', roommate: '룸메이트', dorm: '기숙사',
+    bank: '은행', post: '우체국', recycling: '재활용', environment: '환경',
+    tech: '기술·스마트기기', internet: '인터넷', transit: '대중교통', traffic: '교통체증',
+    health: '건강·병원', pharmacy: '약국', weather: '날씨·계절', holiday: '명절·기념일',
+    housework: '집안일', furniture: '가구', appliance: '가전제품', salon: '헤어살롱',
+    library: '도서관', restaurant: '식당', industry: '산업', neighbor: '이웃',
+    fashion: '패션', appointment: '약속·예약', community: '지역 행사'
+  });
 
   const RP_SUB = {
     rp01: 'ask', rp02: 'ask', rp03: 'ask', rp04: 'ask', rp05: 'ask',
@@ -38,13 +59,15 @@
     rp11: 'alt', rp12: 'alt', rp13: 'alt', rp14: 'alt', rp15: 'alt'
   };
 
-  /* 목표 등급별 영역 최소 기준 */
+  /* 목표 등급별 영역 최소 기준 (절대 점수 기준) */
   const THRESH = {
-    IM1: { fn: 42, ctx: 32, acc: 42, fl: 34 },
-    IM2: { fn: 55, ctx: 45, acc: 52, fl: 46 },
-    IM3: { fn: 66, ctx: 56, acc: 62, fl: 57 },
-    IH: { fn: 76, ctx: 68, acc: 72, fl: 67 },
-    AL: { fn: 86, ctx: 80, acc: 82, fl: 78 }
+    NH: { fn: 22, ctx: 16, acc: 20, fl: 18 },
+    IL: { fn: 34, ctx: 26, acc: 30, fl: 28 },
+    IM1: { fn: 44, ctx: 36, acc: 40, fl: 36 },
+    IM2: { fn: 55, ctx: 46, acc: 50, fl: 45 },
+    IM3: { fn: 66, ctx: 56, acc: 60, fl: 56 },
+    IH: { fn: 76, ctx: 68, acc: 70, fl: 66 },
+    AL: { fn: 86, ctx: 79, acc: 80, fl: 77 }
   };
 
   const DOMAINS = [
@@ -60,7 +83,16 @@
     target: 'IM3',
     mode: 'exam',
     difficulty: 3,
-    survey: ['home', 'work', 'hobby', 'travel'],
+    /* 실제 서베이 6파트 구조: 단일 선택 3개 + 복수 선택 4개(합계 12개 이상) */
+    survey: {
+      field: 'nowork',
+      student: 'old',
+      housing: 'alone',
+      leisure: ['movie', 'performance', 'park', 'cafe', 'beach'],
+      hobby: ['music'],
+      exercise: ['walking', 'jogging', 'hiking'],
+      vacation: ['trip_domestic', 'trip_overseas', 'staycation']
+    },
     combos: ['home'],
     optAudio: true,
     optSubtitle: true,
@@ -113,22 +145,71 @@
        <ul>${g.req.map(r => `<li>${r}</li>`).join('')}</ul>`;
   }
 
+  /* ---------------- 서베이 (6파트) ---------------- */
+  function isPicked(part, item) {
+    const v = S.survey[part.block];
+    return part.type === 'single' ? v === item.id : (v || []).indexOf(item.id) !== -1;
+  }
+  function surveyTotal() {
+    return SURVEY.filter(p => p.type === 'multi')
+      .reduce((n, p) => n + (S.survey[p.block] || []).length, 0);
+  }
+  function surveyTopics(onlyBlocks) {
+    const out = [];
+    SURVEY.forEach(part => {
+      if (onlyBlocks && onlyBlocks.indexOf(part.block) === -1) return;
+      part.items.forEach(it => {
+        if (!isPicked(part, it)) return;
+        (it.topics || []).forEach(t => { if (out.indexOf(t) === -1) out.push(t); });
+      });
+    });
+    return out;
+  }
+  function surveyReady() {
+    const multiOk = SURVEY.filter(p => p.type === 'multi')
+      .every(p => (S.survey[p.block] || []).length >= p.min);
+    return multiOk && surveyTotal() >= SURVEY_MIN_TOTAL;
+  }
+
   function renderSurvey() {
     const box = $('#surveyChips');
-    box.innerHTML = SURVEY.map(s =>
-      `<button class="chip${S.survey.includes(s.id) ? ' is-on' : ''}" data-cat="${s.id}" aria-pressed="${S.survey.includes(s.id)}" title="${s.hint}">
-        <span aria-hidden="true">${s.icon}</span>${s.label}
-      </button>`
-    ).join('');
+    box.innerHTML = SURVEY.map(part => {
+      const picked = part.type === 'single' ? [S.survey[part.block]] : (S.survey[part.block] || []);
+      const count = picked.filter(Boolean).length;
+      const badge = part.type === 'single' ? '1개 선택' : `${part.min}개 이상 · ${count}개`;
+      return `<section class="sv-part" data-part="${part.id}">
+        <div class="sv-head">
+          <span class="sv-part-no">Part ${part.part}${part.step ? ' · ' + part.step : ''}</span>
+          <b>${part.title}</b>
+          <span class="sv-badge${count < (part.min || 1) ? ' is-short' : ''}">${badge}</span>
+        </div>
+        <p class="sv-intro">${part.intro || ''}${part.note ? ` <span class="muted">${part.note}</span>` : ''}</p>
+        <div class="sv-items" role="${part.type === 'single' ? 'radiogroup' : 'group'}" aria-label="${part.title}">
+          ${part.items.map(it => `<button class="sv-item${isPicked(part, it) ? ' is-on' : ''}" data-part="${part.id}" data-item="${it.id}" ${part.type === 'single' ? `role="radio" aria-checked="${isPicked(part, it)}"` : `aria-pressed="${isPicked(part, it)}"`}>
+            <span class="sv-ico" aria-hidden="true">${it.icon}</span>${it.label}
+          </button>`).join('')}
+        </div>
+      </section>`;
+    }).join('') + '<div class="sv-total" id="surveyTotal"></div>';
+
     box.onclick = (e) => {
-      const b = e.target.closest('[data-cat]');
+      const b = e.target.closest('[data-item]');
       if (!b) return;
-      const id = b.dataset.cat;
-      if (S.survey.includes(id)) {
-        if (S.survey.length <= 4) { toast('서베이는 최소 4개를 골라야 합니다.'); return; }
-        S.survey = S.survey.filter(c => c !== id);
+      const part = SURVEY.find(p => p.id === b.dataset.part);
+      if (!part) return;
+      const id = b.dataset.item;
+      if (part.type === 'single') {
+        S.survey[part.block] = id;
       } else {
-        S.survey.push(id);
+        const list = (S.survey[part.block] || []).slice();
+        const at = list.indexOf(id);
+        if (at !== -1) {
+          if (list.length <= part.min) { toast(`Part ${part.part}는 최소 ${part.min}개를 골라야 합니다.`); return; }
+          list.splice(at, 1);
+        } else {
+          list.push(id);
+        }
+        S.survey[part.block] = list;
       }
       renderSurvey();
       updateStartHint();
@@ -140,13 +221,26 @@
     const n = S.mode === 'exam'
       ? (S.difficulty <= 2 ? 12 : 15)
       : 0;
-    const cnt = $('#surveyChips');
-    if (cnt) cnt.closest('.setup-block').classList.toggle('dim', false);
-    $('#surveyHint').textContent = `선택 ${S.survey.length}개 · ${
-      S.mode === 'exam'
-        ? `이 서베이로 ${n}문항 콤보가 구성됩니다.`
-        : '집중 연습에서는 서베이 대신 콤보를 고릅니다.'
-    }`;
+    const total = surveyTotal();
+    const el = $('#surveyTotal');
+    if (el) {
+      const ok = surveyReady();
+      el.className = 'sv-total ' + (ok ? 'is-ok' : 'is-warn');
+      el.innerHTML = `<b>Part 3~6 합계 ${total} / ${SURVEY_MIN_TOTAL}</b>
+        <span>${ok
+          ? '실제 시험과 같은 조건입니다. 고른 항목 중 일부가 콤보로 출제됩니다.'
+          : `실제 시험은 Part 3~6에서 합계 ${SURVEY_MIN_TOTAL}개 이상을 골라야 합니다. ${SURVEY_MIN_TOTAL - total}개 더 골라 주세요.`}</span>`;
+    }
+    const h = $('#surveyHint');
+    if (h) {
+      h.textContent = `선택 ${total}개 · ${
+        S.mode === 'exam'
+          ? `이 서베이로 ${n}문항 콤보가 구성됩니다.`
+          : '집중 연습에서는 서베이 대신 콤보를 고릅니다.'
+      }`;
+    }
+    const btn = $('#startBtn');
+    if (btn) btn.classList.toggle('is-blocked', S.mode === 'exam' && !surveyReady());
   }
 
   function renderCombos() {
@@ -232,56 +326,100 @@
     return q;
   }
 
+  function topicsOf(q) {
+    if (q.topics) return q.topics;
+    if (q.topic) return [q.topic];
+    return [q.cat];
+  }
+
+  /* 주제 매칭: 세부 항목 → 상위 주제 순으로 내려가며 찾는다 */
+  function pickByTopic(topic, fn, used, allowAny) {
+    const chain = TOPIC_FALLBACK[topic] || [topic];
+    const usable = q => !used[q.id] && q.cat !== 'roleplay' && q.cat !== 'intro';
+    for (let i = 0; i < chain.length; i++) {
+      const t = chain[i];
+      if (!fn) continue;
+      const arr = QDB.filter(q => usable(q) && topicsOf(q).indexOf(t) !== -1 && q.fn === fn);
+      if (arr.length) { const q = rnd(arr); used[q.id] = true; return q; }
+    }
+    if (allowAny) {
+      for (let i = 0; i < chain.length; i++) {
+        const t = chain[i];
+        const any = QDB.filter(q => usable(q) && topicsOf(q).indexOf(t) !== -1);
+        if (any.length) { const q = rnd(any); used[q.id] = true; return q; }
+      }
+    }
+    return null;
+  }
+
   function pickRoleplay(sub, used) {
-    const arr = QDB.filter(q => q.cat === 'roleplay' && RP_SUB[q.id] === sub && !used[q.id]);
+    const arr = QDB.filter(q => q.cat === 'roleplay' && (q.sub || RP_SUB[q.id]) === sub && !used[q.id]);
     if (!arr.length) return pickQ(['roleplay'], null, used);
     const q = rnd(arr);
     used[q.id] = true;
     return q;
   }
 
+  function pickFromCats(cats, fn, used) {
+    const arr = QDB.filter(q => !used[q.id] && q.cat !== 'roleplay' && q.cat !== 'intro'
+      && cats.indexOf(q.cat) !== -1 && (!fn || q.fn === fn));
+    if (!arr.length) return null;
+    const q = rnd(arr);
+    used[q.id] = true;
+    return q;
+  }
+
+  /* 실제 시험 구조: 자기소개(1) → 서베이 콤보 A(2~4) → 콤보 B(5~7)
+     → 돌발 콤보(8~10) → 롤플레이(11~13) → 어드밴스(14~15) */
   function buildExam() {
     const used = {};
-    const has = c => S.survey.indexOf(c) !== -1;
-    const firstOf = list => list.find(c => has(c)) || list[0];
-
-    const A = firstOf(['home', 'school', 'work', 'hobby']);
-    const B = firstOf(['work', 'school', 'hobby', 'travel']);
-    const C = firstOf(['hobby', 'music', 'movie', 'shopping', 'food', 'exercise']);
-    const D = firstOf(['travel', 'exercise', 'food', 'shopping']);
-
     const out = [];
     const add = q => { if (q && out.indexOf(q) === -1) out.push(q); };
+    const need = S.difficulty <= 2 ? 12 : 15;
+    const full = need >= 15;
 
     add(pickQ(['intro'], null, used));
-    add(pickQ([A], ['묘사'], used));
-    add(pickQ([A], ['과거경험', '습관/루틴'], used));
-    add(pickQ([B], ['묘사'], used));
-    add(pickQ([B], ['습관/루틴', '과거경험'], used));
-    add(pickQ([C], ['묘사', '선호'], used));
-    add(pickQ([C], ['과거경험'], used));
 
-    if (S.difficulty <= 2) {
-      add(pickQ([D], ['묘사'], used));
-      add(pickRoleplay('ask', used));
-      add(pickRoleplay('solve', used));
-      add(pickQ([A, B, C, D], ['비교'], used));
-      add(pickQ([A, B, C, D], ['습관/루틴', '묘사'], used));
-    } else {
-      add(pickQ([C], ['습관/루틴', '비교'], used));
-      add(pickQ([D], ['묘사'], used));
-      add(pickQ([D], ['과거경험'], used));
-      add(pickRoleplay('ask', used));
-      add(pickRoleplay('solve', used));
-      add(pickRoleplay('alt', used));
-      add(pickQ(['issue'], ['비교'], used));
-      add(pickQ(['issue'], ['이슈'], used));
-    }
+    /* 서베이 주제: 여가·취미·운동·휴가를 우선, 없으면 집·직장·학교 */
+    const primary = surveyTopics(['leisure', 'hobby', 'exercise', 'vacation']);
+    const secondary = surveyTopics(['field', 'student', 'housing']);
+    const pool = primary.length ? primary : (secondary.length ? secondary : ['home']);
+    const topicA = rnd(pool);
+    const rest = pool.filter(t => t !== topicA);
+    const topicB = rest.length ? rnd(rest) : (secondary.filter(t => t !== topicA)[0] || topicA);
 
-    // 안전장치: 목표 문항 수에 못 미치면 무작위로 채움
-    const need = S.difficulty <= 2 ? 12 : 15;
+    /* 콤보 A: 묘사 → 루틴 → (경험) */
+    add(pickByTopic(topicA, '묘사', used, true));
+    add(pickByTopic(topicA, '습관/루틴', used, true));
+    if (full) add(pickByTopic(topicA, '과거경험', used, true));
+
+    /* 콤보 B: 묘사 → (루틴) → 경험 */
+    add(pickByTopic(topicB, '묘사', used, true));
+    if (full) add(pickByTopic(topicB, '습관/루틴', used, true));
+    add(pickByTopic(topicB, '과거경험', used, true));
+
+    /* 돌발 콤보: 비교 → 이슈 → 경험 */
+    const DROP = ['bank', 'post', 'recycling', 'environment', 'tech', 'internet', 'transit',
+      'traffic', 'health', 'pharmacy', 'weather', 'holiday', 'housework', 'furniture',
+      'appliance', 'salon', 'library', 'restaurant', 'industry', 'neighbor', 'fashion',
+      'appointment', 'community'];
+    const dTopic = rnd(DROP);
+    add(pickByTopic(dTopic, '비교', used) || pickFromCats(DROP, '비교', used) || pickQ(['issue'], ['비교'], used));
+    add(pickByTopic(dTopic, '이슈', used) || pickFromCats(DROP, '이슈', used) || pickQ(['issue'], ['이슈'], used));
+    add(pickByTopic(dTopic, '과거경험', used) || pickFromCats(DROP, '과거경험', used) || pickQ(['issue'], ['과거경험', '이슈'], used));
+
+    /* 롤플레이 3종 세트 */
+    add(pickRoleplay('ask', used));
+    add(pickRoleplay('solve', used));
+    if (full) add(pickRoleplay('alt', used));
+
+    /* 어드밴스 (난이도 3 이상 14~15번 상당) */
+    add(pickQ(['issue'], ['이슈'], used) || pickFromCats(DROP, '이슈', used));
+    add(pickQ(['issue'], ['비교'], used) || pickFromCats(DROP, '비교', used));
+
+    /* 안전장치 */
     let guard = 0;
-    while (out.length < need && guard++ < 60) {
+    while (out.length < need && guard++ < 80) {
       const q = pickQ(Object.keys(CAT_LABEL), null, used);
       if (!q) break;
       add(q);
@@ -624,7 +762,7 @@
     const n = countWords(t);
     $('#wordCount').textContent = n + ' 단어';
     const g = GRADE_MAP[S.target];
-    const target = `목표 ${g.words}단어 · ${g.words >= 100 ? 9 : g.words >= 75 ? 7 : 5}문장`;
+    const target = `목표 ${g.words}단어 · ${g.sentences || 4}문장`;
     $('#speakHint').textContent = target;
   }
 
@@ -654,6 +792,11 @@
     return c;
   }
 
+  /* 절대 기준: 목표 등급과 무관하게 같은 답변은 같은 점수가 나온다 */
+  const REF_WORDS = 70;
+  const REF_SENTS = 7;
+  const REF_WPM = 85;
+
   function analyze(q, ans) {
     const text = (ans.text || '').trim();
     const g = GRADE_MAP[S.target];
@@ -671,7 +814,7 @@
     }
 
     /* ---- 1) 과제 수행 ---- */
-    let fnScore = Math.min(1.15, n / g.words) * 50;
+    let fnScore = Math.min(1.2, n / REF_WORDS) * 50;
     let reqRatio = 0;
     if (q.fn === '묘사') {
       const c = occurrences(low, ['there is', 'there are', 'it is', 'they are', ' has ', ' have ', 'looks', 'located', 'consists', 'is a', 'is an']);
@@ -699,8 +842,7 @@
       reqRatio = Math.min(1, uniqHits(low, ['because', 'like', 'enjoy', 'prefer', 'favorite']) / 2);
     }
     fnScore += reqRatio * 30;
-    const targetSent = g.words >= 100 ? 9 : g.words >= 75 ? 7 : 5;
-    fnScore += Math.min(1, st.length / targetSent) * 20;
+    fnScore += Math.min(1, st.length / REF_SENTS) * 20;
     fnScore = clamp(fnScore, 0, 100);
 
     /* ---- 2) 문맥·내용 ---- */
@@ -738,19 +880,24 @@
     acc -= Math.min(14, Math.max(0, filler - 3) * 4);
     const frags = (text.split(/[.!?]+/).map(s => s.trim()).filter(s => s && s.split(/\s+/).length < 4)).length;
     acc -= frags * 2;
+    /* 기초 문장 완성도: 동사가 있는 문장 비율 (IL·NH 진단용) */
+    const VERB_HINTS = [' am ', ' is ', ' are ', ' was ', ' were ', ' have ', ' has ', ' had ', ' like ', ' live ', ' go ', ' goes ', ' went ', ' do ', ' does ', ' did ', ' make ', ' made ', ' get ', ' got ', ' play ', ' watch ', ' eat ', ' work ', ' study ', ' take ', ' see ', ' feel ', ' think ', ' want ', ' need ', ' use ', ' buy ', ' come ', ' came ', ' walk ', ' run ', ' swim ', ' cook ', ' read ', ' meet ', ' start ', ' stop ', ' keep ', ' help ', ' give ', ' put ', ' say ', ' said '];
+    const verbSents = st.filter(s => occurrences(' ' + s.toLowerCase() + ' ', VERB_HINTS) > 0).length;
+    const verbRatio = st.length ? verbSents / st.length : 0;
+    acc += (verbRatio - 0.7) * 12;
     acc = clamp(acc, 0, 100);
 
     /* ---- 4) 유창성·발화량 ---- */
-    let fl = Math.min(1, n / g.words) * 55;
+    let fl = Math.min(1, n / REF_WORDS) * 55;
     fl += Math.min(1, uniqHits(low, CONNECTORS) / 4) * 20;
     let wpm = 0;
     if (dur >= 10) {
       wpm = Math.round(n / (dur / 60));
-      fl += (wpm >= g.wpm * 0.72 && wpm <= 195) ? 15 : 6;
+      fl += (wpm >= REF_WPM * 0.72 && wpm <= 195) ? 15 : 6;
     } else {
       fl += 8;
     }
-    fl += st.length >= Math.round(g.words / 12) ? 10 : 4;
+    fl += st.length >= 4 ? 10 : 4;
     fl = clamp(fl, 0, 100);
 
     const total = Math.round(fnScore * 0.30 + ctx * 0.25 + acc * 0.20 + fl * 0.25);
@@ -759,7 +906,13 @@
     const notes = [];
     if (n < g.words) notes.push(`발화량 ${n}단어 — 목표 ${S.target} 기준 ${g.words}단어보다 ${g.words - n}단어 부족`);
     else notes.push(`발화량 ${n}단어 — 목표 ${g.words}단어를 채웠습니다`);
-    if (st.length < targetSent) notes.push(`문장 ${st.length}개 — ${targetSent}문장 이상으로 늘려 보세요`);
+    const targetSent = g.sentences || (g.words >= 100 ? 9 : g.words >= 75 ? 7 : g.words >= 55 ? 5 : g.words >= 40 ? 4 : 3);
+    if (st.length < targetSent) notes.push(`문장 ${st.length}개 — 목표 ${S.target} 기준 ${targetSent}문장 이상으로 늘려 보세요`);
+    if (verbRatio < 0.7) notes.push('동사가 없는 문장이 있습니다 — 주어 + 동사 형태의 완전한 문장으로 말하세요');
+    if ((S.target === 'NH' || S.target === 'IL')) {
+      const attach = uniqHits(low, [' and ', ' because ', ' so ', ' but ']);
+      if (attach < 2) notes.push('문장을 and / because / so 로 이어 붙이세요 — NH·IL은 문장 3개를 연결하는 것이 핵심입니다');
+    }
     if (q.fn === '과거경험' && pastRatio < 0.07) notes.push('과거 시제 비율이 낮습니다 — was/went/had/did 등으로 경험 전체를 과거로 유지하세요');
     if (uniqHits(low, REASON_MARKERS) === 0) notes.push('이유 표현이 없습니다 — because / since 로 근거를 붙이세요');
     if (uniqHits(low, EXAMPLE_MARKERS) === 0) notes.push('예시가 없습니다 — for example / for instance / such as 로 구체화하세요');
@@ -778,8 +931,8 @@
 
   /* ---------------- 등급 구간 ---------------- */
   const LEVELS = [
-    { id: 'IM1', min: 0 }, { id: 'IM2', min: 40 }, { id: 'IM3', min: 55 },
-    { id: 'IH', min: 70 }, { id: 'AL', min: 84 }
+    { id: 'NH', min: 0 }, { id: 'IL', min: 26 }, { id: 'IM1', min: 52 },
+    { id: 'IM2', min: 66 }, { id: 'IM3', min: 80 }, { id: 'IH', min: 88 }, { id: 'AL', min: 95 }
   ];
   function bandOf(score) {
     let i = 0;
@@ -843,9 +996,10 @@
     $('#bandSub').textContent = `목표 ${S.target} · 자동 ${R.autoTotal}점${R.selfScore !== null ? ` + 자가 ${R.selfScore}점 → ${R.finalTotal}점` : ' (자가 점검 미반영)'}`;
     $('#targetText').textContent = g.label;
     const reached = R.band === S.target || R.band.split('~').indexOf(S.target) !== -1;
+    const targetScore = Math.round(th.fn * 0.30 + th.ctx * 0.25 + th.acc * 0.20 + th.fl * 0.25);
     $('#targetGap').textContent = reached
       ? '목표 구간에 도달했습니다'
-      : (R.finalTotal >= th.fn * 0.82 ? '거의 도달했습니다' : '핵심 영역 보완이 필요합니다');
+      : (R.finalTotal >= targetScore * 0.9 ? '거의 도달했습니다' : '핵심 영역 보완이 필요합니다');
 
     /* 4대 영역 */
     $('#domainList').innerHTML = DOMAINS.map(d => {
@@ -917,9 +1071,13 @@
       tips.push('과거 경험 문항은 첫 문장부터 마지막 문장까지 과거 시제로 유지하세요. 현재로 돌아가는 순간 감점됩니다.');
       tips.push('문장 시작을 It/There/I만 반복하지 말고 What I like most is …, The reason is … 같은 구조를 섞으세요.');
     }
-    tips.push(`현재 자동 점수 ${R.autoTotal}점 · ${R.band}.` + (R.finalTotal >= th.fn
+    tips.push(`현재 자동 점수 ${R.autoTotal}점 · ${R.band}.` + (R.finalTotal >= targetScore
       ? ` 목표 ${S.target} 구간에 도달했습니다 — 이제 정확성과 시간 관리를 유지하세요.`
-      : ` 목표 ${S.target} 기준까지 약 ${Math.max(1, Math.round(th.fn * 0.7) - R.finalTotal)}점 남았습니다.`));
+      : ` 목표 ${S.target} 기준까지 약 ${Math.max(1, targetScore - R.finalTotal)}점 남았습니다.`));
+    if (S.target === 'NH' || S.target === 'IL') {
+      tips.unshift('어려운 단어를 늘리지 말고 “반응 1문장 + 답 1문장 + 내 생각 1문장” 3문장을 매 문항 30초 안에 말하세요.');
+      tips.unshift('문장을 외우고 끝내지 말고, 외운 문장 뒤에 and / because / so 로 내 문장을 하나씩 붙이는 연습이 핵심입니다.');
+    }
     $('#tipList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
 
     /* 문항별 */
@@ -936,11 +1094,12 @@
         </div>`;
       const gradeExp = `
         <div class="struct" style="background:rgba(245,196,81,.06);border-color:rgba(245,196,81,.25)">
+          <p><span class="lbl">IL 수준</span>${escapeHtml(q.il || IL_LIB[q.cat + '|' + q.fn] || CAT_IL[q.cat] || (FUNCTION_LIB[q.fn] && FUNCTION_LIB[q.fn].IL[0]) || '')}</p>
           <p><span class="lbl">IM 수준</span>${escapeHtml(q.im)}</p>
           <p><span class="lbl">${S.target === 'IH' || S.target === 'AL' ? 'IH·AL 수준' : 'IM3·IH 수준'}</span>${escapeHtml(q.ih)}</p>
           ${FUNCTION_LIB[q.fn] ? `<p class="muted small">${FUNCTION_LIB[q.fn].name} · ${FUNCTION_LIB[q.fn].intent}</p>` : ''}
           ${FUNCTION_LIB[q.fn] && FUNCTION_LIB[q.fn][S.target === 'AL' ? 'AL' : S.target === 'IH' ? 'IH' : S.target === 'IM3' ? 'IM3' : 'IM2']
-            ? `<p class="small" style="color:#d8e6ff">등급 표현: ${FUNCTION_LIB[q.fn][S.target === 'AL' ? 'AL' : S.target === 'IH' ? 'IH' : S.target === 'IM3' ? 'IM3' : 'IM2'].map(x => '“' + escapeHtml(x) + '”').join(' / ')}</p>` : ''}
+            ? `<p class="small" style="color:#d8e6ff">목표 ${S.target} 표현: ${FUNCTION_LIB[q.fn][S.target === 'AL' ? 'AL' : S.target === 'IH' ? 'IH' : S.target === 'IM3' ? 'IM3' : 'IM2'].map(x => '“' + escapeHtml(x) + '”').join(' / ')}</p>` : ''}
         </div>`;
       const mistakes = `
         <div class="mistake"><b>피해야 할 실수</b>
@@ -1110,7 +1269,7 @@
         </div>
         <ul>${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`}
       <p style="margin-top:12px"><b>모범 구조</b><br>${struct}</p>
-      <p style="margin-top:8px"><b>등급 표현</b> · ${escapeHtml(q.im)} / ${escapeHtml(q.ih)}</p>
+      <p style="margin-top:8px"><b>등급 표현</b> · IL: ${escapeHtml(q.il || IL_LIB[q.cat + '|' + q.fn] || CAT_IL[q.cat] || '')} / IM: ${escapeHtml(q.im)} / IH: ${escapeHtml(q.ih)}</p>
       <p style="margin-top:8px;color:#e9b9ae"><b>피해야 할 실수</b> · ${q.mis.map(escapeHtml).join(' · ')}</p>
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
         <button class="btn btn-primary" id="drillNextBtn">${i >= S.questions.length - 1 ? '연습 마치고 결과 보기' : '다음 문항 →'}</button>
@@ -1153,7 +1312,10 @@
     });
 
     $('#startBtn').onclick = () => {
-      if (S.mode === 'exam' && S.survey.length < 4) { toast('서베이를 최소 4개 골라 주세요.'); return; }
+      if (S.mode === 'exam' && !surveyReady()) {
+        toast(`Background Survey: Part 3~6에서 합계 ${SURVEY_MIN_TOTAL}개 이상을 골라야 합니다. (현재 ${surveyTotal()}개)`, 3400);
+        return;
+      }
       startSession();
     };
 
@@ -1245,5 +1407,5 @@
   document.addEventListener('DOMContentLoaded', init);
 
   /* 테스트·디버깅용 읽기 핸들 (UI에는 영향 없음) */
-  window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf };
+  window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf, buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };
 })();

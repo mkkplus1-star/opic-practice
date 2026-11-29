@@ -47,7 +47,7 @@ def main():
         print("H1:", pg.inner_text("h1").replace("\n", " / "))
         print("QDB count:", pg.evaluate("QDB.length"))
         print("cats:", pg.evaluate("""() => { const o={}; QDB.forEach(q=>o[q.cat]=(o[q.cat]||0)+1); return o; }"""))
-        print("survey chips:", pg.locator("#surveyChips .chip").count())
+        print("survey parts:", pg.locator("#surveyChips .sv-part").count(), "items:", pg.locator("#surveyChips .sv-item").count())
         print("grade cards:", pg.locator("#gradeGrid .grade-card").count())
         pg.screenshot(path=f"../browser/{PREFIX}-home-1440.png", full_page=False)
         SHOTS.append("../browser/opic-home-1440.png")
