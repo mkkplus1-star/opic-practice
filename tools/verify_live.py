@@ -3,7 +3,7 @@ import json, os, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "https://mkkplus1-star.github.io/opic-practice/"
-OUT = "../downloads/opic-practice-verification"
+OUT = "../../downloads/opic-practice-verification"
 os.makedirs(OUT, exist_ok=True)
 
 STRONG = ("I live in an apartment in a quiet residential area, about twenty minutes from the city center. "
