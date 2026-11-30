@@ -50,7 +50,11 @@
     health: '건강·병원', pharmacy: '약국', weather: '날씨·계절', holiday: '명절·기념일',
     housework: '집안일', furniture: '가구', appliance: '가전제품', salon: '헤어살롱',
     library: '도서관', restaurant: '식당', industry: '산업', neighbor: '이웃',
-    fashion: '패션', appointment: '약속·예약', community: '지역 행사'
+    fashion: '패션', appointment: '약속·예약', community: '지역 행사',
+    geography: '지형·자연', gathering: '모임·파티', rent: '부동산·주거',
+    climate: '기후·이상기후', airquality: '미세먼지·대기질', mobile: '휴대폰·모바일',
+    internet: '인터넷·온라인', subscription: '구독 서비스', ai: 'AI·자동화',
+    hiking: '등산·트레킹'
   });
 
   const RP_SUB = {
@@ -402,8 +406,12 @@
     const DROP = ['bank', 'post', 'recycling', 'environment', 'tech', 'internet', 'transit',
       'traffic', 'health', 'pharmacy', 'weather', 'holiday', 'housework', 'furniture',
       'appliance', 'salon', 'library', 'restaurant', 'industry', 'neighbor', 'fashion',
-      'appointment', 'community'];
-    const dTopic = rnd(DROP);
+      'appointment', 'community', 'geography', 'gathering', 'rent', 'climate',
+      'airquality', 'mobile', 'subscription', 'ai'];
+    /* 비교·이슈·경험 3종이 모두 있는 주제를 우선 골라 돌발 콤보의 일관성을 지킨다 */
+    const dropReady = DROP.filter(t => ['비교', '이슈', '과거경험'].every(f =>
+      QDB.some(q => q.cat !== 'roleplay' && topicsOf(q).indexOf(t) !== -1 && q.fn === f)));
+    const dTopic = rnd(dropReady.length ? dropReady : DROP);
     add(pickByTopic(dTopic, '비교', used) || pickFromCats(DROP, '비교', used) || pickQ(['issue'], ['비교'], used));
     add(pickByTopic(dTopic, '이슈', used) || pickFromCats(DROP, '이슈', used) || pickQ(['issue'], ['이슈'], used));
     add(pickByTopic(dTopic, '과거경험', used) || pickFromCats(DROP, '과거경험', used) || pickQ(['issue'], ['과거경험', '이슈'], used));
@@ -413,9 +421,11 @@
     add(pickRoleplay('solve', used));
     if (full) add(pickRoleplay('alt', used));
 
-    /* 어드밴스 (난이도 3 이상 14~15번 상당) */
-    add(pickQ(['issue'], ['이슈'], used) || pickFromCats(DROP, '이슈', used));
-    add(pickQ(['issue'], ['비교'], used) || pickFromCats(DROP, '비교', used));
+    /* 어드밴스 (난이도 3 이상 14~15번 상당): 돌발 주제를 이어받아 이슈 → 비교 */
+    const ADV = ['issue', 'ai', 'climate', 'airquality', 'subscription', 'rent', 'geography',
+      'community', 'neighbor', 'industry', 'tech', 'environment', 'recycling', 'weather', 'holiday'];
+    add(pickByTopic(dTopic, '이슈', used) || pickFromCats(ADV, '이슈', used) || pickQ(['issue'], ['이슈'], used));
+    add(pickByTopic(dTopic, '비교', used) || pickFromCats(ADV, '비교', used) || pickQ(['issue'], ['비교'], used));
 
     /* 안전장치 */
     let guard = 0;
@@ -429,11 +439,18 @@
 
   function buildDrill() {
     const cats = [];
+    let issueOnly = false;
     S.combos.forEach(id => {
       const c = COMBOS.find(x => x.id === id);
       if (c) c.cats.forEach(cat => { if (cats.indexOf(cat) === -1) cats.push(cat); });
+      if (id === 'issue' && S.combos.length === 1) issueOnly = true;
     });
-    const pool = QDB.filter(q => cats.indexOf(q.cat) !== -1);
+    let pool = QDB.filter(q => cats.indexOf(q.cat) !== -1);
+    /* '돌발·사회이슈'만 골랐을 때는 비교·이슈 문항만 출제한다 */
+    if (issueOnly) {
+      const adv = pool.filter(q => q.fn === '이슈' || q.fn === '비교');
+      if (adv.length) pool = adv;
+    }
     return shuffle(pool.length ? pool : QDB.slice());
   }
 

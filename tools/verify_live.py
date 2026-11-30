@@ -23,7 +23,7 @@ ROLEPLAY = ("Hi, I am calling because I would like to ask a few questions first.
 summary = {"http": {}, "console_errors": [], "checks": {}}
 
 for path in ["", "index.html", "css/style.css", "js/data.js", "js/questions-1.js", "js/questions-2.js",
-             "js/questions-3.js", "js/questions-4.js", "js/app.js", "og-image.png", "robots.txt", "sitemap.xml"]:
+             "js/questions-3.js", "js/questions-4.js", "js/questions-5.js", "js/app.js", "og-image.png", "robots.txt", "sitemap.xml"]:
     with urllib.request.urlopen(BASE + path, timeout=30) as r:
         summary["http"][path or "/"] = {"status": r.status, "bytes": len(r.read())}
 

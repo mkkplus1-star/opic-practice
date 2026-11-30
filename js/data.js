@@ -260,16 +260,16 @@ const TOPIC_FALLBACK = {
 
 /* ---------- 집중 연습 콤보 ---------- */
 const COMBOS = [
-  { id: 'home',    label: '집·동네',        cats: ['home', 'interior', 'staycation', 'family', 'roommate'], desc: '거주지 묘사 · 이사 · 과거와 현재 비교' },
+  { id: 'home',    label: '집·동네',        cats: ['home', 'interior', 'staycation', 'family', 'roommate', 'rent'], desc: '거주지 묘사 · 이사 · 부동산 · 과거와 현재 비교' },
   { id: 'work',    label: '회사·학교',      cats: ['work', 'school'],                    desc: '직장·업무 · 프로젝트 · 수업' },
   { id: 'leisure', label: '여가(관람·나들이)', cats: ['movie', 'performance', 'concert', 'museum', 'park', 'beach', 'cafe', 'camping', 'game', 'shopping', 'sportsview', 'drive', 'volunteer'], desc: '영화·공연·공원·카페·캠핑' },
   { id: 'hobby',   label: '취미·관심사',    cats: ['hobby', 'music', 'instrument', 'singing', 'reading', 'cooking', 'photography', 'writing', 'drawing', 'pet', 'stock', 'dance', 'gardening'], desc: '음악·독서·요리·사진·반려동물' },
   { id: 'exercise',label: '운동',           cats: ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'], desc: '조깅·헬스·수영·골프·요가' },
   { id: 'travel',  label: '여행·출장',      cats: ['travel', 'trip', 'biz'],              desc: '국내·해외 여행 · 집에서 보내는 휴가 · 출장' },
-  { id: 'daily',   label: '생활 돌발',      cats: ['bank', 'post', 'health', 'pharmacy', 'weather', 'holiday', 'salon', 'library', 'restaurant', 'neighbor', 'housework', 'furniture', 'appliance', 'appointment', 'community', 'food'], desc: '은행·우체국·병원·날씨·명절' },
-  { id: 'tech',    label: '기술·환경·교통', cats: ['tech', 'internet', 'recycling', 'environment', 'transit', 'traffic', 'industry', 'geography', 'fashion'], desc: '스마트기기 변화 · 재활용 · 대중교통' },
+  { id: 'daily',   label: '생활 돌발',      cats: ['bank', 'post', 'health', 'pharmacy', 'weather', 'holiday', 'salon', 'library', 'restaurant', 'neighbor', 'housework', 'furniture', 'appliance', 'appointment', 'community', 'gathering', 'food'], desc: '은행·우체국·병원·날씨·명절·모임' },
+  { id: 'tech',    label: '기술·환경·교통', cats: ['tech', 'internet', 'recycling', 'environment', 'climate', 'airquality', 'mobile', 'subscription', 'ai', 'transit', 'traffic', 'industry', 'geography', 'fashion'], desc: '스마트기기 · AI·구독 · 기후·미세먼지 · 대중교통' },
   { id: 'roleplay',label: '롤플레이',       cats: ['roleplay'],                           desc: '질문하기 · 문제해결 · 대안제시' },
-  { id: 'issue',   label: '돌발·사회이슈',  cats: ['issue'],                              desc: '과거 vs 현재 · 의견 제시 · 사회 문제' }
+  { id: 'issue',   label: '돌발·사회이슈',  cats: ['issue', 'ai', 'climate', 'airquality', 'subscription', 'rent', 'geography', 'community', 'neighbor', 'industry', 'tech', 'environment', 'recycling', 'transit', 'weather', 'holiday', 'appointment', 'gathering'], desc: '과거 vs 현재 · 의견 제시 · 사회 문제' }
 ];
 
 /* ---------- 과제 유형별 등급 표현 라이브러리 (IL 포함) ---------- */
