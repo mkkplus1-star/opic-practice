@@ -420,8 +420,26 @@ const CAT_IL = {
    질문 DB (기본 세트)
    id / cat / topic(선택) / fn / q / ko / open / body / close / voc / il·im·ih / mis
    ============================================================ */
+/* 1번 고정 문항 — 실제 OPIc과 같은 자기소개.
+   ACTFL OPIc Familiarization Guide: 이 문항은 워밍업이며 채점 대상이 아니다.
+   warmup: true 인 문항은 모의고사 1번에만 배치되고 총점·등급 산정에서 빠진다. */
+const INTRO_WARMUP = {
+  id: 'in00', cat: 'intro', fn: '묘사', warmup: true,
+  q: "Let's start the interview now. Tell me something about yourself.",
+  ko: '지금부터 면접을 시작하겠습니다. 자기소개를 해 주세요.',
+  open: "Hi, I'm a process engineer at a display company, and I've been in this field for over ten years.",
+  body: ['what you do, in one line — "I mainly handle specialty gases and chemical issues."', 'where and with whom you live — "I live in Hwaseong with my wife and daughter."', 'one or two things you actually do for fun — "These days I study English after work, and I go hiking on weekends."'],
+  close: "That's pretty much about me, so let's get started.",
+  voc: ['process engineer', 'in this field for', 'these days', 'after work', "that's pretty much about me"],
+  il: 'I am an engineer. I live in Hwaseong. I like hiking.',
+  im: 'I work at a display company, and on weekends I like hiking with my family.',
+  ih: 'What keeps me busy these days is studying English after work, and honestly I enjoy it more than I expected.',
+  mis: ['1분 넘게 이력서처럼 나열하기 → 인사·신분·취미·마무리 4문장(30~45초)이면 충분', '이름·나이·가족사 과다 노출 → 평가와 무관하니 일과 취미 위주로 가볍게'] };
+
 const QDB = [
-  /* ---------------- 자기소개 ---------------- */
+  /* ---------------- 자기소개 (1번 고정 · 워밍업) ---------------- */
+  INTRO_WARMUP,
+  /* ---------------- 자기소개 (연습용 변형) ---------------- */
   { id: 'in01', cat: 'intro', fn: '묘사',
     q: 'Tell me a little about yourself. What do you do, and what do you like to do in your free time?',
     ko: '자기소개를 해 주세요. 무슨 일을 하고, 여가 시간에는 무엇을 좋아하나요?',

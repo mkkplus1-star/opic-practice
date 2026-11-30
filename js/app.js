@@ -22,6 +22,9 @@
   const GRADE_MAP = {};
   GRADES.forEach(g => { GRADE_MAP[g.id] = g; });
 
+  /* 1번 자기소개 = 실제 OPIc과 같은 워밍업 문항. 총점·등급 산정에서 제외한다. */
+  const isWarmup = (q) => !!(q && q.warmup);
+
   const FN_LABEL = {
     '묘사': '묘사', '과거경험': '과거 경험', '습관/루틴': '습관·루틴',
     '비교': '비교', '롤플레이': '롤플레이', '이슈': '의견·이슈', '선호': '선호'
@@ -320,10 +323,11 @@
      출제 엔진
      ========================================================== */
   function pickQ(cats, fns, used, fallbackCats) {
-    let arr = QDB.filter(q => cats.indexOf(q.cat) !== -1 && (!fns || fns.indexOf(q.fn) !== -1) && !used[q.id]);
-    if (!arr.length && fallbackCats) arr = QDB.filter(q => fallbackCats.indexOf(q.cat) !== -1 && !used[q.id]);
-    if (!arr.length) arr = QDB.filter(q => (!fns || fns.indexOf(q.fn) !== -1) && !used[q.id]);
-    if (!arr.length) arr = QDB.filter(q => !used[q.id]);
+    const pool = QDB.filter(q => !q.warmup);   /* 고정 1번 문항은 일반 출제에서 제외 */
+    let arr = pool.filter(q => cats.indexOf(q.cat) !== -1 && (!fns || fns.indexOf(q.fn) !== -1) && !used[q.id]);
+    if (!arr.length && fallbackCats) arr = pool.filter(q => fallbackCats.indexOf(q.cat) !== -1 && !used[q.id]);
+    if (!arr.length) arr = pool.filter(q => (!fns || fns.indexOf(q.fn) !== -1) && !used[q.id]);
+    if (!arr.length) arr = pool.filter(q => !used[q.id]);
     if (!arr.length) return null;
     const q = rnd(arr);
     used[q.id] = true;
@@ -382,7 +386,8 @@
     const need = S.difficulty <= 2 ? 12 : 15;
     const full = need >= 15;
 
-    add(pickQ(['intro'], null, used));
+    /* 1번은 실제 시험과 같은 고정 자기소개(워밍업) */
+    add(INTRO_WARMUP);
 
     /* 서베이 주제: 여가·취미·운동·휴가를 우선, 없으면 집·직장·학교 */
     const primary = surveyTopics(['leisure', 'hobby', 'exercise', 'vacation']);
@@ -542,15 +547,21 @@
     S.replayUsed = 0;
     S.replayLeft = (S.optReplay && S.mode === 'exam') ? 1 : 99;
 
+    const warm = isWarmup(q);
     $('#qNow').textContent = S.idx + 1;
     $('#qCat').textContent = CAT_LABEL[q.cat] || q.cat;
-    $('#qFn').textContent = q.cat === 'roleplay'
+    $('#qFn').textContent = warm
+      ? '자기소개 · 워밍업'
+      : q.cat === 'roleplay'
       ? ((q.sub || RP_SUB[q.id]) === 'ask' ? '질문하기 3~4개' : (q.sub || RP_SUB[q.id]) === 'solve' ? '문제해결' : '대안제시')
       : (FN_LABEL[q.fn] || q.fn);
-    $('#qLevel').textContent = '목표 ' + S.target;
+    $('#qLevel').textContent = warm ? '채점 미반영' : '목표 ' + S.target;
+    $('#warmupNote').hidden = !warm;
     $('#qText').textContent = q.q;
     $('#qKo').textContent = q.ko;
-    $('#qTip').textContent = q.fn === '롤플레이'
+    $('#qTip').textContent = warm
+      ? '실제 시험과 똑같은 고정 1번 문항입니다. 인사 → 하는 일 → 사는 곳·취미 → 마무리 순서로 30~45초(3~4문장)면 충분하고, 이 답변은 총점·등급 산정에 들어가지 않습니다.'
+      : q.fn === '롤플레이'
       ? ((q.sub || RP_SUB[q.id]) === 'ask'
         ? `질문하기 유형입니다. 최소 ${q.asks || 3}개의 완전한 의문문을 만들어 물어보세요. (Who/What/When/How much/Is there …)`
         : (q.sub || RP_SUB[q.id]) === 'solve'
@@ -778,6 +789,10 @@
     const t = $('#answerBox').value || '';
     const n = countWords(t);
     $('#wordCount').textContent = n + ' 단어';
+    if (isWarmup(S.questions[S.idx])) {
+      $('#speakHint').textContent = '워밍업 · 30~45초 · 3~4문장이면 충분';
+      return;
+    }
     const g = GRADE_MAP[S.target];
     const target = `목표 ${g.words}단어 · ${g.sentences || 4}문장`;
     $('#speakHint').textContent = target;
@@ -967,7 +982,9 @@
       const an = analyze(q, a);
       return { q: q, a: a, an: an };
     });
-    const valid = rows.filter(r => !r.an.empty);
+    /* 1번 자기소개(워밍업)는 채점 제외 — 실제 OPIc과 동일하게 2번부터만 합산 */
+    const graded = rows.filter(r => !isWarmup(r.q));
+    const valid = graded.filter(r => !r.an.empty);
     const avg = (key) => valid.length ? Math.round(valid.reduce((s, r) => s + r.an[key], 0) / valid.length) : 0;
     const auto = {
       fn: avg('fn'), ctx: avg('ctx'), acc: avg('acc'), fl: avg('fl')
@@ -981,8 +998,9 @@
     const finalTotal = selfScore === null ? autoTotal : Math.round(autoTotal * 0.7 + selfScore * 0.3);
 
     return {
-      rows: rows, auto: auto, autoTotal: autoTotal, selfScore: selfScore,
-      finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length
+      rows: rows, graded: graded, auto: auto, autoTotal: autoTotal, selfScore: selfScore,
+      finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length,
+      gradedTotal: graded.length, warmupRows: rows.length - graded.length
     };
   }
 
@@ -1006,11 +1024,17 @@
     const th = THRESH[S.target];
 
     $('#resultEyebrow').textContent = S.mode === 'exam'
-      ? `실전 모의고사 · ${R.answered}/${S.questions.length}문항 답변`
+      ? `실전 모의고사 · ${R.answered}/${R.gradedTotal}문항 답변 기준${R.warmupRows ? ' (1번 자기소개 워밍업 제외)' : ''}`
       : `집중 연습 · ${R.answered}문항 답변`;
     $('#resultTitle').textContent = '예상 등급 구간';
     $('#bandText').textContent = R.band;
-    $('#bandSub').textContent = `목표 ${S.target} · 자동 ${R.autoTotal}점${R.selfScore !== null ? ` + 자가 ${R.selfScore}점 → ${R.finalTotal}점` : ' (자가 점검 미반영)'}`;
+    $('#bandSub').textContent = `목표 ${S.target} · 자동 ${R.autoTotal}점${R.selfScore !== null ? ` + 자가 ${R.selfScore}점 → ${R.finalTotal}점` : ' (자가 점검 미반영)'}${R.warmupRows ? ' · 1번 워밍업 제외' : ''}`;
+    const basis = $('#scoreBasis');
+    if (basis) {
+      basis.textContent = R.warmupRows
+        ? `채점 기준: 2~${S.questions.length}번 ${R.gradedTotal}문항 · 1번 자기소개는 실제 시험과 같이 워밍업으로 처리해 총점·등급에 합산하지 않습니다.`
+        : `채점 기준: 답변한 ${R.answered}문항 (총점·등급 산정에 모두 반영)`;
+    }
     $('#targetText').textContent = g.label;
     const reached = R.band === S.target || R.band.split('~').indexOf(S.target) !== -1;
     const targetScore = Math.round(th.fn * 0.30 + th.ctx * 0.25 + th.acc * 0.20 + th.fl * 0.25);
@@ -1065,8 +1089,8 @@
       }
     });
     if (!gaps.length) gaps.push('<li class="ok">4개 영역 모두 목표 기준을 넘었습니다. 다음 단계는 시간 압박 속 정확성 유지입니다.</li>');
-    const unanswered = R.rows.filter(r => r.an.empty).length;
-    if (unanswered) gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 빈 문항은 0점으로 계산됩니다.</li>`);
+    const unanswered = R.graded.filter(r => r.an.empty).length;
+    if (unanswered) gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 빈 문항은 0점으로 계산됩니다. (1번 워밍업 제외)</li>`);
     $('#gapList').innerHTML = gaps.join('');
 
     /* 보완 포인트 */
@@ -1100,7 +1124,7 @@
     /* 문항별 */
     $('#qlist').innerHTML = R.rows.map((r, i) => {
       const q = r.q, an = r.an;
-      const isRP = q.cat === 'roleplay';
+      const warm = isWarmup(q);
       const struct = `
         <div class="struct">
           <p><span class="lbl">Opening</span>${escapeHtml(q.open)}</p>
@@ -1125,21 +1149,31 @@
       const answerHtml = r.a.text && r.a.text.trim()
         ? `<div class="answer-text">${escapeHtml(r.a.text)}</div>`
         : '<div class="answer-text" style="color:#8797b5">답변 없음</div>';
-      const scores = an.empty
-        ? '<div class="mini-scores">채점 불가 (답변 없음)</div>'
-        : `<div class="mini-scores">
+      const scores = warm
+        ? (an.empty
+          ? '<div class="warm-ref">🔥 워밍업 문항 · 채점 미반영 — 답변하지 않아도 총점·등급에 영향이 없습니다.</div>'
+          : `<div class="warm-ref">🔥 워밍업 문항 · 채점 미반영 — 아래 수치는 참고용이며 총점·등급에 합산되지 않습니다 (참고 점수 <b>${an.total}</b>점).</div>
+             <div class="mini-scores">
+               <span>발화량 <b>${an.words}</b>단어</span>
+               <span>문장 <b>${an.sentences}</b>개</span>
+               ${an.wpm ? `<span>속도 <b>${an.wpm}</b> WPM</span>` : ''}
+             </div>
+             <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`)
+        : (an.empty
+          ? '<div class="mini-scores">채점 불가 (답변 없음)</div>'
+          : `<div class="mini-scores">
              <span>발화량 <b>${an.words}</b>단어</span>
              <span>문장 <b>${an.sentences}</b>개</span>
              ${an.wpm ? `<span>속도 <b>${an.wpm}</b> WPM</span>` : ''}
              <span>과제 <b>${an.fn}</b></span><span>문맥 <b>${an.ctx}</b></span>
              <span>정확성 <b>${an.acc}</b></span><span>유창성 <b>${an.fl}</b></span>
            </div>
-           <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
-      return `<details class="qi">
+           <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`);
+      return `<details class="qi${warm ? ' is-warm' : ''}">
         <summary>
           <span class="num">${i + 1}</span>
           <span class="qt">${escapeHtml(q.q)}</span>
-          <span class="qv">${FN_LABEL[q.fn]} · ${an.empty ? '미응답' : an.total + '점'}</span>
+          <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? '미응답' : an.total + '점')}</span>
         </summary>
         <div class="qbody">
           <p class="muted small">${escapeHtml(q.ko)}</p>
@@ -1170,14 +1204,15 @@
     const R = S.result || computeResult();
     const lines = [];
     lines.push('OPIc 실전 모의고사 · 등급별 분석 결과');
-    lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 자동 ' + R.autoTotal + '점' + (R.selfScore !== null ? ' | 자가 ' + R.selfScore + '점 → 최종 ' + R.finalTotal + '점' : ''));
+    lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 자동 ' + R.autoTotal + '점' + (R.selfScore !== null ? ' | 자가 ' + R.selfScore + '점 → 최종 ' + R.finalTotal + '점' : '') + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
     lines.push('4대 영역 — 과제 수행 ' + R.auto.fn + ' / 문맥·내용 ' + R.auto.ctx + ' / 정확성·시제 ' + R.auto.acc + ' / 유창성·발화량 ' + R.auto.fl);
     lines.push('');
     R.rows.forEach((r, i) => {
-      lines.push('[' + (i + 1) + '] ' + r.q.q);
+      const warm = isWarmup(r.q);
+      lines.push('[' + (i + 1) + '] ' + r.q.q + (warm ? '  (워밍업 · 채점 미반영)' : ''));
       lines.push('(' + r.q.ko + ')');
       lines.push('내 답변: ' + (r.a.text && r.a.text.trim() ? r.a.text.trim() : '(답변 없음)'));
-      if (!r.an.empty) lines.push('진단: ' + r.an.words + '단어 / ' + r.an.sentences + '문장 / 과제 ' + r.an.fn + ' · 문맥 ' + r.an.ctx + ' · 정확성 ' + r.an.acc + ' · 유창성 ' + r.an.fl);
+      if (!r.an.empty) lines.push((warm ? '참고 진단(총점 미반영): ' : '진단: ') + r.an.words + '단어 / ' + r.an.sentences + '문장 / 과제 ' + r.an.fn + ' · 문맥 ' + r.an.ctx + ' · 정확성 ' + r.an.acc + ' · 유창성 ' + r.an.fl);
       lines.push('모범 구조: ' + r.q.open + ' → ' + r.q.body.join(' / ') + ' → ' + r.q.close);
       lines.push('');
     });

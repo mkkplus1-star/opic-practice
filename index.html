@@ -169,7 +169,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <button class="mode-card is-on" data-mode="exam" role="radio" aria-checked="true">
               <span class="mode-ico">🎯</span>
               <strong>실전 모의고사</strong>
-              <small>난이도 3~6: 15문항 / 1~2: 12문항 · 40분 · 자기소개 → 서베이 콤보 → 돌발 → 롤플레이 → 어드밴스</small>
+              <small>난이도 3~6: 15문항 / 1~2: 12문항 · 40분 · 1번 자기소개(워밍업·채점 제외) → 서베이 콤보 → 돌발 → 롤플레이 → 어드밴스</small>
             </button>
             <button class="mode-card" data-mode="drill" role="radio" aria-checked="false">
               <span class="mode-ico">🔁</span>
@@ -202,7 +202,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
         <div class="setup-block" id="difficultyBlock">
           <div class="block-head">
             <h3>4. 난이도</h3>
-            <p>1~2단계는 12문항(NH~IL 목표), 3~6단계는 15문항(IM~AL 목표)으로 출제됩니다.</p>
+            <p>1~2단계는 12문항(NH~IL 목표), 3~6단계는 15문항(IM~AL 목표)으로 출제됩니다. 1번 자기소개는 실제 시험과 같은 고정 문항이며, 워밍업이라 채점에 반영되지 않습니다.</p>
           </div>
           <div class="diff-row" id="diffChips" role="radiogroup" aria-label="난이도 선택"></div>
           <p class="hint">실제 시험의 난이도 선택(1~6단계 · 5-5/6-6 콤보)을 1~6 버튼으로 단순화했습니다. 3~6은 14~15번 어드밴스 문항까지 포함합니다.</p>
@@ -316,6 +316,10 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <span class="tag tag-ghost" id="qFn">묘사</span>
             <span class="tag tag-ghost" id="qLevel">목표 IM3</span>
           </div>
+          <p class="warmup-note" id="warmupNote" hidden>
+            <b>🔥 워밍업 문항 · 채점 미반영</b>
+            실제 OPIc 1번 자기소개는 워밍업이라 최종 등급 산정에 들어가지 않습니다. 부담 없이 30~45초로 말해 보세요. 채점은 2번 문항부터입니다.
+          </p>
           <p class="q-audio-note" id="audioStatus">질문을 준비하고 있습니다…</p>
           <h2 class="q-text" id="qText">질문</h2>
           <p class="q-ko" id="qKo"></p>
@@ -373,6 +377,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <span class="target-gap" id="targetGap"></span>
           </div>
         </div>
+        <p class="score-basis" id="scoreBasis"></p>
       </div>
 
       <section class="panel">

@@ -211,6 +211,8 @@ a:hover{text-decoration:underline}
 .q-ko{margin:0 0 18px;color:var(--muted);font-size:.86rem}
 .q-actions{display:flex;flex-wrap:wrap;gap:8px}
 .q-tip{margin:16px 0 0;font-size:.78rem;color:var(--muted-2);border-top:1px dashed var(--line);padding-top:12px}
+.warmup-note{margin:0 0 14px;padding:11px 14px;border-radius:10px;background:rgba(245,196,81,.09);border:1px solid rgba(245,196,81,.32);color:#f3e2b8;font-size:.8rem;line-height:1.6}
+.warmup-note b{display:block;color:var(--gold);font-size:.82rem;margin-bottom:2px}
 .cnt{background:rgba(255,255,255,.12);border-radius:999px;padding:0 7px;font-size:.72rem;margin-left:2px}
 
 .rec-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -238,6 +240,7 @@ a:hover{text-decoration:underline}
 .band-box{background:linear-gradient(135deg,rgba(245,196,81,.16),rgba(79,209,197,.08));border:1px solid rgba(245,196,81,.3);border-radius:18px;padding:26px;display:flex;flex-direction:column;justify-content:center}
 .band{font-size:clamp(2.4rem,6vw,3.6rem);font-weight:800;color:var(--gold);letter-spacing:-.02em;line-height:1.05}
 .band-sub{color:#d7c9a4;font-size:.88rem;margin-top:8px}
+.score-basis{margin:12px 0 0;font-size:.78rem;color:var(--muted-2)}
 .target-box{background:#101a2f;border:1px solid var(--line-2);border-radius:18px;padding:22px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .target-label{font-size:.74rem;color:var(--muted-2);letter-spacing:.08em}
 .target-box strong{font-size:2rem;color:#fff}
@@ -280,6 +283,11 @@ a:hover{text-decoration:underline}
 .qi .answer-text{background:#0a1322;border:1px solid var(--line);border-radius:9px;padding:10px 12px;white-space:pre-wrap;color:#dbe6f8;font-size:.84rem}
 .qi .mini-scores{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin:8px 0 2px}
 .qi .mini-scores b{color:#fff}
+.qi.is-warm{border-color:rgba(245,196,81,.3)}
+.qi.is-warm .num{background:rgba(245,196,81,.16);color:var(--gold-2)}
+.qi.is-warm .qv{color:#f0d39a}
+.qi .warm-ref{background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.26);border-radius:9px;padding:9px 12px;margin:6px 0 0;font-size:.8rem;color:#f3e2b8}
+.qi .warm-ref b{color:var(--gold-2)}
 .qi .struct{background:rgba(110,168,254,.06);border:1px solid rgba(110,168,254,.2);border-radius:9px;padding:12px;margin-top:6px}
 .qi .struct p{margin:0 0 6px;font-size:.82rem;color:#d2e2ff}
 .qi .struct .lbl{color:var(--blue);font-weight:700;margin-right:6px}
