@@ -913,6 +913,8 @@
     }
     S.recWanted = true;
     S.recogRestarts = 0;
+    S.recogErr = '';
+    S.recogActive = false;
     S.recogText = S.recogText || '';
     S.manualEdit = false;
     S.recStart = Date.now();
@@ -962,7 +964,10 @@
       };
       rec.start();
     } catch (err) {
-      setMicNote('녹음 파일은 저장하지 못했습니다. 음성인식으로 계속 진행합니다.', 'warn');
+      /* 권한·인식 오류 안내가 이미 떠 있으면 덮어쓰지 않는다 */
+      if (!S.recogActive && !S.recogErr) {
+        setMicNote('녹음 파일은 저장하지 못했습니다. 음성인식으로 계속 진행합니다.', 'warn');
+      }
     }
   }
 
@@ -1005,6 +1010,8 @@
 
       r.onstart = () => {
         S.recogRestarts = 0;
+        S.recogActive = true;
+        S.recogErr = '';
         if (S.recWanted) setMicNote('🎤 듣는 중입니다. 영어로 말하면 답변이 자동으로 채워집니다.', 'on');
       };
       r.onresult = (ev) => {
@@ -1044,6 +1051,7 @@
         }
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           S.recWanted = false;
+          S.recogErr = err;
           setMicNote('마이크/음성인식 권한이 없습니다. 주소창 자물쇠 → 마이크 허용 후 다시 시도하거나 텍스트로 입력하세요.', 'warn');
           return;
         }
@@ -1055,6 +1063,7 @@
       };
       r.onend = () => {
         if (S.recog === r) S.recog = null;
+        S.recogActive = false;
         if (S.recWanted && token === S.recToken) {
           S.recogRestarts = (S.recogRestarts || 0) + 1;
           if (S.recogRestarts > 80) {
