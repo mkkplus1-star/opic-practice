@@ -60,12 +60,12 @@
     hiking: '등산·트레킹'
   });
 
-  /* 주제 id → 화면에 보여 줄 콤보 이름 (서베이 항목 이름 우선) */
+  /* 주제 id → 화면에 보여 줄 콤보 이름 (블록 이름을 우선, 세부 항목은 그 다음) */
   const TOPIC_KO = {};
+  Object.keys(CAT_LABEL).forEach(k => { if (!TOPIC_KO[k]) TOPIC_KO[k] = CAT_LABEL[k]; });
   SURVEY.forEach(part => part.items.forEach(it => {
     (it.topics || []).forEach(t => { if (!TOPIC_KO[t]) TOPIC_KO[t] = it.label; });
   }));
-  Object.keys(CAT_LABEL).forEach(k => { if (!TOPIC_KO[k]) TOPIC_KO[k] = CAT_LABEL[k]; });
   Object.assign(TOPIC_KO, {
     trip: '여행', trip_domestic: '국내여행', trip_overseas: '해외여행', biz: '출장',
     gym: '헬스·운동', park: '공원', beach: '해변', cafe: '카페', movie: '영화 보기',
@@ -405,18 +405,21 @@
     return topicLabel(t);
   }
 
-  /* 한 주제 안에서만 뽑는다. 그 유형이 없으면 같은 주제의 다른 문항으로 채운다. */
+  /* 한 주제 안에서만 뽑는다. 그 유형이 없으면 같은 주제의 다른 문항으로 채운다.
+     먼저 요청한 주제와 정확히 일치하는 문항을 쓰고, 그 뒤에 상위 주제로 내려간다. */
   function pickCombo(topic, specs, used) {
     const chain = chainOf(topic);
-    const picked = [];
-    const take = fns => {
-      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1);
+    const picked = new Array(specs.length).fill(null);
+    const take = (fns, exact) => {
+      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1
+        && (!exact || topicsOf(q).indexOf(topic) !== -1));
       if (!arr.length) return null;
       const q = rnd(arr);
       used[q.id] = true;
       return q;
     };
-    specs.forEach(fns => { picked.push(take(fns)); });
+    specs.forEach((fns, i) => { picked[i] = take(fns, true); });
+    specs.forEach((fns, i) => { if (!picked[i]) picked[i] = take(fns, false); });
     specs.forEach((fns, i) => {
       if (picked[i]) return;
       const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain));
