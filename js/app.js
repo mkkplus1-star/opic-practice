@@ -75,11 +75,9 @@
   });
   function topicLabel(t) { return TOPIC_KO[t] || CAT_LABEL[t] || t; }
 
-  const RP_SUB = {
-    rp01: 'ask', rp02: 'ask', rp03: 'ask', rp04: 'ask', rp05: 'ask',
-    rp06: 'solve', rp07: 'solve', rp08: 'solve', rp09: 'solve', rp10: 'solve',
-    rp11: 'alt', rp12: 'alt', rp13: 'alt', rp14: 'alt', rp15: 'alt'
-  };
+  /* 롤플레이 하위 유형은 이제 각 문항의 sub 필드에 직접 들어 있다 (js/roleplay.js).
+     과거 id 호환용으로만 둔다. */
+  const RP_SUB = {};
 
   /* 목표 등급별 영역 최소 기준 (절대 점수 기준) */
   const THRESH = {
