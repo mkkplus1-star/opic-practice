@@ -48,8 +48,9 @@
         "실전 모의고사 15문항 · 40분 타이머",
         "실제 시험과 동일한 6파트 Background Survey(합계 12개 선택)",
         "서베이 세부 항목에 정확히 맞춘 콤보 출제",
-        "롤플레이(질문하기·문제해결·대안제시) 3문항 세트",
-        "원어민 음성 질문 낭독과 Replay 1회 제한",
+        "같은 주제 3문항 콤보(2~4·5~7·8~10)와 심화 2문항(14~15)",
+        "롤플레이 3연속(11 질문하기 → 12 문제해결 → 13 비슷한 과거 경험)",
+        "Ava 여성 음성으로 미리 생성한 질문 오디오와 Replay 1회 제한",
         "마이크 녹음과 내 답변 다시 듣기",
         "음성인식 자동 받아쓰기와 텍스트 입력 폴백",
         "오픽 4대 영역 자동 채점 및 NH~AL 목표 등급 진단",
@@ -169,7 +170,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <button class="mode-card is-on" data-mode="exam" role="radio" aria-checked="true">
               <span class="mode-ico">🎯</span>
               <strong>실전 모의고사</strong>
-              <small>난이도 3~6: 15문항 / 1~2: 12문항 · 40분 · 1번 자기소개(워밍업·채점 제외) → 서베이 콤보 → 돌발 → 롤플레이 → 어드밴스</small>
+              <small>난이도 3~6: 15문항 / 1~2: 12문항 · 40분 · 1번 자기소개(워밍업·채점 제외) → 콤보1(2~4) → 콤보2(5~7) → 돌발 콤보3(8~10) → 롤플레이 콤보4(11~13) → 심화 콤보5(14~15)</small>
             </button>
             <button class="mode-card" data-mode="drill" role="radio" aria-checked="false">
               <span class="mode-ico">🔁</span>
@@ -245,12 +246,12 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
         <h2 id="feat-title">이 연습기로 할 수 있는 것</h2>
         <div class="feat-grid">
           <article class="feat">
-            <span>🗣️</span><h3>원어민 음성 질문</h3>
-            <p>Web Speech API(en-US)로 질문을 읽어 줍니다. 실전 모드에서는 Replay 1회 제한, 자막은 켜고 끌 수 있습니다.</p>
+            <span>🗣️</span><h3>Ava 음성 질문</h3>
+            <p>모든 질문을 미국 여성 음성 Ava(뉴럴 TTS)로 미리 만들어 두어, 기기 기본 음성과 상관없이 같은 목소리로 들립니다. 음원이 없으면 브라우저 여성 음성으로 자동 대체됩니다. 실전 모드에서는 Replay 1회 제한.</p>
           </article>
           <article class="feat">
-            <span>🎙️</span><h3>녹음 · 다시 듣기</h3>
-            <p>MediaRecorder로 내 답변을 녹음해 그대로 들어 봅니다. 발화 시간이 측정되어 WPM 계산에 반영됩니다.</p>
+            <span>🎙️</span><h3>음성인식 · 녹음 다시 듣기</h3>
+            <p>말하면 영어 답변이 자동으로 채워지고, 원하면 녹음 파일도 함께 저장해 다시 들어 봅니다. 기기에서 둘을 동시에 못 쓰면 음성인식만 자동으로 유지됩니다.</p>
           </article>
           <article class="feat">
             <span>⌨️</span><h3>음성인식 + 텍스트 폴백</h3>
@@ -261,8 +262,8 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <p>과제 수행·문맥·정확성·유창성을 항목별 점수와 근거 문장으로 보여 주고, 목표 등급 대비 부족한 항목을 짚습니다.</p>
           </article>
           <article class="feat">
-            <span>🧩</span><h3>롤플레이 3종 세트</h3>
-            <p>질문하기(3~4개 질문) → 문제해결 → 대안제시를 실제 시험처럼 연속으로 배치해 콤보 감각을 만듭니다.</p>
+            <span>🧩</span><h3>롤플레이 3연속 콤보</h3>
+            <p>11번 질문하기(3~4개) → 12번 문제 발생·대안 제시 → 13번 비슷한 과거 경험. 실제 시험처럼 같은 상황으로 세 문항이 이어집니다.</p>
           </article>
           <article class="feat">
             <span>📋</span><h3>답변 전체 복사</h3>
@@ -285,11 +286,11 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
           </details>
           <details>
             <summary>질문은 어디서 가져왔나요?</summary>
-            <p>특정 학원이나 ACTFL의 유료 문항을 복제하지 않고, 오픽 출제 유형(묘사·과거경험·습관·비교·롤플레이·돌발)과 최근 빈출 주제를 참고해 <b>직접 제작한 오리지널 320문항 이상</b>입니다. 2025~2026년 기출 경향을 반영해 지형·부동산·기후·미세먼지·휴대폰·구독·AI 같은 돌발 주제와 롤플레이 질문하기·문제해결·대안제시를 보강했습니다. 실제 기출과 문장이 같지 않으며, 사용자의 개인 답변 스크립트도 사용하지 않습니다.</p>
+            <p>특정 학원이나 ACTFL의 유료 문항을 복제하지 않고, 오픽 출제 유형(묘사·과거경험·습관·비교·롤플레이·돌발)과 최근 빈출 주제를 참고해 <b>직접 제작한 오리지널 320문항 이상</b>입니다. 실제 시험처럼 같은 주제 3문항 콤보(2~4·5~7·8~10)·롤플레이 3연속(11~13)·심화 2문항(14~15)으로 출제하며, 롤플레이 발문은 실제 진행 멘트에 최대한 가깝게 맞췄습니다. 실제 기출과 문장이 같지 않으며, 사용자의 개인 답변 스크립트도 사용하지 않습니다.</p>
           </details>
           <details>
             <summary>모바일에서도 되나요?</summary>
-            <p>됩니다. 다만 아이폰 사파리는 음성인식 지원이 제한적이어서 텍스트 입력 폴백을 사용합니다. 크롬(안드로이드·PC)·엣지에서 음성인식이 가장 안정적입니다.</p>
+            <p>됩니다. 다만 아이폰 사파리는 음성인식 지원이 제한적이고, 카카오톡·네이버 같은 인앱 브라우저는 마이크를 막는 경우가 있습니다. 크롬(안드로이드·PC)에서 음성인식이 가장 안정적이며, 질문 음성은 미리 생성한 Ava 음성이라 어느 기기에서나 같은 목소리로 들립니다.</p>
           </details>
         </div>
       </section>
@@ -316,6 +317,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <span class="tag tag-ghost" id="qFn">묘사</span>
             <span class="tag tag-ghost" id="qLevel">목표 IM3</span>
           </div>
+          <p class="q-combo" id="qCombo" hidden></p>
           <p class="warmup-note" id="warmupNote" hidden>
             <b>🔥 워밍업 문항 · 채점 미반영</b>
             실제 OPIc 1번 자기소개는 워밍업이라 최종 등급 산정에 들어가지 않습니다. 부담 없이 30~45초로 말해 보세요. 채점은 2번 문항부터입니다.
@@ -337,7 +339,9 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <span class="rec-time" id="recTime">00:00</span>
             <audio id="recAudio" controls hidden></audio>
           </div>
-          <p class="mic-note" id="micNote">마이크 권한을 허용하면 녹음과 음성인식이 함께 시작됩니다.</p>
+          <label class="rec-opt"><input type="checkbox" id="optRecFile"> 녹음 파일도 저장 (끄면 음성인식만)</label>
+          <p class="mic-note" id="micNote">버튼을 누르면 영어 음성인식이 시작되고, 말한 대로 답변이 채워집니다.</p>
+          <a class="chrome-hint" id="openChrome" href="#" target="_blank" rel="noopener" hidden>🌐 크롬에서 열기 (인앱 브라우저는 마이크가 막혀 있습니다)</a>
 
           <label class="sr-only" for="answerBox">내 답변</label>
           <textarea id="answerBox" class="answer-box" rows="9" placeholder="여기에 답변을 말하거나 입력하세요. (음성인식 지원 시 말하면 자동으로 채워집니다)"></textarea>
@@ -446,6 +450,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
 <script src="js/questions-3.js"></script>
 <script src="js/questions-4.js"></script>
 <script src="js/questions-5.js"></script>
+<script src="js/roleplay.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

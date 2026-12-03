@@ -60,6 +60,21 @@
     hiking: '등산·트레킹'
   });
 
+  /* 주제 id → 화면에 보여 줄 콤보 이름 (서베이 항목 이름 우선) */
+  const TOPIC_KO = {};
+  SURVEY.forEach(part => part.items.forEach(it => {
+    (it.topics || []).forEach(t => { if (!TOPIC_KO[t]) TOPIC_KO[t] = it.label; });
+  }));
+  Object.keys(CAT_LABEL).forEach(k => { if (!TOPIC_KO[k]) TOPIC_KO[k] = CAT_LABEL[k]; });
+  Object.assign(TOPIC_KO, {
+    trip: '여행', trip_domestic: '국내여행', trip_overseas: '해외여행', biz: '출장',
+    gym: '헬스·운동', park: '공원', beach: '해변', cafe: '카페', movie: '영화 보기',
+    performance: '공연 보기', reading: '독서', cooking: '요리', music: '음악',
+    gathering: '모임·파티', rent: '부동산·주거', ai: 'AI·자동화', climate: '기후',
+    airquality: '미세먼지', subscription: '구독 서비스', mobile: '휴대폰'
+  });
+  function topicLabel(t) { return TOPIC_KO[t] || CAT_LABEL[t] || t; }
+
   const RP_SUB = {
     rp01: 'ask', rp02: 'ask', rp03: 'ask', rp04: 'ask', rp05: 'ask',
     rp06: 'solve', rp07: 'solve', rp08: 'solve', rp09: 'solve', rp10: 'solve',
@@ -104,7 +119,9 @@
     optAudio: true,
     optSubtitle: true,
     optReplay: true,
+    optRecFile: false,
     questions: [],
+    comboMeta: [],
     idx: 0,
     answers: [],
     startedAt: 0,
@@ -360,12 +377,83 @@
     return null;
   }
 
-  function pickRoleplay(sub, used) {
-    const arr = QDB.filter(q => q.cat === 'roleplay' && (q.sub || RP_SUB[q.id]) === sub && !used[q.id]);
-    if (!arr.length) return pickQ(['roleplay'], null, used);
-    const q = rnd(arr);
-    used[q.id] = true;
-    return q;
+  /* 주제 → 콤보 세트 출제.
+     실제 OPIc은 같은 주제로 3문항을 연속 출제한다.
+     2~4 / 5~7 / 8~10 = [묘사 → 습관·변화 → 과거경험], 14~15 = [비교 → 이슈]. */
+  function chainOf(topic) { return TOPIC_FALLBACK[topic] || [topic]; }
+
+  function inTopic(q, chain) {
+    if (q.warmup || q.cat === 'roleplay' || q.cat === 'intro') return false;
+    return topicsOf(q).some(t => chain.indexOf(t) !== -1);
+  }
+
+  const COMBO_SPECS = {
+    three: [['묘사'], ['습관/루틴', '비교', '이슈'], ['과거경험']],
+    drop: [['묘사', '비교'], ['습관/루틴', '비교', '이슈'], ['과거경험']],
+    advance: [['비교'], ['이슈']]
+  };
+
+  function comboReady(topic, specs) {
+    const chain = chainOf(topic);
+    return specs.every(fns => QDB.some(q => inTopic(q, chain) && fns.indexOf(q.fn) !== -1));
+  }
+
+  /* 화면에 쓸 콤보 이름 — 실제로 뽑힌 문항의 주제를 따른다 (상위 주제로 내려간 경우 반영) */
+  function comboLabelOf(topic, picked) {
+    const first = picked.filter(Boolean)[0];
+    const t = first ? (topicsOf(first)[0] || topic) : topic;
+    return topicLabel(t);
+  }
+
+  /* 한 주제 안에서만 뽑는다. 그 유형이 없으면 같은 주제의 다른 문항으로 채운다. */
+  function pickCombo(topic, specs, used) {
+    const chain = chainOf(topic);
+    const picked = [];
+    const take = fns => {
+      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1);
+      if (!arr.length) return null;
+      const q = rnd(arr);
+      used[q.id] = true;
+      return q;
+    };
+    specs.forEach(fns => { picked.push(take(fns)); });
+    specs.forEach((fns, i) => {
+      if (picked[i]) return;
+      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain));
+      if (arr.length) { const q = rnd(arr); used[q.id] = true; picked[i] = q; }
+    });
+    return picked;
+  }
+
+  /* 롤플레이 11~13번: 같은 상황 세트에서 질문하기 → 문제해결 → 비슷한 과거 경험 */
+  function pickRoleplaySet(used, wantExp) {
+    const groups = {};
+    QDB.filter(q => q.cat === 'roleplay' && q.sub).forEach(q => {
+      const k = q.set || ('x' + q.id);
+      (groups[k] = groups[k] || []).push(q);
+    });
+    const complete = k => {
+      const arr = groups[k];
+      return arr.some(q => q.sub === 'ask')
+        && arr.some(q => q.sub === 'solve' || q.sub === 'alt')
+        && arr.some(q => q.sub === 'exp');
+    };
+    const free = k => !groups[k].some(q => used[q.id]);
+    let keys = Object.keys(groups).filter(k => free(k) && complete(k));
+    if (!keys.length) keys = Object.keys(groups).filter(free);
+    if (!keys.length) keys = Object.keys(groups);
+    const key = rnd(keys);
+    const arr = groups[key];
+    const take = subs => {
+      const c = arr.filter(q => subs.indexOf(q.sub) !== -1 && !used[q.id]);
+      if (!c.length) return null;
+      const q = rnd(c);
+      used[q.id] = true;
+      return q;
+    };
+    const items = [take(['ask']), take(['solve', 'alt'])];
+    if (wantExp) items.push(take(['exp']));
+    return { key: key, items: items.filter(Boolean) };
   }
 
   function pickFromCats(cats, fn, used) {
@@ -377,69 +465,85 @@
     return q;
   }
 
-  /* 실제 시험 구조: 자기소개(1) → 서베이 콤보 A(2~4) → 콤보 B(5~7)
-     → 돌발 콤보(8~10) → 롤플레이(11~13) → 어드밴스(14~15) */
+  /* 실제 시험 구조 — 모든 문항이 "같은 주제 3문항 콤보"로 이어진다.
+     1 자기소개 → 2~4 콤보1(서베이 A) → 5~7 콤보2(서베이 B) → 8~10 콤보3(돌발)
+     → 11~13 콤보4(롤플레이 3연속) → 14~15 콤보5(심화: 비교 → 이슈) */
+  const DROP_TOPICS = ['bank', 'post', 'recycling', 'environment', 'tech', 'internet', 'transit',
+    'traffic', 'health', 'pharmacy', 'weather', 'holiday', 'housework', 'furniture',
+    'appliance', 'salon', 'library', 'restaurant', 'industry', 'neighbor', 'fashion',
+    'appointment', 'community', 'geography', 'gathering', 'rent', 'climate',
+    'airquality', 'mobile', 'subscription', 'ai'];
+
+  const RP_SET_KO = {
+    gym: '헬스장 가입', tour: '여행사 패키지', dinner: '팀 회식 예약', class: '어학원 수강',
+    hotel: '호텔 예약', appliance: '가전 주문', car: '차량·약속', wallet: '여행 중 지갑 분실',
+    meeting: '회의실 예약', washer: '세탁기 설치', sofa: '가구 구매', flight: '항공편 결항',
+    bank: '은행 업무', rent: '부동산·집', salon: '미용실 예약'
+  };
+
   function buildExam() {
     const used = {};
-    const out = [];
-    const add = q => { if (q && out.indexOf(q) === -1) out.push(q); };
+    const rows = [];   /* { q, no, label, pos, size } */
     const need = S.difficulty <= 2 ? 12 : 15;
     const full = need >= 15;
+    const pushCombo = (no, label, items) => {
+      const qs = items.filter(Boolean);
+      qs.forEach((q, i) => rows.push({ q, no, label, pos: i + 1, size: qs.length }));
+    };
 
-    /* 1번은 실제 시험과 같은 고정 자기소개(워밍업) */
-    add(INTRO_WARMUP);
+    /* 1번: 실제 시험과 같은 고정 자기소개(워밍업) */
+    pushCombo(0, '자기소개 · 워밍업', [INTRO_WARMUP]);
 
-    /* 서베이 주제: 여가·취미·운동·휴가를 우선, 없으면 집·직장·학교 */
+    /* 콤보 1·2: 서베이에서 고른 주제 두 개 (묘사 → 습관·변화 → 과거경험) */
     const primary = surveyTopics(['leisure', 'hobby', 'exercise', 'vacation']);
     const secondary = surveyTopics(['field', 'student', 'housing']);
-    const pool = primary.length ? primary : (secondary.length ? secondary : ['home']);
-    const topicA = rnd(pool);
-    const rest = pool.filter(t => t !== topicA);
-    const topicB = rest.length ? rnd(rest) : (secondary.filter(t => t !== topicA)[0] || topicA);
+    const pool = primary.length ? primary.slice() : (secondary.length ? secondary.slice() : ['home']);
+    const readyA = pool.filter(t => comboReady(t, COMBO_SPECS.three));
+    const topicA = rnd(readyA.length ? readyA : pool);
+    const comboA = pickCombo(topicA, COMBO_SPECS.three, used);
+    pushCombo(1, comboLabelOf(topicA, comboA), comboA);
 
-    /* 콤보 A: 묘사 → 루틴 → (경험) */
-    add(pickByTopic(topicA, '묘사', used, true));
-    add(pickByTopic(topicA, '습관/루틴', used, true));
-    if (full) add(pickByTopic(topicA, '과거경험', used, true));
+    let candB = pool.filter(t => t !== topicA);
+    if (!candB.length) candB = secondary.filter(t => t !== topicA);
+    if (!candB.length) candB = DROP_TOPICS.slice(0, 8);
+    const readyB = candB.filter(t => comboReady(t, COMBO_SPECS.three));
+    const topicB = rnd(readyB.length ? readyB : candB);
+    const comboB = pickCombo(topicB, COMBO_SPECS.three, used);
+    pushCombo(2, comboLabelOf(topicB, comboB), comboB);
 
-    /* 콤보 B: 묘사 → (루틴) → 경험 */
-    add(pickByTopic(topicB, '묘사', used, true));
-    if (full) add(pickByTopic(topicB, '습관/루틴', used, true));
-    add(pickByTopic(topicB, '과거경험', used, true));
+    /* 콤보 3: 돌발 주제 (묘사·변화·경험이 모두 있는 주제를 우선, 14~15 심화까지 이어질 주제)
+       → 콤보 3과 콤보 5가 같은 주제로 이어지도록 고른다. */
+    const dropAdv = DROP_TOPICS.filter(t => comboReady(t, COMBO_SPECS.drop) && comboReady(t, COMBO_SPECS.advance));
+    const dropReady = DROP_TOPICS.filter(t => comboReady(t, COMBO_SPECS.drop));
+    const dTopic = rnd(dropAdv.length ? dropAdv : (dropReady.length ? dropReady : DROP_TOPICS));
+    const comboD = pickCombo(dTopic, COMBO_SPECS.drop, used);
+    pushCombo(3, comboLabelOf(dTopic, comboD), comboD);
 
-    /* 돌발 콤보: 비교 → 이슈 → 경험 */
-    const DROP = ['bank', 'post', 'recycling', 'environment', 'tech', 'internet', 'transit',
-      'traffic', 'health', 'pharmacy', 'weather', 'holiday', 'housework', 'furniture',
-      'appliance', 'salon', 'library', 'restaurant', 'industry', 'neighbor', 'fashion',
-      'appointment', 'community', 'geography', 'gathering', 'rent', 'climate',
-      'airquality', 'mobile', 'subscription', 'ai'];
-    /* 비교·이슈·경험 3종이 모두 있는 주제를 우선 골라 돌발 콤보의 일관성을 지킨다 */
-    const dropReady = DROP.filter(t => ['비교', '이슈', '과거경험'].every(f =>
-      QDB.some(q => q.cat !== 'roleplay' && topicsOf(q).indexOf(t) !== -1 && q.fn === f)));
-    const dTopic = rnd(dropReady.length ? dropReady : DROP);
-    add(pickByTopic(dTopic, '비교', used) || pickFromCats(DROP, '비교', used) || pickQ(['issue'], ['비교'], used));
-    add(pickByTopic(dTopic, '이슈', used) || pickFromCats(DROP, '이슈', used) || pickQ(['issue'], ['이슈'], used));
-    add(pickByTopic(dTopic, '과거경험', used) || pickFromCats(DROP, '과거경험', used) || pickQ(['issue'], ['과거경험', '이슈'], used));
+    /* 콤보 4: 롤플레이 3연속 — 같은 상황에서 질문하기 → 문제해결 → 비슷한 과거 경험 */
+    const rp = pickRoleplaySet(used, full);
+    pushCombo(4, '롤플레이 · ' + (RP_SET_KO[rp.key] || '상황'), rp.items);
 
-    /* 롤플레이 3종 세트 */
-    add(pickRoleplay('ask', used));
-    add(pickRoleplay('solve', used));
-    if (full) add(pickRoleplay('alt', used));
+    /* 콤보 5: 심화 — 같은 주제에서 [비교 → 이슈] 2연속 */
+    if (full) {
+      const avail = t => {
+        const chain = chainOf(t);
+        return COMBO_SPECS.advance.every(fns => QDB.some(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1));
+      };
+      let advTopic = avail(dTopic) ? dTopic : (rnd(DROP_TOPICS.filter(avail)) || dTopic);
+      const comboE = pickCombo(advTopic, COMBO_SPECS.advance, used);
+      pushCombo(5, comboLabelOf(advTopic, comboE) + ' · 심화', comboE);
+    }
 
-    /* 어드밴스 (난이도 3 이상 14~15번 상당): 돌발 주제를 이어받아 이슈 → 비교 */
-    const ADV = ['issue', 'ai', 'climate', 'airquality', 'subscription', 'rent', 'geography',
-      'community', 'neighbor', 'industry', 'tech', 'environment', 'recycling', 'weather', 'holiday'];
-    add(pickByTopic(dTopic, '이슈', used) || pickFromCats(ADV, '이슈', used) || pickQ(['issue'], ['이슈'], used));
-    add(pickByTopic(dTopic, '비교', used) || pickFromCats(ADV, '비교', used) || pickQ(['issue'], ['비교'], used));
-
-    /* 안전장치 */
+    /* 안전장치: 콤보만으로 문항 수가 모자라면 남은 문항으로 채운다 */
     let guard = 0;
-    while (out.length < need && guard++ < 80) {
+    while (rows.length < need && guard++ < 100) {
       const q = pickQ(Object.keys(CAT_LABEL), null, used);
       if (!q) break;
-      add(q);
+      rows.push({ q, no: 9, label: '추가 문항', pos: 1, size: 1 });
     }
-    return out.slice(0, need);
+    const out = rows.slice(0, need);
+    S.comboMeta = out.map(x => ({ no: x.no, label: x.label, pos: x.pos, size: x.size }));
+    return out.map(x => x.q);
   }
 
   function buildDrill() {
@@ -548,13 +652,24 @@
     S.replayLeft = (S.optReplay && S.mode === 'exam') ? 1 : 99;
 
     const warm = isWarmup(q);
+    const cm = (S.comboMeta || [])[S.idx] || null;
     $('#qNow').textContent = S.idx + 1;
-    $('#qCat').textContent = CAT_LABEL[q.cat] || q.cat;
+    $('#qCat').textContent = (cm && cm.no ? cm.label : (CAT_LABEL[q.cat] || q.cat));
     $('#qFn').textContent = warm
       ? '자기소개 · 워밍업'
       : q.cat === 'roleplay'
-      ? ((q.sub || RP_SUB[q.id]) === 'ask' ? '질문하기 3~4개' : (q.sub || RP_SUB[q.id]) === 'solve' ? '문제해결' : '대안제시')
+      ? ((q.sub || RP_SUB[q.id]) === 'ask' ? '질문하기 3~4개'
+        : (q.sub || RP_SUB[q.id]) === 'solve' ? '문제해결'
+        : (q.sub || RP_SUB[q.id]) === 'exp' ? '비슷한 경험 말하기'
+        : '대안제시')
       : (FN_LABEL[q.fn] || q.fn);
+    const comboEl = $('#qCombo');
+    if (comboEl) {
+      if (cm && cm.no) comboEl.textContent = `콤보 ${cm.no} · ${cm.pos}/${cm.size} · ${cm.label}`;
+      else if (warm) comboEl.textContent = '워밍업 1문항 · 채점 미반영';
+      else comboEl.textContent = '';
+      comboEl.hidden = !comboEl.textContent;
+    }
     $('#qLevel').textContent = warm ? '채점 미반영' : '목표 ' + S.target;
     $('#warmupNote').hidden = !warm;
     $('#qText').textContent = q.q;
@@ -563,10 +678,12 @@
       ? '실제 시험과 똑같은 고정 1번 문항입니다. 인사 → 하는 일 → 사는 곳·취미 → 마무리 순서로 30~45초(3~4문장)면 충분하고, 이 답변은 총점·등급 산정에 들어가지 않습니다.'
       : q.fn === '롤플레이'
       ? ((q.sub || RP_SUB[q.id]) === 'ask'
-        ? `질문하기 유형입니다. 최소 ${q.asks || 3}개의 완전한 의문문을 만들어 물어보세요. (Who/What/When/How much/Is there …)`
+        ? `11번 유형입니다. 최소 ${q.asks || 3}개의 완전한 의문문을 만들어 물어보세요. (Who/What/When/How much/Is there …)`
         : (q.sub || RP_SUB[q.id]) === 'solve'
-          ? '문제해결 유형입니다. ① 사실 설명 → ② 내 요청 → ③ 해결되지 않을 때의 대안 순서로 말하세요.'
-          : '대안제시 유형입니다. 대안 2~3개를 제시하고 마지막에 하나를 추천하며 선택을 요청하세요.')
+          ? '12번 유형입니다. ① 사실 설명 → ② 내 요청 → ③ 해결되지 않을 때의 대안 순서로 말하세요.'
+          : (q.sub || RP_SUB[q.id]) === 'exp'
+            ? '13번 유형입니다. 11·12번과 이어지는 경험 문항이니 ① 언제·어디서·누구와(배경) → ② 무엇이 잘못됐는지(문제) → ③ 어떻게 해결했는지(해결) 순서로 60초 분량 답하세요.'
+            : '12번 유형입니다. 문제를 한 문장으로 정리하고 대안 2~3개를 제시한 뒤 하나를 추천하세요.')
       : `${FUNCTION_LIB[q.fn] ? FUNCTION_LIB[q.fn].intent : ''} 목표 ${S.target} 기준 ${GRADE_MAP[S.target].words}단어 이상.`;
 
     $('#answerBox').value = '';
@@ -579,9 +696,8 @@
     $('#recAudio').hidden = true;
     $('#recAudio').removeAttribute('src');
     $('#recTime').textContent = '00:00';
-    $('#micNote').textContent = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-      ? '마이크 권한을 허용하면 녹음과 음성인식이 함께 시작됩니다.'
-      : '이 환경에서는 녹음을 지원하지 않습니다. 답변을 텍스트로 입력해 주세요.';
+    paintRecUI(false);
+    setMicNote(micIntroText(), '');
     $('#drillFeedback').hidden = true;
     $('#finishBtn').hidden = false;
     $('#nextBtn').hidden = false;
@@ -619,22 +735,40 @@
 
   function setAudioStatus(t) { $('#audioStatus').textContent = t; }
 
-  /* ---------------- 음성 낭독 ---------------- */
+  /* ---------------- 음성 낭독 (Ava 음성 MP3 + 브라우저 폴백) ---------------- */
   let VOICE = null;
+  const FEMALE_PREF = ['Ava', 'Microsoft Ava', 'AvaMultilingual', 'Microsoft Aria', 'Aria',
+    'Samantha', 'Google US English', 'Microsoft Jenny', 'Jenny', 'Microsoft Zira', 'Zira',
+    'Karen', 'Tessa', 'Moira', 'Fiona', 'Serena', 'Allison', 'Susan', 'Catherine', 'Linda',
+    'Heather', 'Google UK English Female'];
+  const MALE_RE = /(david|mark|george|james|guy|alex|daniel|fred|tom|eric|aaron|arthur|oliver|rishi|male)/i;
+
   function pickVoice() {
     if (!('speechSynthesis' in window)) return null;
-    const vs = window.speechSynthesis.getVoices() || [];
+    const vs = (window.speechSynthesis.getVoices() || []).filter(v => /^en([-_]|$)/i.test(v.lang));
     if (!vs.length) return null;
-    const pref = ['Google US English', 'Samantha', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira', 'Karen', 'Alex'];
-    for (const name of pref) {
-      const v = vs.find(x => x.name === name);
-      if (v) return v;
+    for (const name of FEMALE_PREF) {
+      const v = vs.find(x => x.name === name)
+        || vs.find(x => x.name.toLowerCase().indexOf(name.toLowerCase()) !== -1);
+      if (v && !MALE_RE.test(v.name)) return v;
     }
-    return vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    const us = vs.filter(v => /en[-_]US/i.test(v.lang) && !MALE_RE.test(v.name));
+    return us.find(v => /female|woman/i.test(v.name)) || us[0] || vs.find(v => !MALE_RE.test(v.name)) || vs[0];
   }
   if ('speechSynthesis' in window) {
     VOICE = pickVoice();
     window.speechSynthesis.onvoiceschanged = () => { VOICE = pickVoice(); };
+  }
+
+  /* 질문 오디오: audio/<문항 id>.mp3 (edge-tts en-US-AvaMultilingualNeural로 미리 생성) */
+  const AUDIO_DIR = 'audio/';
+  function audioFor(q) { return AUDIO_DIR + q.id + '.mp3'; }
+  function ensureAudio() {
+    if (!S.audEl) {
+      S.audEl = new Audio();
+      S.audEl.preload = 'auto';
+    }
+    return S.audEl;
   }
 
   function playQuestion(isReplay) {
@@ -647,7 +781,54 @@
         paintReplay();
       }
     }
-    speak(q.q);
+    playPrompt(q);
+  }
+
+  function playPrompt(q) {
+    stopSpeech();
+    const a = ensureAudio();
+    const token = (S.speechToken = (S.speechToken || 0) + 1);
+    let fellBack = false;
+    const timing = setTimeout(() => {
+      if (token !== S.speechToken) return;
+      if (!a.paused || (window.speechSynthesis && window.speechSynthesis.speaking)) return;
+      if (!fellBack) setAudioStatus('질문 듣기 버튼을 눌러 주세요. (자동 재생이 차단되었습니다)');
+    }, 1500);
+    const fallback = () => {
+      if (fellBack || token !== S.speechToken) return;
+      fellBack = true;
+      speak(q.q);
+    };
+    a.onended = () => {
+      clearTimeout(timing);
+      if (token === S.speechToken && S.view === 'exam') {
+        setAudioStatus('✔ 읽기 완료 · 필요하면 "다시 듣기"');
+      }
+    };
+    a.onerror = fallback;
+    try {
+      a.src = audioFor(q);
+      setAudioStatus('🔊 Ava 목소리로 질문을 읽는 중…');
+      const p = a.play();
+      if (p && p.catch) p.catch(fallback);
+    } catch (e) {
+      fallback();
+    }
+    prefetchNext();
+  }
+
+  /* 다음 문항 오디오를 미리 받아 대기 시간을 줄인다 */
+  function prefetchNext() {
+    const nq = S.questions[S.idx + 1];
+    if (!nq || !nq.id) return;
+    if (S.audNext && S.audNext.dataset.qid === nq.id) return;
+    try {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.dataset.qid = nq.id;
+      a.src = audioFor(nq);
+      S.audNext = a;
+    } catch (e) {}
   }
 
   function speak(text) {
@@ -659,11 +840,12 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
-      u.rate = 0.94;
-      u.pitch = 1;
+      u.rate = 0.95;
+      u.pitch = 1.02;
       const v = VOICE || pickVoice();
       if (v) u.voice = v;
-      u.onstart = () => setAudioStatus('🔊 질문을 읽는 중…');
+      const name = v ? v.name : '';
+      u.onstart = () => setAudioStatus('🔊 질문을 읽는 중…' + (name ? ' (' + name + ')' : ''));
       u.onend = () => setAudioStatus('✔ 읽기 완료 · 필요하면 "다시 듣기"');
       u.onerror = () => setAudioStatus('음성 재생에 실패했습니다. 자막을 확인하세요.');
       window.speechSynthesis.speak(u);
@@ -671,30 +853,101 @@
       setAudioStatus('음성 재생을 사용할 수 없습니다. 자막을 확인하세요.');
     }
   }
+
   function stopSpeech() {
+    S.speechToken = (S.speechToken || 0) + 1;
+    if (S.audEl) { try { S.audEl.pause(); } catch (e) {} }
     if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
 
-  /* ---------------- 녹음 ---------------- */
+  /* ---------------- 녹음 · 음성인식 (Android Chrome 대응) ---------------- */
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+
+  function recSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+  }
+  function srSupported() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+  function inAppBrowser() {
+    const ua = navigator.userAgent || '';
+    if (IS_ANDROID && /;\s*wv[);]/i.test(ua)) return true;
+    return /(KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytime|Pinterest)/i.test(ua);
+  }
+
+  function setMicNote(t, tone) {
+    const el = $('#micNote');
+    if (!el) return;
+    el.textContent = t;
+    el.dataset.tone = tone || '';
+  }
+
+  function micIntroText() {
+    if (srSupported()) {
+      if (IS_ANDROID && inAppBrowser()) {
+        return '지금은 인앱 브라우저입니다. 마이크가 막혀 있으면 아래 "크롬에서 열기"를 눌러 주세요.';
+      }
+      return S.optRecFile
+        ? '버튼을 누르면 녹음과 음성인식이 함께 시작되고, 말한 영어가 그대로 채워집니다.'
+        : '버튼을 누르면 영어 음성인식이 시작되고, 말한 대로 답변이 채워집니다.';
+    }
+    if (recSupported()) return '이 브라우저는 자동 음성인식을 지원하지 않습니다. 녹음만 되니 답변은 텍스트로 입력해 주세요.';
+    return '이 환경에서는 녹음·음성인식을 지원하지 않습니다. 답변을 텍스트로 입력해 주세요.';
+  }
+
+  function paintRecUI(on) {
+    const btn = $('#recBtn');
+    if (!btn) return;
+    btn.classList.toggle('is-on', !!on);
+    btn.innerHTML = on ? '<span class="dot"></span> 녹음 중지' : '<span class="dot"></span> 녹음 시작';
+  }
+
   async function startRecording() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-      $('#micNote').textContent = '이 환경에서는 녹음을 지원하지 않습니다. 답변을 텍스트로 입력해 주세요.';
-      toast('녹음 미지원 환경입니다. 텍스트 입력으로 연습할 수 있습니다.');
+    if (!srSupported() && !recSupported()) {
+      setMicNote('이 환경에서는 음성인식과 녹음을 모두 쓸 수 없습니다. 아래에 답변을 직접 입력해 주세요.', 'warn');
       return;
     }
+    S.recWanted = true;
+    S.recogRestarts = 0;
+    S.recogText = S.recogText || '';
+    S.manualEdit = false;
+    S.recStart = Date.now();
+    S.curDur = 0;
+    S.recToken = (S.recToken || 0) + 1;
+    paintRecUI(true);
+    setMicNote('🎤 음성인식을 시작합니다. 말하는 영어가 그대로 채워집니다.', 'on');
+
+    /* 인식은 마이크 권한 요청과 함께 먼저 시작 — Android Chrome 마이크 점유 충돌을 피한다 */
+    startRecog();
+    if (S.optRecFile) startRecFile();
+
+    if (S.recTick) clearInterval(S.recTick);
+    S.recTick = setInterval(() => {
+      const d = Math.floor((Date.now() - S.recStart) / 1000);
+      $('#recTime').textContent = String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(d % 60).padStart(2, '0');
+      S.curDur = d;
+    }, 500);
+  }
+
+  async function startRecFile() {
+    const token = S.recToken;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (token !== S.recToken || !S.recWanted) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
       S.recStream = stream;
       S.recChunks = [];
       const rec = new MediaRecorder(stream);
       S.rec = rec;
-      const token = S.recToken;
       rec.ondataavailable = e => { if (e.data && e.data.size) S.recChunks.push(e.data); };
       rec.onstop = () => {
         try {
           if (token !== S.recToken) throw new Error('stale');
           const blob = new Blob(S.recChunks, { type: rec.mimeType || 'audio/webm' });
-          if (!blob.size) { $('#micNote').textContent = '녹음 데이터를 받지 못했습니다. 텍스트로 답변해 주세요.'; return; }
+          if (!blob.size) return;
           if (S.recUrl) URL.revokeObjectURL(S.recUrl);
           S.recUrl = URL.createObjectURL(blob);
           const au = $('#recAudio');
@@ -705,34 +958,26 @@
         S.recStream = null;
       };
       rec.start();
-      S.recStart = Date.now();
-      $('#recBtn').classList.add('is-on');
-      $('#recBtn').innerHTML = '<span class="dot"></span> 녹음 중지';
-      $('#micNote').textContent = '녹음 중입니다. 답변이 끝나면 중지하고 다시 들어 보세요.';
-      S.recTick = setInterval(() => {
-        const d = Math.floor((Date.now() - S.recStart) / 1000);
-        $('#recTime').textContent = String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(d % 60).padStart(2, '0');
-        S.curDur = d;
-      }, 500);
-      startRecog();
     } catch (err) {
-      $('#micNote').textContent = '마이크 권한이 거부되었습니다. 브라우저 설정에서 허용하거나 텍스트로 답변하세요.';
-      toast('마이크를 사용할 수 없어 텍스트 입력으로 진행합니다.');
-      startRecog();
+      setMicNote('녹음 파일은 저장하지 못했습니다. 음성인식으로 계속 진행합니다.', 'warn');
     }
   }
 
   function stopRecording(silent) {
+    S.recWanted = false;
     if (S.recTick) { clearInterval(S.recTick); S.recTick = null; }
+    if (S.recogTimer) { clearTimeout(S.recogTimer); S.recogTimer = null; }
     if (S.rec && S.rec.state !== 'inactive') {
       try { S.rec.stop(); } catch (e) {}
     }
     S.rec = null;
     if (S.recStream) { S.recStream.getTracks().forEach(t => t.stop()); S.recStream = null; }
+    stopRecog();
     if (!silent) {
-      $('#recBtn').classList.remove('is-on');
-      $('#recBtn').innerHTML = '<span class="dot"></span> 녹음 시작';
-      $('#micNote').textContent = '녹음이 저장되었습니다. 아래 플레이어에서 다시 들어 보세요.';
+      paintRecUI(false);
+      setMicNote(S.recUrl
+        ? '녹음이 저장되었습니다. 아래 플레이어에서 다시 들어 보세요.'
+        : '녹음이 끝났습니다. 다시 들으려면 "녹음 파일도 저장"을 켜고 말해 보세요.');
     }
   }
 
@@ -741,17 +986,26 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       if (!S.manualEdit) {
-        $('#micNote').textContent = '이 브라우저는 음성인식을 지원하지 않습니다. 아래에 답변을 직접 입력하면 동일하게 채점됩니다.';
+        setMicNote('이 브라우저는 자동 음성인식을 지원하지 않습니다. 아래에 답변을 직접 입력하면 동일하게 채점됩니다.', 'warn');
       }
+      showChromeHint();
       return;
     }
     if (S.recog) return;
+    const token = S.recToken;
     try {
       const r = new SR();
       r.lang = 'en-US';
-      r.continuous = true;
+      r.continuous = true;        /* Android Chrome은 무시하고 끊기므로 onend에서 재시작 */
       r.interimResults = true;
+      r.maxAlternatives = 1;
+
+      r.onstart = () => {
+        S.recogRestarts = 0;
+        if (S.recWanted) setMicNote('🎤 듣는 중입니다. 영어로 말하면 답변이 자동으로 채워집니다.', 'on');
+      };
       r.onresult = (ev) => {
+        S.recogRestarts = 0;
         let finalTxt = '', interimTxt = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const res = ev.results[i];
@@ -762,26 +1016,80 @@
         const box = $('#answerBox');
         if (!S.manualEdit) {
           box.value = (S.recogText + (interimTxt ? ' ' + interimTxt : '')).trim();
+          box.scrollTop = box.scrollHeight;
         }
         updateWordCount();
       };
       r.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          $('#micNote').textContent = '음성인식 권한이 없습니다. 답변을 텍스트로 입력해 주세요.';
+        const err = e.error || '';
+        if (err === 'no-speech' || err === 'aborted') return;  /* onend에서 자동 재시작 */
+        if (err === 'audio-capture') {
+          /* 녹음이 마이크를 잡고 있어 인식이 막힌 경우 → 녹음을 끄고 인식 지속 */
+          if (S.rec && S.rec.state === 'recording') {
+            try { S.rec.stop(); } catch (e2) {}
+            S.rec = null;
+            if (S.recStream) { S.recStream.getTracks().forEach(t => t.stop()); S.recStream = null; }
+            S.optRecFile = false;
+            const cb = $('#optRecFile');
+            if (cb) cb.checked = false;
+            setMicNote('이 기기에서는 녹음과 음성인식을 함께 쓸 수 없습니다. 녹음을 끄고 음성인식만 계속합니다.', 'warn');
+          } else {
+            S.recWanted = false;
+            setMicNote('마이크를 다른 앱이 사용 중입니다. 통화·녹음 앱을 닫고 다시 시작해 주세요.', 'warn');
+          }
+          return;
+        }
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          S.recWanted = false;
+          setMicNote('마이크/음성인식 권한이 없습니다. 주소창 자물쇠 → 마이크 허용 후 다시 시도하거나 텍스트로 입력하세요.', 'warn');
+          return;
+        }
+        if (err === 'network') {
+          setMicNote('음성인식 서버에 연결하지 못했습니다. 잠시 후 다시 시도하거나 텍스트로 입력하세요.', 'warn');
+          return;
+        }
+        setMicNote('음성인식 오류(' + err + '). 텍스트로 입력해도 채점됩니다.', 'warn');
+      };
+      r.onend = () => {
+        if (S.recog === r) S.recog = null;
+        if (S.recWanted && token === S.recToken) {
+          S.recogRestarts = (S.recogRestarts || 0) + 1;
+          if (S.recogRestarts > 80) {
+            S.recWanted = false;
+            setMicNote('음성인식이 계속 끊겨 중단했습니다. 답변을 입력하거나 버튼을 다시 눌러 주세요.', 'warn');
+            return;
+          }
+          const delay = Math.min(1000, 200 + S.recogRestarts * 80);
+          if (S.recogTimer) clearTimeout(S.recogTimer);
+          S.recogTimer = setTimeout(() => { if (S.recWanted) startRecog(); }, delay);
         }
       };
-      r.onend = () => { S.recog = null; };
-      r.start();
       S.recog = r;
+      r.start();
     } catch (e) {
       S.recog = null;
+      setMicNote('음성인식을 시작하지 못했습니다. 아래에 답변을 입력해 주세요.', 'warn');
     }
   }
 
   function stopRecog() {
+    S.recWanted = false;
+    if (S.recogTimer) { clearTimeout(S.recogTimer); S.recogTimer = null; }
     if (S.recog) {
-      try { S.recog.stop(); } catch (e) {}
+      try { S.recog.abort(); } catch (e) {}
       S.recog = null;
+    }
+  }
+
+  /* 인앱 브라우저(카톡·네이버 등)는 마이크/음성인식이 막혀 있어 크롬으로 안내 */
+  function showChromeHint() {
+    const el = $('#openChrome');
+    if (!el) return;
+    if (IS_ANDROID && inAppBrowser()) {
+      el.hidden = false;
+      el.href = 'intent://mkkplus1-star.github.io/opic-practice/#Intent;scheme=https;package=com.android.chrome;end';
+    } else {
+      el.hidden = true;
     }
   }
 
@@ -865,6 +1173,12 @@
         reqRatio = Math.min(1, Math.min(qMarks, q.asks || 3) / (q.asks || 3));
       } else if (sub === 'solve') {
         reqRatio = Math.min(1, (uniqHits(low, REQUEST_MARKERS) + uniqHits(low, ['problem', 'sorry', 'issue', 'reservation', 'order', 'could you', 'would you'])) / 3);
+      } else if (sub === 'exp') {
+        /* 13번: 배경 → 문제 → 해결 3요소를 모두 담아야 과제 수행이 찬다 */
+        const past = occurrences(low, PAST_MARKERS) / Math.max(8, n);
+        const problem = uniqHits(low, ['problem', 'went wrong', 'broke', 'broken', 'lost', 'missed', 'canceled', 'cancelled', 'late', 'wrong', 'issue', 'mistake', 'damaged', 'stuck', 'could not']);
+        const resolved = uniqHits(low, ['so i', 'decided', 'managed', 'ended up', 'fixed', 'solved', 'called', 'asked', 'instead', 'eventually', 'finally', 'later', 'fortunately', 'resolved', 'handled', 'turned out']);
+        reqRatio = Math.min(1, Math.min(1, past / 0.08) * 0.4 + Math.min(1, problem / 2) * 0.3 + Math.min(1, resolved / 2) * 0.3);
       } else {
         reqRatio = Math.min(1, uniqHits(low, ALTERNATIVE_MARKERS) / 2);
       }
@@ -897,8 +1211,9 @@
 
     /* ---- 3) 정확성·시제 ---- */
     const pastRatio = occurrences(low, PAST_MARKERS) / Math.max(6, n);
+    const isPastStory = q.fn === '과거경험' || (q.fn === '롤플레이' && (q.sub || RP_SUB[q.id]) === 'exp');
     let acc = 50;
-    if (q.fn === '과거경험') {
+    if (isPastStory) {
       acc += (Math.min(1, pastRatio / 0.10) - 0.45) * 60;
     } else {
       acc += pastRatio > 0.16 ? -16 : 6;
@@ -946,6 +1261,15 @@
       if (attach < 2) notes.push('문장을 and / because / so 로 이어 붙이세요 — NH·IL은 문장 3개를 연결하는 것이 핵심입니다');
     }
     if (q.fn === '과거경험' && pastRatio < 0.07) notes.push('과거 시제 비율이 낮습니다 — was/went/had/did 등으로 경험 전체를 과거로 유지하세요');
+    if (q.fn === '롤플레이' && (q.sub || RP_SUB[q.id]) === 'exp') {
+      if (pastRatio < 0.07) notes.push('13번은 과거 경험 문항입니다 — was/went/had 등 과거 시제로 경험 전체를 유지하세요');
+      if (uniqHits(low, ['problem', 'went wrong', 'broke', 'broken', 'lost', 'missed', 'canceled', 'cancelled', 'wrong', 'issue', 'stuck', 'could not']) === 0) {
+        notes.push('무엇이 잘못됐는지(문제)를 한 문장으로 분명히 말하세요');
+      }
+      if (uniqHits(low, ['so i', 'decided', 'managed', 'ended up', 'fixed', 'solved', 'called', 'asked', 'instead', 'eventually', 'finally', 'resolved', 'handled']) === 0) {
+        notes.push('어떻게 해결했는지(행동 → 결과)를 꼭 넣으세요 — 13번의 마지막 요소입니다');
+      }
+    }
     if (uniqHits(low, REASON_MARKERS) === 0) notes.push('이유 표현이 없습니다 — because / since 로 근거를 붙이세요');
     if (uniqHits(low, EXAMPLE_MARKERS) === 0) notes.push('예시가 없습니다 — for example / for instance / such as 로 구체화하세요');
     if (uniqHits(low, CONNECTORS) < 2) notes.push('연결어가 부족합니다 — actually, honestly, overall 같은 담화 표지를 넣어 보세요');
@@ -1106,7 +1430,7 @@
     }
     if (lowest.key === 'fn') {
       tips.push('질문의 동사를 먼저 확인하세요. describe → 특징, tell me about a time → 경험, compare → 차이와 선호까지 답해야 합니다.');
-      tips.push('롤플레이는 질문 3개 → 요청 → 대안 순서를 지키면 기능 점수가 안정됩니다.');
+      tips.push('롤플레이 11·12·13번은 한 세트입니다. 11번 질문 3~4개 → 12번 사실·요청·대안 → 13번 배경·문제·해결 순서를 지키면 기능 점수가 안정됩니다.');
     }
     if (lowest.key === 'acc') {
       tips.push('과거 경험 문항은 첫 문장부터 마지막 문장까지 과거 시제로 유지하세요. 현재로 돌아가는 순간 감점됩니다.');
@@ -1384,9 +1708,18 @@
     };
 
     $('#recBtn').onclick = () => {
-      if (S.rec && S.rec.state === 'recording') { stopRecording(false); stopRecog(); }
+      if (S.recWanted) stopRecording(false);
       else startRecording();
     };
+
+    const recOpt = $('#optRecFile');
+    if (recOpt) {
+      recOpt.checked = S.optRecFile;
+      recOpt.onchange = () => {
+        S.optRecFile = recOpt.checked;
+        if (!S.recWanted) setMicNote(micIntroText(), '');
+      };
+    }
 
     $('#answerBox').addEventListener('input', () => {
       S.manualEdit = true;
@@ -1449,6 +1782,11 @@
     if (!('speechSynthesis' in window)) {
       setAudioStatus('이 브라우저는 음성 낭독을 지원하지 않습니다. 자막으로 확인하세요.');
     }
+    /* 모바일은 녹음+음성인식 동시 사용이 막히는 기기가 많아 기본값을 끔 */
+    S.optRecFile = !IS_MOBILE;
+    const recOpt = $('#optRecFile');
+    if (recOpt) recOpt.checked = S.optRecFile;
+    showChromeHint();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       const note = $('#startHint');
