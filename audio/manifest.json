@@ -283,6 +283,10 @@
 "bytes": 46368,
 "file": "en02.mp3"
 },
+"en03": {
+"bytes": 47232,
+"file": "en03.mp3"
+},
 "ex01": {
 "bytes": 22032,
 "file": "ex01.mp3"
@@ -1670,6 +1674,10 @@
 "trn09": {
 "bytes": 45360,
 "file": "trn09.mp3"
+},
+"trn11": {
+"bytes": 39744,
+"file": "trn11.mp3"
 },
 "tv01": {
 "bytes": 30240,

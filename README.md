@@ -28,7 +28,7 @@
 
 ## 질문 DB
 
-- **457문항 100% 자체 제작** 오리지널 영어 질문 (실제 시험과 같은 고정 1번 자기소개 포함) — 특정 학원·ACTFL 유료 문항, 사용자 개인 답변 스크립트 미사용
+- **459문항 100% 자체 제작** 오리지널 영어 질문 (실제 시험과 같은 고정 1번 자기소개 포함) — 특정 학원·ACTFL 유료 문항, 사용자 개인 답변 스크립트 미사용
 - 문항마다 제공: 한국어 해석, 모범 답변 구조(Opening → Body 3단계 → Closing), 핵심 어휘 5개,
   **IL 수준 표현** / IM 수준 표현 / IM3·IH·AL 수준 표현, 피해야 할 실수 2가지
 
@@ -63,11 +63,11 @@ js/questions-2.js   여행·집/동네·직장/학교·가족 질문 25
 js/questions-3.js   돌발 주제 질문 45
 js/questions-4.js   돌발 보강 18
 js/questions-5.js   2025~2026 보강 49 (돌발 9주제 신설 · 기존 돌발 비교/이슈 축)
-js/questions-6.js   콤보 세트 보강 135 (세트에 없던 주제의 묘사·습관·경험·어드밴스 문항)
+js/questions-6.js   콤보 세트 보강 137 (세트에 없던 주제의 묘사·습관·경험·어드밴스 문항)
 js/roleplay.js      롤플레이 11~13번 세트 48 (16상황 × 질문하기·문제해결·관련 경험)
 js/combos.js        콤보 세트 정의 110개 — 서베이 53 · 돌발 31 · 롤플레이 16 · 어드밴스 10 (문항 id 배열)
 js/app.js           상태 관리 · 콤보 세트 출제 엔진 · 음성/녹음 · 채점 · 결과 렌더링
-audio/<id>.mp3      질문 음성 457개 (Ava) · audio/manifest.json
+audio/<id>.mp3      질문 음성 459개 (Ava) · audio/manifest.json
 tools/make_audio.py edge-tts로 질문 MP3 생성/갱신
 tools/check_data.py 세트·문항 정합성 정적 검증 (quickjs + esprima, 브라우저 불필요)
 tools/verify_combos.py 모의고사 15문항 완주·콤보 흐름·음원 검증 (playwright)
