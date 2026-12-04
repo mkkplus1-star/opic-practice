@@ -139,7 +139,6 @@ a:hover{text-decoration:underline}
 .switch input:checked{background:rgba(245,196,81,.85)}
 .switch input:checked::after{left:19px;background:#16233c}
 .opt-note{font-size:.79rem;color:var(--muted-2);display:inline-flex;align-items:center;gap:6px}
-.opt-note::before{content:"∞";color:var(--teal);font-weight:700}
 
 /* ---------- buttons ---------- */
 .btn{border:1px solid var(--line-2);background:#111c33;color:var(--text);border-radius:11px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
