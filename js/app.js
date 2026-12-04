@@ -1338,7 +1338,13 @@
     /* 1번 자기소개(워밍업)는 채점 제외 — 실제 OPIc과 동일하게 2번부터만 합산 */
     const graded = rows.filter(r => !isWarmup(r.q));
     const valid = graded.filter(r => !r.an.empty);
-    const avg = (key) => valid.length ? Math.round(valid.reduce((s, r) => s + r.an[key], 0) / valid.length) : 0;
+    /* 실전 모의고사는 채점 대상 전 문항이 분모다. 실제 ACTFL OPIc처럼 답하지 않고 넘긴 문항은
+       과업 수행 실패로 0점 처리해 전체 문항 수로 나눈다 (1문항만 답해도 고득점이 나오지 않게).
+       집중 연습은 사용자가 고른 문항 중 실제로 답한 문항만으로 평균을 낸다. */
+    const isExam = S.mode === 'exam';
+    const denom = isExam ? graded.length : valid.length;
+    const pool = isExam ? graded : valid;
+    const avg = (key) => denom ? Math.round(pool.reduce((s, r) => s + r.an[key], 0) / denom) : 0;   // 미응답은 analyze()가 0점이라 그대로 합산된다
     const auto = {
       fn: avg('fn'), ctx: avg('ctx'), acc: avg('acc'), fl: avg('fl')
     };
@@ -1353,6 +1359,7 @@
     return {
       rows: rows, graded: graded, auto: auto, autoTotal: autoTotal, selfScore: selfScore,
       finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length,
+      unanswered: graded.length - valid.length, denom: denom, mode: S.mode,
       gradedTotal: graded.length, warmupRows: rows.length - graded.length
     };
   }
@@ -1377,16 +1384,16 @@
     const th = THRESH[S.target];
 
     $('#resultEyebrow').textContent = S.mode === 'exam'
-      ? `실전 모의고사 · ${R.answered}/${R.gradedTotal}문항 답변 기준${R.warmupRows ? ' (1번 자기소개 워밍업 제외)' : ''}`
-      : `집중 연습 · ${R.answered}문항 답변`;
+      ? `실전 모의고사 · ${R.gradedTotal}문항 채점${R.unanswered ? ` · 미응답 ${R.unanswered}문항 0점 반영` : ''}${R.warmupRows ? ' (1번 자기소개 워밍업 제외)' : ''}`
+      : `집중 연습 · 답변한 ${R.answered}문항 기준`;
     $('#resultTitle').textContent = '예상 등급 구간';
     $('#bandText').textContent = R.band;
     $('#bandSub').textContent = `목표 ${S.target} · 자동 ${R.autoTotal}점${R.selfScore !== null ? ` + 자가 ${R.selfScore}점 → ${R.finalTotal}점` : ' (자가 점검 미반영)'}${R.warmupRows ? ' · 1번 워밍업 제외' : ''}`;
     const basis = $('#scoreBasis');
     if (basis) {
-      basis.textContent = R.warmupRows
-        ? `채점 기준: 2~${S.questions.length}번 ${R.gradedTotal}문항 · 1번 자기소개는 실제 시험과 같이 워밍업으로 처리해 총점·등급에 합산하지 않습니다.`
-        : `채점 기준: 답변한 ${R.answered}문항 (총점·등급 산정에 모두 반영)`;
+      basis.textContent = S.mode === 'exam'
+        ? `채점 기준: 2~${S.questions.length}번 ${R.gradedTotal}문항(미응답 문항은 0점 반영) · 1번 자기소개는 워밍업으로 합산하지 않습니다.`
+        : `채점 기준: 집중 연습 — 답변한 ${R.answered}문항 기준 평균(미응답 문항 제외)`;
     }
     $('#targetText').textContent = g.label;
     const reached = R.band === S.target || R.band.split('~').indexOf(S.target) !== -1;
@@ -1444,8 +1451,10 @@
       }
     });
     if (!gaps.length) gaps.push('<li class="ok">4개 영역 모두 목표 기준을 넘었습니다. 다음 단계는 시간 압박 속 정확성 유지입니다.</li>');
-    const unanswered = R.graded.filter(r => r.an.empty).length;
-    if (unanswered) gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 빈 문항은 0점으로 계산됩니다. (1번 워밍업 제외)</li>`);
+    const unanswered = R.unanswered;
+    if (unanswered) gaps.push(S.mode === 'exam'
+      ? `<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 실전 모의고사는 실제 시험처럼 미응답 문항을 0점으로 반영해 ${R.gradedTotal}문항 평균으로 채점합니다. (1번 워밍업 제외)</li>`
+      : `<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
     $('#gapList').innerHTML = gaps.join('');
 
     /* 보완 포인트 */
@@ -1515,7 +1524,7 @@
              </div>
              <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`)
         : (an.empty
-          ? '<div class="mini-scores">채점 불가 (답변 없음)</div>'
+          ? `<div class="mini-scores">${S.mode === 'exam' ? '미응답 · 0점으로 반영' : '채점 불가 (답변 없음)'}</div>`
           : `<div class="mini-scores">
              <span>발화량 <b>${an.words}</b>단어</span>
              <span>문장 <b>${an.sentences}</b>개</span>
@@ -1528,7 +1537,7 @@
         <summary>
           <span class="num">${i + 1}</span>
           <span class="qt">${escapeHtml(q.q)}</span>
-          <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? '미응답' : an.total + '점')}</span>
+          <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? (S.mode === 'exam' ? '미응답 · 0점 반영' : '미응답') : an.total + '점')}</span>
         </summary>
         <div class="qbody">
           <p class="muted small">${escapeHtml(q.ko)}</p>
@@ -1566,8 +1575,11 @@
   function buildCopyText() {
     const R = S.result || computeResult();
     const lines = [];
-    lines.push('OPIc 실전 모의고사 · 등급별 분석 결과');
+    lines.push(S.mode === 'exam' ? 'OPIc 실전 모의고사 · 등급별 분석 결과' : 'OPIc 주제별 집중 연습 · 등급별 분석 결과');
     lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 자동 ' + R.autoTotal + '점' + (R.selfScore !== null ? ' | 자가 ' + R.selfScore + '점 → 최종 ' + R.finalTotal + '점' : '') + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
+    lines.push(S.mode === 'exam'
+      ? '채점 기준: ' + R.gradedTotal + '문항 기준(미응답 ' + R.unanswered + '문항은 0점 반영)'
+      : '채점 기준: 답변한 ' + R.answered + '문항 기준 평균(미응답 문항 제외)');
     lines.push('4대 영역 — 과제 수행 ' + R.auto.fn + ' / 문맥·내용 ' + R.auto.ctx + ' / 정확성·시제 ' + R.auto.acc + ' / 유창성·발화량 ' + R.auto.fl);
     lines.push('');
     R.rows.forEach((r, i) => {
