@@ -1314,7 +1314,7 @@ const QDB = [
     open: 'The theater I go to most is in a shopping mall near my office, which is not the best but is the easiest.',
     body: ['the space — "It has eight screens on the fourth floor and a small cafe in front."', 'the experience — "The seats are a bit old, so I always choose the back row."', 'why you go — "I go on weekday evenings when the tickets are cheaper and it is empty."'],
     close: 'It is not a cinema you would travel for, but it has become my default weekend plan.',
-    voc: ['shopping mall', 'screens', 'back row', 'weekday evenings', 'default'],
+    voc: ['shopping mall', 'screens', 'back row', 'weekday evenings', 'default weekend plan'],
     im: 'I go to a movie theater near my house.',
     ih: 'The theater itself is ordinary; what I like is sitting in the dark when nobody is talking.',
     mis: ['시설만 나열 → 이용 이유·기분 추가', "'cinema'과 'theater' 혼용 일관성"] },

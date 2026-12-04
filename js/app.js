@@ -125,9 +125,11 @@
     startedAt: 0,
     duration: 40 * 60,
     timeLeft: 40 * 60,
+    elapsed: 0,
     timerId: null,
     replayLeft: 1,
     replayUsed: 0,
+    heardOnce: false,
     curDur: 0,
     rec: null,
     recChunks: [],
@@ -255,11 +257,18 @@
     }
     const h = $('#surveyHint');
     if (h) {
-      h.textContent = `선택 ${total}개 · ${
-        S.mode === 'exam'
-          ? `이 서베이로 ${n}문항 콤보가 구성됩니다.`
-          : '집중 연습에서는 서베이 대신 콤보를 고릅니다.'
-      }`;
+      if (S.mode === 'exam') {
+        const shortParts = SURVEY.filter(p => p.type === 'multi' && (S.survey[p.block] || []).length < p.min);
+        if (total < SURVEY_MIN_TOTAL) {
+          h.textContent = `선택 ${total}개 · ${SURVEY_MIN_TOTAL}개 이상 선택 필요 (현재 ${total}개, ${SURVEY_MIN_TOTAL - total}개 더)`;
+        } else if (shortParts.length) {
+          h.textContent = `선택 ${total}개 · Part ${shortParts.map(p => p.part).join('·')}은(는) 최소 ${shortParts.map(p => p.min).join('·')}개씩 골라야 합니다.`;
+        } else {
+          h.textContent = `선택 ${total}개 · 이 서베이로 ${n}문항 콤보가 구성됩니다.`;
+        }
+      } else {
+        h.textContent = '집중 연습에서는 서베이 대신 콤보를 고릅니다.';
+      }
     }
     const btn = $('#startBtn');
     if (btn) btn.classList.toggle('is-blocked', S.mode === 'exam' && !surveyReady());
@@ -317,9 +326,18 @@
       c.classList.toggle('is-on', on);
       c.setAttribute('aria-checked', String(on));
     });
+    const drill = S.mode === 'drill';
     $('#surveyBlock').hidden = S.mode !== 'exam';
-    $('#comboBlock').hidden = S.mode !== 'drill';
+    $('#comboBlock').hidden = !drill;
     $('#difficultyBlock').hidden = S.mode !== 'exam';
+    /* 집중 연습에서는 난이도 섹션이 숨어 4번이 비므로 응시 옵션 번호를 당긴다 */
+    const optTitle = $('#optionsTitle');
+    if (optTitle) optTitle.textContent = drill ? '4. 응시 옵션' : '5. 응시 옵션';
+    /* 집중 연습은 Replay 무제한이라 제한 옵션을 숨기고 안내로 대체 */
+    const replayOpt = $('#replayOpt');
+    if (replayOpt) replayOpt.hidden = drill;
+    const replayNote = $('#replayNote');
+    if (replayNote) replayNote.hidden = !drill;
     updateStartBtn();
     updateStartHint();
   }
@@ -530,12 +548,12 @@
   /* ==========================================================
      화면 전환
      ========================================================== */
-  function show(view) {
+  function show(view, keepScroll) {
     S.view = view;
     $('#view-home').hidden = view !== 'home';
     $('#view-exam').hidden = view !== 'exam';
     $('#view-result').hidden = view !== 'result';
-    scrollTop();
+    if (!keepScroll) scrollTop();
   }
 
   function scrollTop() {
@@ -573,6 +591,13 @@
 
   function startTimer() {
     stopTimer();
+    /* 집중 연습은 실전 40분 제한이 아니라 경과 시간을 잰다 */
+    if (S.mode === 'drill') {
+      S.elapsed = 0;
+      paintTimer();
+      S.timerId = setInterval(() => { S.elapsed++; paintTimer(); }, 1000);
+      return;
+    }
     S.timerId = setInterval(() => {
       S.timeLeft--;
       paintTimer();
@@ -587,11 +612,26 @@
   function stopTimer() { if (S.timerId) { clearInterval(S.timerId); S.timerId = null; } }
 
   function paintTimer() {
+    const cap = $('#timerCap');
+    if (S.mode === 'drill') {
+      const t = Math.max(0, S.elapsed || 0);
+      const m = String(Math.floor(t / 60)).padStart(2, '0');
+      const s = String(t % 60).padStart(2, '0');
+      $('#timerText').textContent = m + ':' + s;
+      $('#timer').classList.remove('is-warn');
+      $('#timer').classList.add('is-drill');
+      if (cap) cap.hidden = false;
+      $('#timer').title = '집중 연습 · 경과 시간 (제한 없음)';
+      return;
+    }
+    $('#timer').classList.remove('is-drill');
+    if (cap) cap.hidden = true;
     const t = Math.max(0, S.timeLeft);
     const m = String(Math.floor(t / 60)).padStart(2, '0');
     const s = String(t % 60).padStart(2, '0');
     $('#timerText').textContent = m + ':' + s;
     $('#timer').classList.toggle('is-warn', t <= 300);
+    $('#timer').title = '실전 모의고사 남은 시간';
   }
 
   function renderQuestion() {
@@ -605,6 +645,7 @@
     S.recogText = '';
     S.replayUsed = 0;
     S.replayLeft = (S.optReplay && S.mode === 'exam') ? 1 : 99;
+    S.heardOnce = false;
 
     const warm = isWarmup(q);
     const cm = (S.comboMeta || [])[S.idx] || null;
@@ -642,6 +683,11 @@
       : `${FUNCTION_LIB[q.fn] ? FUNCTION_LIB[q.fn].intent : ''} 목표 ${S.target} 기준 ${GRADE_MAP[S.target].words}단어 이상.`;
 
     $('#answerBox').value = '';
+    $('#selfHint').textContent = warm
+      ? '1번은 실제 시험과 같은 워밍업 문항입니다. 30~45초(3~4문장)로 가볍게 답하고 넘어가세요. 채점은 2번부터입니다.'
+      : (S.mode === 'exam'
+        ? '실전 모드에서는 이전 문항으로 돌아갈 수 없습니다. 60~90초 분량으로 답해 보세요.'
+        : '연습 모드입니다. 답변을 마치면 즉시 진단과 모범 구조가 나타납니다.');
     $('#answerBox').placeholder = S.mode === 'exam'
       ? '말한 답변이 자동으로 채워집니다. 지원되지 않으면 직접 입력하세요.'
       : '답변을 말하거나 입력하세요.';
@@ -677,15 +723,25 @@
 
   function paintReplay() {
     const btn = $('#replayBtn');
-    if (S.mode !== 'exam' || !S.optReplay) {
+    const playBtn = $('#playBtn');
+    const limited = S.mode === 'exam' && S.optReplay;
+    if (!limited) {
       btn.disabled = false;
+      if (playBtn) { playBtn.disabled = false; playBtn.title = ''; }
       $('#replayCnt').textContent = '∞';
       btn.title = '연습 모드에서는 무제한으로 다시 들을 수 있습니다.';
-    } else {
-      btn.disabled = S.replayLeft <= 0;
-      $('#replayCnt').textContent = Math.max(0, S.replayLeft);
-      btn.title = S.replayLeft <= 0 ? '실전 모드에서는 Replay 1회만 가능합니다.' : '다시 듣기 1회 남음';
+      return;
     }
+    const left = Math.max(0, S.replayLeft);
+    const spent = left <= 0;
+    btn.disabled = spent;
+    /* 자동 재생이 차단된 경우처럼 아직 한 번도 못 들었으면 "질문 듣기"는 열어 둔다 */
+    if (playBtn) {
+      playBtn.disabled = spent && !!S.heardOnce;
+      playBtn.title = playBtn.disabled ? '질문은 처음 1회와 Replay 1회까지만 들을 수 있습니다.' : '';
+    }
+    $('#replayCnt').textContent = left;
+    btn.title = spent ? '실전 모드에서는 Replay 1회만 가능합니다.' : '다시 듣기 1회 남음';
   }
 
   function setAudioStatus(t) { $('#audioStatus').textContent = t; }
@@ -729,12 +785,12 @@
   function playQuestion(isReplay) {
     const q = S.questions[S.idx];
     if (!q) return;
-    if (isReplay) {
-      if (S.mode === 'exam' && S.optReplay) {
-        if (S.replayLeft <= 0) { toast('실전 모드에서는 다시 듣기가 1회로 제한됩니다.'); return; }
-        S.replayLeft--;
-        paintReplay();
-      }
+    if (S.mode === 'exam' && S.optReplay && S.heardOnce) {
+      /* 처음 들은 뒤로는 "질문 듣기"도 "다시 듣기"와 같은 남은 횟수를 쓴다 */
+      if (S.replayLeft <= 0) { toast('실전 모드에서는 질문을 처음 1회와 Replay 1회까지만 들을 수 있습니다.'); return; }
+      S.replayLeft--;
+      S.replayUsed = (S.replayUsed || 0) + 1;
+      paintReplay();
     }
     playPrompt(q);
   }
@@ -754,6 +810,11 @@
       fellBack = true;
       speak(q.q);
     };
+    const markHeard = () => {
+      if (token !== S.speechToken) return;
+      if (!S.heardOnce) { S.heardOnce = true; paintReplay(); }
+    };
+    a.onplaying = markHeard;
     a.onended = () => {
       clearTimeout(timing);
       if (token === S.speechToken && S.view === 'exam') {
@@ -800,7 +861,10 @@
       const v = VOICE || pickVoice();
       if (v) u.voice = v;
       const name = v ? v.name : '';
-      u.onstart = () => setAudioStatus('🔊 질문을 읽는 중…' + (name ? ' (' + name + ')' : ''));
+      u.onstart = () => {
+        if (!S.heardOnce) { S.heardOnce = true; paintReplay(); }
+        setAudioStatus('🔊 질문을 읽는 중…' + (name ? ' (' + name + ')' : ''));
+      };
       u.onend = () => setAudioStatus('✔ 읽기 완료 · 필요하면 "다시 듣기"');
       u.onerror = () => setAudioStatus('음성 재생에 실패했습니다. 자막을 확인하세요.');
       window.speechSynthesis.speak(u);
@@ -1060,7 +1124,8 @@
   function updateWordCount() {
     const t = $('#answerBox').value || '';
     const n = countWords(t);
-    $('#wordCount').textContent = n + ' 단어';
+    const sents = splitSents(t).length;
+    $('#wordCount').textContent = n + ' 단어 · ' + sents + ' 문장';
     if (isWarmup(S.questions[S.idx])) {
       $('#speakHint').textContent = '워밍업 · 30~45초 · 3~4문장이면 충분';
       return;
@@ -1305,7 +1370,7 @@
     { v: 100, t: '충분' }, { v: 65, t: '보통' }, { v: 25, t: '부족' }
   ];
 
-  function renderResult() {
+  function renderResult(keepScroll) {
     const R = computeResult();
     S.result = R;
     const g = GRADE_MAP[S.target];
@@ -1359,7 +1424,9 @@
         const b = e.target.closest('button');
         if (!b) return;
         S.selfChecks[box.dataset.key] = Number(b.dataset.v);
-        renderResult();
+        const y = window.scrollY;
+        renderResult(true);
+        window.scrollTo(0, y);
       };
     });
 
@@ -1419,7 +1486,7 @@
           <p style="margin-bottom:2px"><span class="lbl">Body</span></p>
           <ul>${q.body.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
           <p style="margin-top:8px"><span class="lbl">Closing</span>${escapeHtml(q.close)}</p>
-          <div class="chips-mini">${(q.voc || []).map(v => `<span>${escapeHtml(v)}</span>`).join('')}</div>
+          <div class="chips-mini">${vocTags(q).map(v => `<span>${escapeHtml(v)}</span>`).join('')}</div>
         </div>`;
       const gradeExp = `
         <div class="struct" style="background:rgba(245,196,81,.06);border-color:rgba(245,196,81,.25)">
@@ -1478,7 +1545,15 @@
     }).join('');
 
     renderAffBar();
-    show('result');
+    show('result', keepScroll);
+  }
+
+  /* 모범 답변 키워드 태그 — 내부 기본값("default")은 화면에 내보내지 않는다 */
+  function vocTags(q) {
+    return (q.voc || []).filter(v => {
+      const s = String(v == null ? '' : v).trim().toLowerCase();
+      return s && s !== 'default'; 
+    });
   }
 
   function escapeHtml(s) {

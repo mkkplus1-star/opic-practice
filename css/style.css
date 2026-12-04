@@ -138,6 +138,8 @@ a:hover{text-decoration:underline}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8fa3c4;transition:.18s}
 .switch input:checked{background:rgba(245,196,81,.85)}
 .switch input:checked::after{left:19px;background:#16233c}
+.opt-note{font-size:.79rem;color:var(--muted-2);display:inline-flex;align-items:center;gap:6px}
+.opt-note::before{content:"∞";color:var(--teal);font-weight:700}
 
 /* ---------- buttons ---------- */
 .btn{border:1px solid var(--line-2);background:#111c33;color:var(--text);border-radius:11px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
@@ -198,6 +200,9 @@ a:hover{text-decoration:underline}
 .timer b{font-size:1.05rem;letter-spacing:.03em}
 .timer.is-warn{border-color:rgba(255,123,123,.55);color:#ffc9c9}
 .timer.is-warn b{color:#ff9b9b}
+.timer-cap{font-size:.68rem;letter-spacing:.04em;color:var(--muted-2);border:1px solid var(--line-2);border-radius:999px;padding:1px 6px}
+.timer.is-drill{border-color:rgba(79,209,197,.4);color:#bfe9e4}
+.timer.is-drill b{color:var(--teal)}
 .progress-bar{height:6px;background:#182443;border-radius:999px;margin:14px 0 22px;overflow:hidden}
 .progress-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffdf8d);border-radius:999px;transition:width .3s}
 .exam-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
@@ -358,3 +363,6 @@ a:hover{text-decoration:underline}
   .qi .qv{width:100%;margin-left:38px;white-space:normal;font-size:.72rem}
   .aff-bar{gap:8px 12px}
 }
+
+/* hidden 속성이 display 규칙에 덮이지 않도록 */
+.switch[hidden],.opt-note[hidden],.timer-cap[hidden]{display:none}
