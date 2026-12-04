@@ -101,7 +101,7 @@ const COMBO_SETS = {
     { id: 'sv_noexercise',    label: '운동 안 함',      pick: ['noexercise'],   items: ['nx01', 'nx03', 'nx02'] },
 
     { id: 'sv_trip_domestic', label: '국내 여행',       pick: ['trip_domestic'], items: ['td01', 'tv01', 'td02'] },
-    { id: 'sv_trip_overseas', label: '해외 여행',       pick: ['trip_overseas'], items: ['tv02', 'tv03', 'to01'] },
+    { id: 'sv_trip_overseas', label: '해외 여행',       pick: ['trip_overseas'], items: ['tr01', 'tv03', 'to01'] },
     { id: 'sv_staycation',    label: '집에서 보내는 휴가', pick: ['staycation'], items: ['scv01', 'scv03', 'scv04'] },
     { id: 'sv_biz',           label: '국내 출장',       pick: ['biz_domestic'], items: ['bz03', 'bz04', 'bz01'] },
     { id: 'sv_biz_overseas',  label: '해외 출장',       pick: ['biz_overseas'], items: ['bz02', 'bz05', 'bz06'] }

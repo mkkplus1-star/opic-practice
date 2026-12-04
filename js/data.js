@@ -932,8 +932,8 @@ const QDB = [
 
   /* ---------------- 여행 / 휴가 ---------------- */
   { id: 'tr01', cat: 'travel', fn: '묘사',
-    q: 'Describe your favorite place to travel. What makes it special?',
-    ko: '가장 좋아하는 여행지를 묘사해 주세요. 무엇이 특별한가요?',
+    q: 'You said you travel overseas. Tell me about a place you have visited that you would go back to. Where is it, and what makes it worth the flight?',
+    ko: '해외여행을 다닌다고 하셨죠. 다시 가고 싶은 곳을 말해 주세요. 어디이고, 왜 비행기를 타고 갈 만한가요?',
     open: 'My favorite place to travel is a small coastal town on the east coast that nobody talks about.',
     body: ['the place — "It has one beach, a market, and a road along the water."', 'what you do — "I walk, eat seafood, and do absolutely nothing else for two days."', 'why it stays with you — "There is no schedule there, which is rare in my life."'],
     close: 'I have been to more famous places, but this is the one I keep going back to.',
