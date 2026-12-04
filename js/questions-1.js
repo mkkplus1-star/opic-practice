@@ -6,8 +6,8 @@
 QDB.push(
   /* ---------------- 공원 ---------------- */
   { id: 'pk01', cat: 'park', topic: 'park', fn: '묘사',
-    q: 'Describe a park you like to visit. Where is it, what does it look like, and what makes it special to you?',
-    ko: '자주 가는 공원을 묘사해 주세요. 어디에 있고, 어떻게 생겼고, 무엇이 특별한가요?',
+    q: 'You said you like going to parks. Describe a park you visit often. Where is it, and what is it like?',
+    ko: '공원에 가는 것을 좋아한다고 하셨죠. 자주 가는 공원을 묘사해 주세요. 어디에 있고, 어떤 곳인가요?',
     open: 'The park I go to most often is a large lakeside park about fifteen minutes from my apartment.',
     body: ['location and size — "It sits between a residential area and a small river, so it is surprisingly quiet."', 'what is inside — "There is a walking path around the lake, a playground, and a few small cafes at the entrance."', 'why you like it — "The water reflects the sky in the evening, and that view is the reason I keep going back."'],
     close: 'It is not a famous place, but it has become the background of my everyday life.',
@@ -18,7 +18,7 @@ QDB.push(
     mis: ['공원 시설만 나열 → 그 공원에서 느끼는 감정을 한 문장 붙인다', "'near from my house' → near my house"] },
   { id: 'pk02', cat: 'park', topic: 'park', fn: '습관/루틴',
     q: 'What do you usually do at a park? Walk me through a typical visit from the moment you arrive.',
-    ko: '공원에서 보통 무엇을 하나요? 도착해서부터의 평소 방문 순서를 말해 주세요.',
+    ko: '공원에서 보통 무엇을 하나요? 도착하는 순간부터의 방문을 순서대로 말해 주세요.',
     open: 'I usually get there around seven in the evening, when the heat has gone and the path is still bright.',
     body: ['first thing — "I walk two or three laps around the lake at a fairly quick pace."', 'then — "After that I stretch on a bench and watch people walk their dogs."', 'how long and how often — "I stay for about an hour, three or four times a week."'],
     close: 'By the time I head home, my head is quiet, and that is the whole purpose of the visit.',
@@ -41,8 +41,8 @@ QDB.push(
 
   /* ---------------- 해변 ---------------- */
   { id: 'bh01', cat: 'beach', topic: 'beach', fn: '묘사',
-    q: 'Describe a beach you visited. What did the place look like, and what did you do there?',
-    ko: '가 본 해변을 묘사해 주세요. 그곳은 어떤 모습이었고 무엇을 했나요?',
+    q: 'You said you enjoy going to the beach. Describe a beach you go to. What does it look like, and what do you do there?',
+    ko: '해변에 가는 것을 좋아한다고 하셨죠. 가는 해변을 묘사해 주세요. 어떻게 생겼고, 무엇을 하나요?',
     open: 'The beach I remember best is a wide, quiet one on the east coast, about three hours from the city.',
     body: ['the scenery — "The sand is fine and pale, and the water stays shallow for a long way out."', 'the atmosphere — "There are only a few small guesthouses and one fish restaurant, so it never feels crowded."', 'what you did — "We swam in the morning and sat on the sand until the sun went down."'],
     close: 'It is not a fancy resort area, and that is exactly why I want to go back.',
@@ -76,8 +76,8 @@ QDB.push(
 
   /* ---------------- 카페 ---------------- */
   { id: 'cf01', cat: 'cafe', topic: 'cafe', fn: '묘사',
-    q: 'Describe your favorite cafe. Where is it, what does it look like, and why do you go there?',
-    ko: '가장 좋아하는 카페를 묘사해 주세요. 어디에 있고, 어떤 모습이고, 왜 가나요?',
+    q: 'You said you like going to cafes. Describe your favorite cafe. Where is it, what does it look like, and why do you go there?',
+    ko: '카페에 가는 것을 좋아한다고 하셨죠. 가장 좋아하는 카페를 묘사해 주세요. 어디에 있고, 어떻게 생겼고, 왜 가나요?',
     open: 'There is a small cafe on the ground floor of my office building that I visit almost every day.',
     body: ['the look — "It has a long wooden counter, a few narrow tables, and no music at all."', 'what they serve — "They roast their own beans, and the drip coffee is cheaper than at the big chains."', 'why you go — "The owner remembers how I take my coffee, and that small thing makes my morning easier."'],
     close: 'It is not a place to sit for hours, but it is exactly what I need before work.',
@@ -88,7 +88,7 @@ QDB.push(
     mis: ['카페 내부 묘사가 인테리어 나열로 끝남 → 커피·사람·분위기 연결', "'cafe'와 'coffee shop' 혼용 주의"] },
   { id: 'cf02', cat: 'cafe', topic: 'cafe', fn: '습관/루틴',
     q: 'When do you usually go to cafes, and what do you order? Describe what you do while you are there.',
-    ko: '언제 주로 카페에 가고 무엇을 주문하나요? 카페에서 무엇을 하는지 말해 주세요.',
+    ko: '카페에는 보통 언제 가고, 무엇을 주문하나요? 그곳에서 무엇을 하는지 묘사해 주세요.',
     open: 'I go to cafes mostly on weekend mornings, before the streets get busy.',
     body: ['the order — "I always start with a hot Americano, and if I am staying long, I add a second cup."', 'what you do — "I read the news for twenty minutes, then open my laptop and get through small tasks."', 'why mornings — "In the morning the seats are empty, so I can think without feeling watched."'],
     close: 'Two hours in a cafe gives me more focus than a whole afternoon at home.',
@@ -111,8 +111,8 @@ QDB.push(
 
   /* ---------------- 캠핑 ---------------- */
   { id: 'cp01', cat: 'camping', topic: 'camping', fn: '묘사',
-    q: 'Describe a camping site where you stayed. What was the place like, and what did you bring?',
-    ko: '머물렀던 캠핑장을 묘사해 주세요. 어떤 곳이었고 무엇을 챙겼나요?',
+    q: 'You said you enjoy camping. Describe a camping site you stayed at. What was the place like, and what did you bring?',
+    ko: '캠핑을 좋아한다고 하셨죠. 머물렀던 캠핑장을 묘사해 주세요. 어떤 곳이었고, 무엇을 챙겼나요?',
     open: 'The campsite I know best is in the mountains, about two hours from the city, with only twelve spots.',
     body: ['the site — "Each spot has a small wooden platform and a fire pit, and the stream runs behind them."', 'the facilities — "There is one shared bathroom and no shop, so you have to bring everything."', 'what you brought — "We packed a tent, blankets, a cooler, and far too much meat."'],
     close: 'It is inconvenient on purpose, and that is what makes a weekend there feel long.',
@@ -123,7 +123,7 @@ QDB.push(
     mis: ['장비 나열만 함 → 그 장소의 특징과 연결', "'camping site'와 'campground' 일관 사용"] },
   { id: 'cp02', cat: 'camping', topic: 'camping', fn: '과거경험',
     q: 'Tell me about a camping trip that did not go as planned. What happened, and how did you deal with it?',
-    ko: '계획대로 되지 않았던 캠핑 경험을 말해 주세요. 무슨 일이 있었고 어떻게 해결했나요?',
+    ko: '계획대로 되지 않았던 캠핑을 말해 주세요. 무슨 일이 있었고, 어떻게 해결했나요?',
     open: 'The first time I went camping as an adult, we forgot the most important thing: a way to start a fire.',
     body: ['the problem — "It rained all afternoon, and every piece of wood we found was soaked."', 'what you did — "We walked to the ranger station and borrowed a gas burner."', 'the result — "Dinner was late and simple, but it tasted better than anything we had planned."'],
     close: 'Since then I check the equipment twice, but I also stopped expecting the plan to survive.',
@@ -170,8 +170,8 @@ QDB.push(
 
   /* ---------------- 박물관·미술관 ---------------- */
   { id: 'ms01', cat: 'museum', topic: 'museum', fn: '묘사',
-    q: 'Describe a museum or art gallery you visited. What did you see, and what did you think of it?',
-    ko: '가 본 박물관이나 미술관을 묘사해 주세요. 무엇을 봤고 어떻게 느꼈나요?',
+    q: 'You said you like visiting museums. Describe a museum or a gallery you visited recently. What did you see there?',
+    ko: '박물관·미술관에 가는 것을 좋아한다고 하셨죠. 최근에 다녀온 곳을 묘사해 주세요. 무엇을 봤나요?',
     open: 'I visited a small modern art museum last spring, mostly because a friend insisted I would like it.',
     body: ['the space — "The building is white and low, with one long room after another and no clear direction."', 'what you saw — "There was an exhibition of photographs of ordinary streets taken over thirty years."', 'your reaction — "I expected to be bored, but I stayed almost three hours."'],
     close: 'I still cannot explain most of the pieces, but they changed how I look at my own street.',
@@ -181,8 +181,8 @@ QDB.push(
     ih: 'The exhibition did not teach me anything new; it just made me notice what I had been walking past.',
     mis: ['작품 설명만 하고 감상을 빼먹음', "'gallery'와 'museum' 구분"] },
   { id: 'ms02', cat: 'museum', topic: 'museum', fn: '과거경험',
-    q: 'Tell me about a memorable visit to a museum or gallery, including something unexpected that happened.',
-    ko: '기억에 남는 박물관·미술관 방문을 말해 주세요. 예상 밖의 일도 포함해서요.',
+    q: 'Tell me about a memorable visit to a museum or a gallery. What happened that you did not expect?',
+    ko: '박물관이나 미술관에서 기억에 남는 방문을 말해 주세요. 예상하지 못했던 일이 있었나요?',
     open: 'The visit I remember was supposed to be a quick stop before lunch, and it turned into an entire afternoon.',
     body: ['the plan — "I went in to see one painting a friend had recommended."', 'the surprise — "A guide was giving an unannounced talk about the painting, and I joined by accident."', 'the result — "I ended up following her through four rooms and taking notes on my phone."'],
     close: 'I went in for ten minutes and left with a new interest, which is the best thing a museum can do.',
@@ -218,8 +218,8 @@ QDB.push(
 
   /* ---------------- 공연 ---------------- */
   { id: 'pf01', cat: 'performance', topic: 'performance', fn: '묘사',
-    q: 'Describe a performance you saw, such as a play or a musical. What was it about, and how did it make you feel?',
-    ko: '연극이나 뮤지컬 같은 공연을 묘사해 주세요. 어떤 내용이었고 어떤 느낌이었나요?',
+    q: 'You said you enjoy watching performances. Describe a theater or a hall you go to, and what a performance there is like.',
+    ko: '공연 보기를 좋아한다고 하셨죠. 자주 가는 극장이나 공연장, 그곳 공연이 어떤지 묘사해 주세요.',
     open: 'I saw a small theater production last winter in a hall with fewer than a hundred seats.',
     body: ['the story — "It was about two brothers who meet again after ten years of not speaking."', 'the staging — "There was almost no set, just a table and two chairs, so the acting had to carry everything."', 'your feeling — "The second act was so quiet that I could hear people holding their breath."'],
     close: 'I expected a heavy story, but it was funny in places, which made the serious parts hit harder.',
@@ -306,7 +306,7 @@ QDB.push(
     mis: ['줄거리만 요약 → 왜 남았는지 감정·생각', "'read a book' vs 'look at a book'"] },
   { id: 'rd02', cat: 'reading', topic: 'reading', fn: '습관/루틴',
     q: 'When and where do you usually read? Describe your reading routine in detail.',
-    ko: '언제 어디서 주로 책을 읽나요? 독서 습관을 자세히 말해 주세요.',
+    ko: '책은 보통 언제, 어디서 읽나요? 독서 습관을 자세히 묘사해 주세요.',
     open: 'My reading happens in two places: the subway in the morning and the sofa late at night.',
     body: ['morning — "I read twenty pages on the way to work, standing up, with one hand holding the rail."', 'night — "At home I read something lighter, because I fall asleep after a few pages."', 'the rule — "I keep a paper book for the subway and a phone book for the sofa."'],
     close: 'It is not an impressive routine, but it adds up to about fifteen books a year.',
@@ -318,8 +318,8 @@ QDB.push(
 
   /* ---------------- 요리 ---------------- */
   { id: 'ck01', cat: 'cooking', topic: 'cooking', fn: '묘사',
-    q: 'Describe a dish you can cook well. How do you make it, and why do you like it?',
-    ko: '잘 만드는 요리 하나를 묘사해 주세요. 어떻게 만들고 왜 좋아하나요?',
+    q: 'You said you enjoy cooking. Describe a dish you can cook well. How do you make it, and why do you like it?',
+    ko: '요리를 좋아한다고 하셨죠. 자신 있게 만드는 음식을 묘사해 주세요. 어떻게 만들고, 왜 좋아하나요?',
     open: 'The one dish I can make without thinking is a simple soybean paste stew.',
     body: ['the ingredients — "It needs tofu, zucchini, potatoes, onions, and a spoon of soybean paste."', 'the steps — "I boil the water with the paste first, then add the vegetables in order of how long they take."', 'why this one — "It takes twenty minutes, it is cheap, and it tastes like home to me."'],
     close: 'I can cook more complicated things, but this is the one I make when I am tired.',
@@ -330,7 +330,7 @@ QDB.push(
     mis: ['재료만 나열 → 순서·시간을 넣는다', "'cook'과 'make' 반복 사용 주의"] },
   { id: 'ck02', cat: 'cooking', topic: 'cooking', fn: '과거경험',
     q: 'Tell me about a time you cooked for other people. What did you make, and how did it turn out?',
-    ko: '다른 사람을 위해 요리했던 경험을 말해 주세요. 무엇을 만들었고 결과는 어땠나요?',
+    ko: '다른 사람을 위해 요리했던 일을 말해 주세요. 무엇을 만들었고, 어떻게 됐나요?',
     open: 'Last winter I cooked dinner for six people in a kitchen that was far too small for it.',
     body: ['the plan — "I chose three dishes that could all be prepared before anyone arrived."', 'the problem — "The oven stopped working halfway through, so one dish had to be finished on the stove."', 'the result — "Everything was a little late, but nobody noticed except me."'],
     close: 'I learned that cooking for people is mostly about timing, not recipes.',
@@ -354,7 +354,7 @@ QDB.push(
     mis: ['카메라 장비 이야기만 함 → 무엇을 왜 찍는지', "'take a picture of' 전치사 확인"] },
   { id: 'ph02', cat: 'photography', topic: 'photography', fn: '과거경험',
     q: 'Tell me about a photo you lost or almost lost. What was in it, and what happened?',
-    ko: '잃어버렸거나 잃을 뻔한 사진이 있나요? 무엇이 담겨 있었고 무슨 일이 있었나요?',
+    ko: '잃어버렸거나 잃을 뻔한 사진을 말해 주세요. 무엇이 찍혀 있었고, 무슨 일이 있었나요?',
     open: 'I once lost almost every photo from a four-year period when an old phone stopped turning on.',
     body: ['the situation — "The phone fell into water, and the repair shop said the memory was probably gone."', 'what you tried — "I left it in rice for a week and then paid a specialist to recover the files."', 'the result — "He got back about half of them, including one of my grandmother’s garden."'],
     close: 'I back up everything now, but I also print the photos I would be sad to lose.',
@@ -367,7 +367,7 @@ QDB.push(
   /* ---------------- 악기 ---------------- */
   { id: 'inst01', cat: 'instrument', topic: 'instrument', fn: '과거경험',
     q: 'Tell me about learning to play a musical instrument. When did you start, and how is it going?',
-    ko: '악기를 배운 경험을 말해 주세요. 언제 시작했고 지금은 어떤가요?',
+    ko: '악기를 배운 이야기를 해 주세요. 언제 시작했고, 지금은 어떤가요?',
     open: 'I started learning the guitar in my late twenties, which is later than most people and about right for me.',
     body: ['the beginning — "I took group lessons for three months, mostly to learn how to hold it properly."', 'the hard part — "Changing chords quickly took a year, and I almost quit twice."', 'now — "I can play about ten songs badly and one song well, and that is enough."'],
     close: 'I will never perform for anyone, but playing badly for twenty minutes clears my head.',
@@ -379,8 +379,8 @@ QDB.push(
 
   /* ---------------- 반려동물 ---------------- */
   { id: 'pet01', cat: 'pet', topic: 'pet', fn: '묘사',
-    q: 'Do you have a pet, or did you have one? Describe it and what it is like to live with it.',
-    ko: '반려동물이 있나요? 어떤 동물이고 함께 사는 것은 어떤가요?',
+    q: 'You said you live with a pet. Describe your pet and what it is like to live with it.',
+    ko: '반려동물과 산다고 하셨죠. 어떤 동물인지, 함께 사는 것이 어떤지 묘사해 주세요.',
     open: 'My family has a small dog that is now eleven years old and sleeps most of the day.',
     body: ['appearance — "She is light brown with one ear that never stands up."', 'personality — "She is afraid of the vacuum cleaner but not of strangers, which makes no sense."', 'daily life — "Someone has to walk her at seven every morning, so our day starts earlier than it used to."'],
     close: 'She is not a very impressive dog, but the house is quieter in a bad way when she is not there.',
@@ -404,7 +404,7 @@ QDB.push(
     mis: ['찬반만 말하고 조건·이유가 없음', "'invest in stocks' 전치사 확인"] },
   { id: 'st02', cat: 'stock', topic: 'stock', fn: '과거경험',
     q: 'Tell me about your first experience with investing or saving money. What did you learn from it?',
-    ko: '투자나 저축을 처음 해 본 경험을 말해 주세요. 무엇을 배웠나요?',
+    ko: '투자나 저축을 처음 시작했던 경험을 말해 주세요. 무엇을 배웠나요?',
     open: 'My first experience with investing was a small amount of money in a fund that a bank clerk recommended.',
     body: ['the start — "I did not understand the fees, so I only looked at the past performance chart."', 'what happened — "It lost value for eight months, and I sold it at the worst moment."', 'what you learned — "I learned that not understanding the cost is more dangerous than a bad year."'],
     close: 'The loss was small, and the lesson was cheap, so I consider it a good trade.',
@@ -416,8 +416,8 @@ QDB.push(
 
   /* ---------------- 식물·텃밭 ---------------- */
   { id: 'gd01', cat: 'gardening', topic: 'gardening', fn: '습관/루틴',
-    q: 'Do you grow plants or garden? Describe what you grow and how you take care of it.',
-    ko: '식물을 기르거나 텃밭을 가꾸나요? 무엇을 기르고 어떻게 돌보는지 말해 주세요.',
+    q: 'You said you grow plants. Describe what you grow and how you take care of them.',
+    ko: '식물을 기른다고 하셨죠. 무엇을 기르고, 어떻게 돌보는지 묘사해 주세요.',
     open: 'I keep about ten plants on my balcony, mostly herbs and things that survive neglect.',
     body: ['what you grow — "Rosemary, mint, and a small lemon tree that has never produced a lemon."', 'the routine — "I water them every other morning and move them out of the sun in July."', 'why — "It gives me something to check on that does not involve a screen."'],
     close: 'Nothing I grow is impressive, but the balcony is the only part of my home that changes with the seasons.',
@@ -453,8 +453,8 @@ QDB.push(
 
   /* ---------------- 수영 ---------------- */
   { id: 'sw01', cat: 'swimming', topic: 'swimming', fn: '묘사',
-    q: 'Tell me about swimming. Where do you swim, and what do you like about it?',
-    ko: '수영에 대해 말해 주세요. 어디서 수영하고 무엇이 좋은가요?',
+    q: 'You said you enjoy swimming. Where do you swim, and what do you like about it?',
+    ko: '수영을 좋아한다고 하셨죠. 어디서 수영하고, 무엇이 좋은가요?',
     open: 'I swim at a public pool near my office, usually in the early morning before work.',
     body: ['the place — "It has six lanes, and the water is cold enough that nobody stays in for long."', 'what you do — "I swim a kilometer at an easy pace, mostly freestyle."', 'why — "In the water I cannot check my phone, so my mind finally stops."'],
     close: 'I am not a fast swimmer, but an hour in the pool fixes a day that started badly.',
@@ -477,8 +477,8 @@ QDB.push(
 
   /* ---------------- 자전거 ---------------- */
   { id: 'cy01', cat: 'cycling', topic: 'cycling', fn: '습관/루틴',
-    q: 'Do you ride a bicycle? Describe where and when you ride, and what you enjoy about it.',
-    ko: '자전거를 타나요? 언제 어디서 타고 무엇이 좋은지 말해 주세요.',
+    q: 'You said you ride a bicycle. Describe where and when you ride, and what you enjoy about it.',
+    ko: '자전거를 탄다고 하셨죠. 언제 어디서 타는지, 무엇이 즐거운지 묘사해 주세요.',
     open: 'I ride a bicycle along the river almost every weekend, from spring until the weather turns cold.',
     body: ['the route — "There is a wide path that runs for about thirty kilometers with no cars at all."', 'the routine — "I start early, ride for an hour, and stop at a small shop for water on the way back."', 'why — "It is faster than walking but slow enough to notice the city changing."'],
     close: 'I am not a serious cyclist, but the bike has replaced the car for most short trips.',
@@ -489,7 +489,7 @@ QDB.push(
     mis: ['자전거 종류만 설명 → 코스·시간·느낌', "'ride a bike'와 'ride on a bike' 구분"] },
   { id: 'cy02', cat: 'cycling', topic: 'cycling', fn: '과거경험',
     q: 'Tell me about a bicycle trip or an accident you had while riding. What happened?',
-    ko: '자전거 여행이나 타다 겪은 사고를 말해 주세요. 무슨 일이 있었나요?',
+    ko: '자전거 여행이나 사고를 겪은 일을 말해 주세요. 무슨 일이 있었나요?',
     open: 'Two summers ago I tried to ride across the city to the coast in one day, which was a mistake.',
     body: ['the plan — "It was about seventy kilometers, and I had done only twenty before."', 'the problem — "At the halfway point my back wheel went flat, and I had no repair kit."', 'the result — "A delivery rider fixed it with his own tools and refused any money."'],
     close: 'I did not make it to the coast, but I remember the stranger much more than the distance.',
@@ -501,8 +501,8 @@ QDB.push(
 
   /* ---------------- 골프 ---------------- */
   { id: 'gl01', cat: 'golf', topic: 'golf', fn: '묘사',
-    q: 'Tell me about golf. Describe a course you played, and what the game is like for you.',
-    ko: '골프에 대해 말해 주세요. 가 본 골프장을 묘사하고, 골프가 어떤 운동인지 말해 주세요.',
+    q: 'You said you play golf. Describe a course you play at and what the game is like for you.',
+    ko: '골프를 친다고 하셨죠. 다니는 골프장과 본인에게 골프가 어떤지 묘사해 주세요.',
     open: 'I play golf maybe six times a year, mostly on a course an hour south of the city.',
     body: ['the course — "It is an old course with narrow fairways and trees on both sides, so accuracy matters more than distance."', 'a typical round — "We start at six in the morning and finish around eleven, with a long stop for lunch."', 'your level — "I am not good, but I hit one or two shots per round that keep me coming back."'],
     close: 'Golf is expensive and slow, and somehow that is exactly what I like about it.',
@@ -526,7 +526,7 @@ QDB.push(
   /* ---------------- 요가 ---------------- */
   { id: 'yg01', cat: 'yoga', topic: 'yoga', fn: '습관/루틴',
     q: 'Tell me about your yoga or stretching routine. When do you do it, and what does it do for you?',
-    ko: '요가나 스트레칭 루틴을 말해 주세요. 언제 하고, 어떤 도움이 되나요?',
+    ko: '요가나 스트레칭 습관을 말해 주세요. 언제 하고, 본인에게 어떤 도움이 되나요?',
     open: 'I do a short yoga routine every morning before I look at my phone, which took me a year to make a habit.',
     body: ['the routine — "About fifteen minutes: a few stretches for my back, then breathing, then one balancing pose."', 'the timing — "It happens before coffee, otherwise I will not do it."', 'the effect — "My back stopped hurting after two months, but the bigger change is how the day starts."'],
     close: 'I am the least flexible person in any class, but the routine is not about the poses.',
@@ -537,7 +537,7 @@ QDB.push(
     mis: ['동작 이름만 나열 → 시간·효과를 붙인다', "'do yoga'와 'play yoga' 구분"] },
   { id: 'yg02', cat: 'yoga', topic: 'yoga', fn: '과거경험',
     q: 'Tell me about a time you tried a new exercise class. What was it like, and did you continue?',
-    ko: '새로운 운동 수업에 도전했던 경험을 말해 주세요. 어떠했고 계속했나요?',
+    ko: '새로운 운동 수업을 처음 들어본 일을 말해 주세요. 어땠고, 계속했나요?',
     open: 'I signed up for a beginner yoga course last spring because I could not touch my toes.',
     body: ['the first class — "Everyone else seemed to know the names of the poses, and I spent the hour looking at the person in front of me."', 'the difficulty — "I could not do the breathing properly and kept holding my breath."', 'the outcome — "I finished the eight weeks, and signed up for the next level."'],
     close: 'I still cannot touch my toes, but I am much less embarrassed about it.',
@@ -550,7 +550,7 @@ QDB.push(
   /* ---------------- 운동 안 함 ---------------- */
   { id: 'nx01', cat: 'noexercise', topic: 'noexercise', fn: '묘사',
     q: 'You said you do not exercise much. Tell me about your daily activity and why exercise is difficult for you.',
-    ko: '운동을 거의 하지 않는다고 했는데요. 하루 활동량과 운동이 어려운 이유를 말해 주세요.',
+    ko: '운동을 거의 하지 않는다고 하셨죠. 평소 활동량과 왜 운동이 어려운지 말해 주세요.',
     open: 'I do not exercise regularly, and the honest reason is not a lack of time but a lack of habit.',
     body: ['the day — "I sit for most of the day, walk about five thousand steps, and take the elevator without thinking."', 'the attempts — "I have bought a gym membership twice and used it for three weeks."', 'the difficulty — "After work I am tired in a way that feels physical, even though I only sat all day."'],
     close: 'I know what I should do; the gap is between knowing and starting.',
@@ -560,8 +560,8 @@ QDB.push(
     ih: 'The problem is not motivation but the fact that sitting all day makes me tired in the wrong way.',
     mis: ['변명만 하고 구체적 이유 없음', "'do not exercise' 부정문 확인"] },
   { id: 'nx02', cat: 'noexercise', topic: 'noexercise', fn: '과거경험',
-    q: 'Tell me about a time you stopped exercising. What happened, and what did you learn?',
-    ko: '운동을 그만두게 된 경험을 말해 주세요. 무슨 일이 있었고 무엇을 배웠나요?',
+    q: 'Tell me about a time you tried to exercise and stopped. What happened, and what did you learn?',
+    ko: '운동을 시작했다가 그만둔 일을 말해 주세요. 무슨 일이 있었고, 무엇을 배웠나요?',
     open: 'I stopped exercising for almost two years after a small back injury, and the habit never restarted on its own.',
     body: ['the cause — "The injury was minor, but I was afraid of making it worse."', 'the pattern — "The less I moved, the more tired I felt, and the less I wanted to move."', 'the lesson — "Restarting is much harder than continuing, so I now exercise at a level I can keep."'],
     close: 'I learned that consistency matters more than the perfect plan, which is a lesson I paid for with two years.',

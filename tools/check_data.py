@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""데이터·코드 정적 검증 (브라우저 없이)
+
+  · quickjs 로 data.js + questions-*.js + combos.js 를 실제 실행해 QDB/세트를 검사
+  · esprima 로 app.js 문법 검사
+"""
+import json
+import os
+import sys
+
+import esprima
+import quickjs
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js', 'js/questions-3.js',
+       'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js', 'js/roleplay.js', 'js/combos.js']
+
+JS = r'''
+var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET};
+QDB.forEach(function (q) {
+  out.objs.push({id: q.id, cat: q.cat, topic: q.topic || '', fn: q.fn || '', sub: q.sub || '',
+                 q: q.q || '', ko: q.ko || '', hasBody: !!q.body, hasMis: !!q.mis, voc: (q.voc || []).length,
+                 open: !!q.open, close: !!q.close, il: !!q.il, im: !!q.im, ih: !!q.ih});
+});
+['survey', 'drop', 'roleplay', 'advanced'].forEach(function (k) {
+  out.sets[k] = COMBO_SETS[k].map(function (s) { return {id: s.id, label: s.label, items: s.items, pick: s.pick || [], topics: s.topics || []}; });
+});
+JSON.stringify(out);
+'''
+
+FN_SEQ = {
+    'survey': [['묘사'], ['습관/루틴', '선호'], ['과거경험']],
+    'drop': [['묘사'], ['비교', '습관/루틴', '이슈'], ['과거경험']],
+    'advanced': [['비교', '이슈'], ['이슈', '비교']],
+}
+
+
+def main():
+    ctx = quickjs.Context()
+    for rel in SRC:
+        code = open(os.path.join(ROOT, rel), encoding='utf-8').read()
+        try:
+            ctx.eval(code)
+        except Exception as e:  # noqa: BLE001
+            print('실행 실패 %s: %s' % (rel, e))
+            return 1
+    data = json.loads(ctx.eval(JS))
+
+    # app.js 문법
+    app = open(os.path.join(ROOT, 'js/app.js'), encoding='utf-8').read()
+    try:
+        esprima.parseScript(app)
+        print('app.js 문법: OK')
+    except Exception as e:  # noqa: BLE001
+        print('app.js 문법 오류:', e)
+        return 1
+
+    by_id = {}
+    dup = []
+    for o in data['objs']:
+        if o['id'] in by_id:
+            dup.append(o['id'])
+        by_id[o['id']] = o
+
+    print('QDB 문항 %d개 (중복 id %s)' % (len(by_id), dup or '없음'))
+
+    problems = []
+    for kind, sets in data['sets'].items():
+        print('\n[%s] %d세트' % (kind, len(sets)))
+        for s in sets:
+            fns = []
+            for i in s['items']:
+                q = by_id.get(i)
+                if not q:
+                    problems.append('%s: 없는 문항 id %s' % (s['id'], i))
+                    fns.append('MISSING')
+                else:
+                    fns.append(q['fn'])
+            print('  %-18s %-20s %s' % (s['id'], s['label'], ' / '.join(fns)))
+            if kind in FN_SEQ:
+                want = FN_SEQ[kind]
+                if len(s['items']) != len(want):
+                    problems.append('%s 문항 수 %d' % (s['id'], len(s['items'])))
+                else:
+                    for i, allowed in enumerate(want):
+                        if fns[i] not in allowed:
+                            problems.append('%s %d번 유형 %s (기대 %s)' % (s['id'], i + 1, fns[i], '/'.join(allowed)))
+            else:
+                subs = [by_id[i]['sub'] if i in by_id else '?' for i in s['items']]
+                if len(subs) != 3 or subs[0] != 'ask' or subs[2] != 'exp' or subs[1] not in ('solve', 'alt'):
+                    problems.append('%s 롤플레이 구성 %s' % (s['id'], subs))
+            if len(set(s['items'])) != len(s['items']):
+                problems.append('%s 안에 중복 문항' % s['id'])
+
+    # 세트에 들어간 문항은 코칭 필드가 모두 있어야 한다
+    used = set()
+    for sets in data['sets'].values():
+        for s in sets:
+            used.update(s['items'])
+    for i in sorted(used):
+        q = by_id.get(i)
+        if not q:
+            continue
+        miss = [k for k in ('open', 'hasBody', 'close', 'hasMis', 'im', 'ih') if not q[k]]
+        if q['voc'] < 4:
+            miss.append('voc%d' % q['voc'])
+        if not q['ko']:
+            miss.append('ko')
+        if miss:
+            problems.append('%s 필드 부족: %s' % (i, ','.join(miss)))
+
+    # 서베이 항목 → 세트 매핑
+    unmapped = [k for k in data['surveyMap'] if data['surveyMap'][k] is None]
+    print('\n서베이 매핑 %d개 (세트 없음: %s)' % (len(data['surveyMap']), ', '.join(unmapped) or '없음'))
+    for k, v in data['surveyMap'].items():
+        if v and v not in {s['id'] for s in data['sets']['survey']}:
+            problems.append('SURVEY_SET %s → 없는 세트 %s' % (k, v))
+
+    print('\n문제 %d건' % len(problems))
+    for p in problems:
+        print(' -', p)
+    print('세트 문항 합계 %d (전체 문항 %d)' % (len(used), len(by_id)))
+    return 0 if not problems else 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

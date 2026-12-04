@@ -375,118 +375,82 @@
     return null;
   }
 
-  /* 주제 → 콤보 세트 출제.
-     실제 OPIc은 같은 주제로 3문항을 연속 출제한다.
-     2~4 / 5~7 / 8~10 = [묘사 → 습관·변화 → 과거경험], 14~15 = [비교 → 이슈]. */
-  function chainOf(topic) { return TOPIC_FALLBACK[topic] || [topic]; }
+  /* ==========================================================
+     콤보 세트 출제 — js/combos.js 의 COMBO_SETS 를 그대로 재생한다.
+     실제 시험은 문항을 낱개로 뽑지 않고, 같은 주제 3문항이 한 세트로
+     이어진다. 유형(fn)으로 문항을 골라 맞추던 방식은 쓰지 않는다.
+     ========================================================== */
+  const QBY_ID = {};
+  QDB.forEach(q => { if (q && q.id && !QBY_ID[q.id]) QBY_ID[q.id] = q; });
 
-  function inTopic(q, chain) {
-    if (q.warmup || q.cat === 'roleplay' || q.cat === 'intro') return false;
-    return topicsOf(q).some(t => chain.indexOf(t) !== -1);
+  function setQuestions(set, limit) {
+    if (!set) return [];
+    const qs = (set.items || []).map(id => QBY_ID[id]).filter(Boolean);
+    return limit ? qs.slice(0, limit) : qs;
   }
 
-  const COMBO_SPECS = {
-    three: [['묘사'], ['습관/루틴', '비교', '이슈'], ['과거경험']],
-    drop: [['묘사', '비교'], ['습관/루틴', '비교', '이슈'], ['과거경험']],
-    advance: [['비교'], ['이슈']]
-  };
-
-  function comboReady(topic, specs) {
-    const chain = chainOf(topic);
-    return specs.every(fns => QDB.some(q => inTopic(q, chain) && fns.indexOf(q.fn) !== -1));
+  /* 세트가 다루는 주제 태그 — 없으면 첫 문항의 주제를 쓴다 */
+  function topicsOfSet(set) {
+    if (!set) return [];
+    if (set.topics && set.topics.length) return set.topics;
+    const first = QBY_ID[(set.items || [])[0]];
+    if (!first) return [];
+    if (first.topics) return first.topics.slice();
+    return [first.topic || first.cat];
   }
 
-  /* 화면에 쓸 콤보 이름 — 실제로 뽑힌 문항의 주제를 따른다 (상위 주제로 내려간 경우 반영) */
-  function comboLabelOf(topic, picked) {
-    const first = picked.filter(Boolean)[0];
-    const t = first ? (topicsOf(first)[0] || topic) : topic;
-    return topicLabel(t);
-  }
-
-  /* 한 주제 안에서만 뽑는다. 그 유형이 없으면 같은 주제의 다른 문항으로 채운다.
-     먼저 요청한 주제와 정확히 일치하는 문항을 쓰고, 그 뒤에 상위 주제로 내려간다. */
-  function pickCombo(topic, specs, used) {
-    const chain = chainOf(topic);
-    const picked = new Array(specs.length).fill(null);
-    const take = (fns, exact) => {
-      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1
-        && (!exact || topicsOf(q).indexOf(topic) !== -1));
-      if (!arr.length) return null;
-      const q = rnd(arr);
-      used[q.id] = true;
-      return q;
-    };
-    specs.forEach((fns, i) => { picked[i] = take(fns, true); });
-    specs.forEach((fns, i) => { if (!picked[i]) picked[i] = take(fns, false); });
-    specs.forEach((fns, i) => {
-      if (picked[i]) return;
-      const arr = QDB.filter(q => !used[q.id] && inTopic(q, chain));
-      if (arr.length) { const q = rnd(arr); used[q.id] = true; picked[i] = q; }
+  /* 서베이에서 고른 항목 → 콤보 세트 id (중복 제거, 고른 순서 유지) */
+  function pickedSetIds(blocks) {
+    const out = [];
+    SURVEY.forEach(part => {
+      if (blocks && blocks.indexOf(part.block) === -1) return;
+      part.items.forEach(it => {
+        if (!isPicked(part, it)) return;
+        const sid = SURVEY_SET[it.id];
+        if (sid && out.indexOf(sid) === -1) out.push(sid);
+      });
     });
-    return picked;
+    return out;
   }
 
-  /* 롤플레이 11~13번: 같은 상황 세트에서 질문하기 → 문제해결 → 비슷한 과거 경험 */
-  function pickRoleplaySet(used, wantExp) {
-    const groups = {};
-    QDB.filter(q => q.cat === 'roleplay' && q.sub).forEach(q => {
-      const k = q.set || ('x' + q.id);
-      (groups[k] = groups[k] || []).push(q);
-    });
-    const complete = k => {
-      const arr = groups[k];
-      return arr.some(q => q.sub === 'ask')
-        && arr.some(q => q.sub === 'solve' || q.sub === 'alt')
-        && arr.some(q => q.sub === 'exp');
-    };
-    const free = k => !groups[k].some(q => used[q.id]);
-    let keys = Object.keys(groups).filter(k => free(k) && complete(k));
-    if (!keys.length) keys = Object.keys(groups).filter(free);
-    if (!keys.length) keys = Object.keys(groups);
-    const key = rnd(keys);
-    const arr = groups[key];
-    const take = subs => {
-      const c = arr.filter(q => subs.indexOf(q.sub) !== -1 && !used[q.id]);
-      if (!c.length) return null;
-      const q = rnd(c);
-      used[q.id] = true;
-      return q;
-    };
-    const items = [take(['ask']), take(['solve', 'alt'])];
-    if (wantExp) items.push(take(['exp']));
-    return { key: key, items: items.filter(Boolean) };
+  /* 서베이에서 고른 항목의 주제 태그 (롤플레이·어드밴스 세트 연결용) */
+  function pickedSurveyTopics() {
+    const out = [];
+    SURVEY.forEach(part => part.items.forEach(it => {
+      if (!isPicked(part, it)) return;
+      (it.topics || []).forEach(t => { if (out.indexOf(t) === -1) out.push(t); });
+    }));
+    return out;
   }
 
-  function pickFromCats(cats, fn, used) {
-    const arr = QDB.filter(q => !used[q.id] && q.cat !== 'roleplay' && q.cat !== 'intro'
-      && cats.indexOf(q.cat) !== -1 && (!fn || q.fn === fn));
-    if (!arr.length) return null;
-    const q = rnd(arr);
-    used[q.id] = true;
-    return q;
+  /* 주제가 겹치는 세트를 우선하고, 없으면 같은 목록에서 아무거나 */
+  function pickSetByTopic(list, topics, used) {
+    const pool = list.filter(s => used.indexOf(s.id) === -1);
+    const use = pool.length ? pool : list;
+    const hit = use.filter(s => topicsOfSet(s).some(t => topics.indexOf(t) !== -1));
+    const chosen = rnd(hit.length ? hit : use);
+    used.push(chosen.id);
+    return chosen;
   }
 
-  /* 실제 시험 구조 — 모든 문항이 "같은 주제 3문항 콤보"로 이어진다.
+  /* 돌발은 이미 다룬 주제를 피한다 (콤보 1·2와 같은 주제가 또 나오지 않게) */
+  function pickDropSet(topics, used) {
+    const pool = COMBO_SETS.drop.filter(s => used.indexOf(s.id) === -1);
+    const fresh = pool.filter(s => !topicsOfSet(s).some(t => topics.indexOf(t) !== -1));
+    const chosen = rnd(fresh.length ? fresh : (pool.length ? pool : COMBO_SETS.drop));
+    used.push(chosen.id);
+    return chosen;
+  }
+
+  /* 실제 시험 구조
      1 자기소개 → 2~4 콤보1(서베이 A) → 5~7 콤보2(서베이 B) → 8~10 콤보3(돌발)
-     → 11~13 콤보4(롤플레이 3연속) → 14~15 콤보5(심화: 비교 → 이슈) */
-  const DROP_TOPICS = ['bank', 'post', 'recycling', 'environment', 'tech', 'internet', 'transit',
-    'traffic', 'health', 'pharmacy', 'weather', 'holiday', 'housework', 'furniture',
-    'appliance', 'salon', 'library', 'restaurant', 'industry', 'neighbor', 'fashion',
-    'appointment', 'community', 'geography', 'gathering', 'rent', 'climate',
-    'airquality', 'mobile', 'subscription', 'ai'];
-
-  const RP_SET_KO = {
-    gym: '헬스장 가입', tour: '여행사 패키지', dinner: '팀 회식 예약', class: '어학원 수강',
-    hotel: '호텔 예약', appliance: '가전 주문', car: '차량·약속', wallet: '여행 중 지갑 분실',
-    meeting: '회의실 예약', washer: '세탁기 설치', sofa: '가구 구매', flight: '항공편 결항',
-    bank: '은행 업무', rent: '부동산·집', salon: '미용실 예약'
-  };
-
+     → 11~13 콤보4(롤플레이) → 14~15 콤보5(어드밴스)
+     난이도 1~2(12문항)는 콤보 1~4만, 롤플레이도 2문항(질문·문제)까지. */
   function buildExam() {
-    const used = {};
     const rows = [];   /* { q, no, label, pos, size } */
     const need = S.difficulty <= 2 ? 12 : 15;
     const full = need >= 15;
+    const usedSets = [];
     const pushCombo = (no, label, items) => {
       const qs = items.filter(Boolean);
       qs.forEach((q, i) => rows.push({ q, no, label, pos: i + 1, size: qs.length }));
@@ -495,57 +459,47 @@
     /* 1번: 실제 시험과 같은 고정 자기소개(워밍업) */
     pushCombo(0, '자기소개 · 워밍업', [INTRO_WARMUP]);
 
-    /* 콤보 1·2: 서베이에서 고른 주제 두 개 (묘사 → 습관·변화 → 과거경험) */
-    const primary = surveyTopics(['leisure', 'hobby', 'exercise', 'vacation']);
-    const secondary = surveyTopics(['field', 'student', 'housing']);
-    const pool = primary.length ? primary.slice() : (secondary.length ? secondary.slice() : ['home']);
-    const readyA = pool.filter(t => comboReady(t, COMBO_SPECS.three));
-    const topicA = rnd(readyA.length ? readyA : pool);
-    const comboA = pickCombo(topicA, COMBO_SPECS.three, used);
-    pushCombo(1, comboLabelOf(topicA, comboA), comboA);
+    const primary = pickedSetIds(['leisure', 'hobby', 'exercise', 'vacation']);
+    const secondary = pickedSetIds(['field', 'student', 'housing']);
 
-    let candB = pool.filter(t => t !== topicA);
-    if (!candB.length) candB = secondary.filter(t => t !== topicA);
-    if (!candB.length) candB = DROP_TOPICS.slice(0, 8);
-    const readyB = candB.filter(t => comboReady(t, COMBO_SPECS.three));
-    const topicB = rnd(readyB.length ? readyB : candB);
-    const comboB = pickCombo(topicB, COMBO_SPECS.three, used);
-    pushCombo(2, comboLabelOf(topicB, comboB), comboB);
+    /* 콤보 1: 여가·취미·운동·휴가에서 한 세트 */
+    const sidA = primary.length ? rnd(primary) : (secondary.length ? rnd(secondary) : 'sv_home');
+    usedSets.push(sidA);
+    let setA = comboSetById(sidA);
+    if (!setQuestions(setA).length) setA = COMBO_SETS.survey[0];
+    pushCombo(1, setA.label, setQuestions(setA));
 
-    /* 콤보 3: 돌발 주제 (묘사·변화·경험이 모두 있는 주제를 우선, 14~15 심화까지 이어질 주제)
-       → 콤보 3과 콤보 5가 같은 주제로 이어지도록 고른다. */
-    const dropAdv = DROP_TOPICS.filter(t => comboReady(t, COMBO_SPECS.drop) && comboReady(t, COMBO_SPECS.advance));
-    const dropReady = DROP_TOPICS.filter(t => comboReady(t, COMBO_SPECS.drop));
-    const dTopic = rnd(dropAdv.length ? dropAdv : (dropReady.length ? dropReady : DROP_TOPICS));
-    const comboD = pickCombo(dTopic, COMBO_SPECS.drop, used);
-    pushCombo(3, comboLabelOf(dTopic, comboD), comboD);
+    /* 콤보 2: 직업·학생·거주 형태에서 한 세트 (없으면 다른 서베이 주제) */
+    const candB = secondary.concat(primary).filter(id => id !== setA.id);
+    const sidB = candB.length ? rnd(candB)
+      : rnd(COMBO_SETS.survey.filter(s => s.id !== setA.id).map(s => s.id));
+    usedSets.push(sidB);
+    let setB = comboSetById(sidB);
+    if (!setQuestions(setB).length) setB = COMBO_SETS.survey.filter(s => s.id !== setA.id)[0];
+    pushCombo(2, setB.label, setQuestions(setB));
 
-    /* 콤보 4: 롤플레이 3연속 — 같은 상황에서 질문하기 → 문제해결 → 비슷한 과거 경험 */
-    const rp = pickRoleplaySet(used, full);
-    pushCombo(4, '롤플레이 · ' + (RP_SET_KO[rp.key] || '상황'), rp.items);
+    /* 콤보 3: 돌발 — 현황 → 변화 → 경험 */
+    const examTopics = pickedSurveyTopics();
+    const setD = pickDropSet(examTopics, usedSets);
+    pushCombo(3, '돌발 · ' + setD.label, setQuestions(setD));
 
-    /* 콤보 5: 심화 — 같은 주제에서 [비교 → 이슈] 2연속 */
+    /* 콤보 4: 롤플레이 — 서베이·돌발 주제와 이어지는 상황을 우선 */
+    const rpTopics = examTopics.concat(topicsOfSet(setD));
+    const setR = pickSetByTopic(COMBO_SETS.roleplay, rpTopics, usedSets);
+    pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, full ? 3 : 2));
+
+    /* 콤보 5: 어드밴스 — 비교·분석 → 사회 이슈 (15문항일 때) */
     if (full) {
-      const avail = t => {
-        const chain = chainOf(t);
-        return COMBO_SPECS.advance.every(fns => QDB.some(q => !used[q.id] && inTopic(q, chain) && fns.indexOf(q.fn) !== -1));
-      };
-      let advTopic = avail(dTopic) ? dTopic : (rnd(DROP_TOPICS.filter(avail)) || dTopic);
-      const comboE = pickCombo(advTopic, COMBO_SPECS.advance, used);
-      pushCombo(5, comboLabelOf(advTopic, comboE) + ' · 심화', comboE);
+      const advTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
+      const setE = pickSetByTopic(COMBO_SETS.advanced, advTopics, usedSets);
+      pushCombo(5, setE.label + ' · 심화', setQuestions(setE));
     }
 
-    /* 안전장치: 콤보만으로 문항 수가 모자라면 남은 문항으로 채운다 */
-    let guard = 0;
-    while (rows.length < need && guard++ < 100) {
-      const q = pickQ(Object.keys(CAT_LABEL), null, used);
-      if (!q) break;
-      rows.push({ q, no: 9, label: '추가 문항', pos: 1, size: 1 });
-    }
     const out = rows.slice(0, need);
     S.comboMeta = out.map(x => ({ no: x.no, label: x.label, pos: x.pos, size: x.size }));
     return out.map(x => x.q);
   }
+
 
   function buildDrill() {
     const cats = [];
