@@ -1700,8 +1700,9 @@
     stopSpeech();
     stopRecording(true);
     stopRecog();
-    if (S.mode === 'exam' && $('#answerBox').value.trim() && S.questions[S.idx]) {
-      S.answers[S.idx] = { text: $('#answerBox').value.trim(), dur: S.curDur || 0 };
+    /* 마지막 문항에서 "결과 보기"를 바로 눌러도 입력 중인 답변이 사라지지 않게 저장 (연습 모드 포함) */
+    if ($('#answerBox').value.trim() && S.questions[S.idx]) {
+      S.answers[S.idx] = { text: $('#answerBox').value.trim(), dur: S.curDur || 0, replayUsed: S.replayUsed };
     }
     if (!S.answers.filter(Boolean).length) {
       toast('답변이 하나도 없습니다. 최소 1문항은 답변해 주세요.');
