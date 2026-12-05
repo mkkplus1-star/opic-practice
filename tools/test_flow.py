@@ -100,12 +100,8 @@ def main():
         pg.screenshot(path=f"../browser/{PREFIX}-result-1440.png", full_page=True)
         SHOTS.append("../browser/opic-result-1440.png")
 
-        # self-check click updates score
-        before = pg.inner_text("#bandSub")
-        pg.click("#selfGrid .self-opts[data-key='fn'] button[data-v='100']")
-        pg.wait_for_timeout(200)
-        after = pg.inner_text("#bandSub")
-        print("self-check changes score:", before != after, "|", after)
+        # 자가 점검 UI는 제거됨 — 카드도 버튼도 없어야 한다
+        print("self-check removed:", pg.locator("#selfGrid").count() == 0 and "자가 점검" not in pg.inner_text("#view-result"))
 
         # open first question detail
         pg.click("#qlist .qi summary")

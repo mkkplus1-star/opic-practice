@@ -14,10 +14,12 @@ import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js', 'js/questions-3.js',
-       'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js', 'js/roleplay.js', 'js/combos.js']
+       'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js',
+       'js/questions-7.js', 'js/questions-8.js', 'js/questions-9.js',
+       'js/roleplay.js', 'js/roleplay-2.js', 'js/combos.js']
 
 JS = r'''
-var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET};
+var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {})};
 QDB.forEach(function (q) {
   out.objs.push({id: q.id, cat: q.cat, topic: q.topic || '', fn: q.fn || '', sub: q.sub || '',
                  q: q.q || '', ko: q.ko || '', hasBody: !!q.body, hasMis: !!q.mis, voc: (q.voc || []).length,
@@ -117,10 +119,21 @@ def main():
         if v and v not in {s['id'] for s in data['sets']['survey']}:
             problems.append('SURVEY_SET %s → 없는 세트 %s' % (k, v))
 
+    # 두 번째 각도 세트(SURVEY_EXTRA) 정합성
+    survey_ids = {s['id'] for s in data['sets']['survey']}
+    survey_item_ids = set(data['surveyMap'].keys())
+    for k, v in (data.get('extraMap') or {}).items():
+        if k not in survey_item_ids:
+            problems.append('SURVEY_EXTRA 키 %s → 서베이 항목 없음' % k)
+        for sid in v:
+            if sid not in survey_ids:
+                problems.append('SURVEY_EXTRA %s → 없는 세트 %s' % (k, sid))
+
+    # 콤보 1·2가 같은 주제로 겹치지 않는지 (세트 자체 중복이 아닌 주제 중복)
     print('\n문제 %d건' % len(problems))
     for p in problems:
         print(' -', p)
-    print('세트 문항 합계 %d (전체 문항 %d)' % (len(used), len(by_id)))
+    print('세트 총 %d개 · 세트 문항 합계 %d (전체 문항 %d)' % (sum(len(v) for v in data['sets'].values()), len(used), len(by_id)))
     return 0 if not problems else 2
 
 

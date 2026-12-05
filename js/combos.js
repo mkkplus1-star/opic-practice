@@ -44,6 +44,19 @@ const SURVEY_SET = {
   staycation: 'sv_staycation', biz_domestic: 'sv_biz', biz_overseas: 'sv_biz_overseas'
 };
 
+/* 서베이 항목 id → 두 번째 콤보 세트 (같은 주제를 다른 각도로)
+   한 항목에 세트가 하나뿐이면 모의고사를 반복해도 같은 질문이 나오므로,
+   인기 항목에는 각도를 바꾼 세트를 하나 더 붙인다. */
+const SURVEY_EXTRA = {
+  movie: ['sv_movie2'], music: ['sv_music2'], cafe: ['sv_cafe2'], shopping: ['sv_shopping2'],
+  park: ['sv_park2'], alone: ['sv_home2'], family: ['sv_home2'], roommate: ['sv_home2'], dorm: ['sv_home2'],
+  cooking: ['sv_cooking2'], trip_domestic: ['sv_trip_domestic2'], trip_overseas: ['sv_trip_overseas2'],
+  office: ['sv_work2'], pro: ['sv_work2'], eng: ['sv_work2'], self: ['sv_work2'],
+  gym: ['sv_gym2'], jogging: ['sv_jogging2'], walking: ['sv_walking2'], reading: ['sv_reading2'],
+  game: ['sv_game2'], concert: ['sv_concert2'], performance: ['sv_performance2'],
+  pet: ['sv_pet2'], hiking: ['sv_hiking2'], staycation: ['sv_staycation2']
+};
+
 const COMBO_SETS = {
 
   /* ---------- 서베이 콤보 (묘사 → 습관 → 경험) ---------- */
@@ -104,7 +117,29 @@ const COMBO_SETS = {
     { id: 'sv_trip_overseas', label: '해외 여행',       pick: ['trip_overseas'], items: ['tr01', 'tv03', 'to01'] },
     { id: 'sv_staycation',    label: '집에서 보내는 휴가', pick: ['staycation'], items: ['scv01', 'scv03', 'scv04'] },
     { id: 'sv_biz',           label: '국내 출장',       pick: ['biz_domestic'], items: ['bz03', 'bz04', 'bz01'] },
-    { id: 'sv_biz_overseas',  label: '해외 출장',       pick: ['biz_overseas'], items: ['bz02', 'bz05', 'bz06'] }
+    { id: 'sv_biz_overseas',  label: '해외 출장',       pick: ['biz_overseas'], items: ['bz02', 'bz05', 'bz06'] },
+
+    /* ---------- 같은 항목의 두 번째 각도 (2차 세트) ---------- */
+    { id: 'sv_movie2',        label: '영화 · 장르와 기억',      pick: ['movie'],        items: ['sv201', 'sv202', 'sv203'] },
+    { id: 'sv_music2',        label: '음악 · 플레이리스트',    pick: ['music'],        items: ['sv204', 'sv205', 'sv206'] },
+    { id: 'sv_cafe2',         label: '카페 · 작업과 공부',      pick: ['cafe'],         items: ['sv207', 'sv208', 'sv209'] },
+    { id: 'sv_shopping2',     label: '쇼핑 · 고르는 기준',      pick: ['shopping'],     items: ['sv210', 'sv211', 'sv212'] },
+    { id: 'sv_park2',         label: '공원 · 산책로',          pick: ['park'],         items: ['sv213', 'sv214', 'sv215'] },
+    { id: 'sv_home2',         label: '집·동네 · 동네 소개',     pick: ['alone', 'family', 'roommate', 'dorm'], items: ['sv216', 'sv217', 'sv218'] },
+    { id: 'sv_cooking2',      label: '요리 · 레시피와 손님',    pick: ['cooking'],      items: ['sv219', 'sv220', 'sv221'] },
+    { id: 'sv_trip_domestic2',label: '국내여행 · 당일치기',      pick: ['trip_domestic'], items: ['sv222', 'sv223', 'sv224'] },
+    { id: 'sv_trip_overseas2',label: '해외여행 · 준비와 돌발',   pick: ['trip_overseas'], items: ['sv225', 'sv226', 'sv227'] },
+    { id: 'sv_work2',         label: '직장 · 출근과 하루',      pick: ['office', 'pro', 'eng', 'self'], items: ['sv228', 'sv229', 'sv230'] },
+    { id: 'sv_gym2',          label: '헬스 · 시설과 루틴',      pick: ['gym'],          items: ['sv231', 'sv232', 'sv233'] },
+    { id: 'sv_jogging2',      label: '조깅 · 코스와 아침',      pick: ['jogging'],      items: ['sv234', 'sv235', 'sv236'] },
+    { id: 'sv_walking2',      label: '걷기 · 길과 발견',        pick: ['walking'],      items: ['sv237', 'sv238', 'sv239'] },
+    { id: 'sv_reading2',      label: '독서 · 장르와 루틴',      pick: ['reading'],      items: ['sv240', 'sv241', 'sv242'] },
+    { id: 'sv_game2',         label: '게임 · 전략과 친구',      pick: ['game'],         items: ['sv243', 'sv244', 'sv245'] },
+    { id: 'sv_concert2',      label: '콘서트 · 현장과 기억',    pick: ['concert'],      items: ['sv246', 'sv247', 'sv248'] },
+    { id: 'sv_performance2',  label: '공연 · 뮤지컬과 연극',    pick: ['performance'],  items: ['sv249', 'sv250', 'sv251'] },
+    { id: 'sv_pet2',          label: '반려동물 · 산책과 돌봄',  pick: ['pet'],          items: ['sv252', 'sv253', 'sv254'] },
+    { id: 'sv_hiking2',       label: '등산 · 코스와 난이도',    pick: ['hiking'],       items: ['sv255', 'sv256', 'sv257'] },
+    { id: 'sv_staycation2',   label: '집휴가 · 계획과 하루',    pick: ['staycation'],   items: ['sv258', 'sv259', 'sv260'] }
   ],
 
   /* ---------- 돌발 콤보 (현황 → 변화 → 경험) ---------- */
@@ -139,7 +174,25 @@ const COMBO_SETS = {
     { id: 'dr_airquality',  label: '미세먼지·대기질', items: ['aq03', 'aq02', 'aq04'] },
     { id: 'dr_mobile',      label: '휴대폰·모바일',   items: ['mb04', 'mb01', 'mb03'] },
     { id: 'dr_subscription',label: '구독 서비스',     items: ['sb03', 'sb02', 'sb04'] },
-    { id: 'dr_ai',          label: 'AI·자동화',       items: ['ai03', 'ai04', 'ai02'] }
+    { id: 'dr_ai',          label: 'AI·자동화',       items: ['ai03', 'ai04', 'ai02'] },
+
+    /* ---------- 최근 빈출 돌발 2차 ---------- */
+    { id: 'dr_delivery',    label: '음식 배달',        items: ['dr201', 'dr202', 'dr203'], topics: ['delivery', 'food'] },
+    { id: 'dr_onlineshop',  label: '온라인 쇼핑·택배',  items: ['dr204', 'dr205', 'dr206'], topics: ['onlineshop', 'shopping'] },
+    { id: 'dr_kiosk',       label: '키오스크·무인점포', items: ['dr207', 'dr208', 'dr209'], topics: ['kiosk', 'tech'] },
+    { id: 'dr_sns',         label: 'SNS·숏폼',         items: ['dr210', 'dr211', 'dr212'], topics: ['sns', 'mobile'] },
+    { id: 'dr_dessert',     label: '디저트 카페',      items: ['dr213', 'dr214', 'dr215'], topics: ['dessert', 'cafe'] },
+    { id: 'dr_petcare',     label: '반려동물 돌봄',    items: ['dr216', 'dr217', 'dr218'], topics: ['petcare', 'pet'] },
+    { id: 'dr_hotel',       label: '호텔·숙박 트러블', items: ['dr219', 'dr220', 'dr221'], topics: ['hotel', 'travel'] },
+    { id: 'dr_season',      label: '장마·폭염',        items: ['dr222', 'dr223', 'dr224'], topics: ['season', 'weather'] },
+    { id: 'dr_subway',      label: '지하철',            items: ['dr225', 'dr226', 'dr227'], topics: ['subway', 'transit'] },
+    { id: 'dr_checkup',     label: '건강검진',          items: ['dr228', 'dr229', 'dr230'], topics: ['checkup', 'health'] },
+    { id: 'dr_familyevent', label: '가족 행사',        items: ['dr231', 'dr232', 'dr233'], topics: ['familyevent', 'holiday'] },
+    { id: 'dr_laundry',     label: '세탁·빨래',        items: ['dr234', 'dr235', 'dr236'], topics: ['laundry', 'housework'] },
+    { id: 'dr_zerowaste',   label: '일회용품 줄이기',  items: ['dr237', 'dr238', 'dr239'], topics: ['zerowaste', 'recycling', 'environment'] },
+    { id: 'dr_moving',      label: '이사',              items: ['dr240', 'dr241', 'dr242'], topics: ['moving', 'home'] },
+    { id: 'dr_interview',   label: '면접·취업 준비',   items: ['dr243', 'dr244', 'dr245'], topics: ['interview', 'work'] },
+    { id: 'dr_office',      label: '관공서·주민센터',  items: ['dr246', 'dr247', 'dr248'], topics: ['office', 'community'] }
   ],
 
   /* ---------- 롤플레이 (질문 → 문제·대안 → 경험) ---------- */
@@ -159,7 +212,19 @@ const COMBO_SETS = {
     { id: 'rp_flight',    label: '항공편 결항',      items: ['rp34', 'rp35', 'rp36'], topics: ['biz_domestic', 'biz_overseas', 'trip_overseas', 'travel'] },
     { id: 'rp_bank',      label: '은행 업무',        items: ['rp37', 'rp38', 'rp39'], topics: ['stock', 'work'] },
     { id: 'rp_rent',      label: '부동산·집',        items: ['rp40', 'rp41', 'rp42'], topics: ['rent', 'home', 'family', 'roommate', 'dorm'] },
-    { id: 'rp_salon',     label: '미용실 예약',      items: ['rp43', 'rp44', 'rp45'], topics: ['salon', 'fashion'] }
+    { id: 'rp_salon',     label: '미용실 예약',      items: ['rp43', 'rp44', 'rp45'], topics: ['salon', 'fashion'] },
+
+    /* ---------- 11~13번 2차 ---------- */
+    { id: 'rp_trainchange', label: '기차표 변경',      items: ['rp201', 'rp202', 'rp203'], topics: ['trip_domestic', 'travel', 'biz'] },
+    { id: 'rp_flightchange',label: '항공권 변경',      items: ['rp204', 'rp205', 'rp206'], topics: ['trip_overseas', 'biz_overseas', 'travel'] },
+    { id: 'rp_restreserve', label: '식당 예약 착오',   items: ['rp207', 'rp208', 'rp209'], topics: ['restaurant', 'food', 'gathering', 'work'] },
+    { id: 'rp_friendplan',  label: '친구와 약속 변경', items: ['rp210', 'rp211', 'rp212'], topics: ['appointment', 'gathering', 'movie'] },
+    { id: 'rp_refund',      label: '물건 환불·교환',   items: ['rp213', 'rp214', 'rp215'], topics: ['shopping', 'fashion'] },
+    { id: 'rp_yogaclass',   label: '요가 수업 등록',   items: ['rp216', 'rp217', 'rp218'], topics: ['yoga', 'exercise', 'gym'] },
+    { id: 'rp_appliancefix',label: '가전 AS 문의',    items: ['rp219', 'rp220', 'rp221'], topics: ['appliance', 'home', 'housework'] },
+    { id: 'rp_taxi',        label: '택시·분실물',      items: ['rp222', 'rp223', 'rp224'], topics: ['transit', 'traffic', 'appointment', 'drive'] },
+    { id: 'rp_phoneplan',   label: '요금제·청구서',    items: ['rp225', 'rp226', 'rp227'], topics: ['mobile', 'subscription', 'tech'] },
+    { id: 'rp_clinic',      label: '병원 예약·대기',   items: ['rp228', 'rp229', 'rp230'], topics: ['health', 'pharmacy'] }
   ],
 
   /* ---------- 어드밴스 (비교·분석 → 사회 이슈) ---------- */
@@ -173,7 +238,16 @@ const COMBO_SETS = {
     { id: 'ad_travel',    label: '여행·관광',   items: ['tr13', 'tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'biz', 'biz_overseas', 'staycation'] },
     { id: 'ad_health',    label: '건강·의료',   items: ['hl07', 'hl08'], topics: ['health', 'exercise', 'noexercise', 'gym', 'swimming', 'jogging', 'hiking', 'cycling', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'walking'] },
     { id: 'ad_education', label: '교육·진로',   items: ['is04', 'is11'], topics: ['school'] },
-    { id: 'ad_media',     label: '미디어·콘텐츠', items: ['mv05', 'mv06'], topics: ['movie', 'music', 'concert', 'performance', 'game', 'reading'] }
+    { id: 'ad_media',     label: '미디어·콘텐츠', items: ['mv05', 'mv06'], topics: ['movie', 'music', 'concert', 'performance', 'game', 'reading'] },
+
+    /* ---------- 14~15번 2차 ---------- */
+    { id: 'ad_jobs_ai',   label: 'AI와 일자리',   items: ['ad201', 'ad202'], topics: ['ai', 'work', 'tech'] },
+    { id: 'ad_single',    label: '1인 가구',      items: ['ad203', 'ad204'], topics: ['single', 'home', 'rent', 'family'] },
+    { id: 'ad_green',     label: '친환경 소비',   items: ['ad205', 'ad206'], topics: ['green', 'environment', 'shopping', 'recycling'] },
+    { id: 'ad_remote',    label: '원격근무',      items: ['ad207', 'ad208'], topics: ['remote', 'work', 'tech'] },
+    { id: 'ad_content',   label: '콘텐츠 소비',   items: ['ad209', 'ad210'], topics: ['content', 'movie', 'mobile', 'internet'] },
+    { id: 'ad_family',    label: '가족 형태',     items: ['ad211', 'ad212'], topics: ['family', 'holiday', 'home'] },
+    { id: 'ad_edu_ai',    label: 'AI 시대 교육',  items: ['ad213', 'ad214'], topics: ['eduai', 'school', 'ai'] }
   ]
 };
 

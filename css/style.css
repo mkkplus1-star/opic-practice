@@ -268,13 +268,6 @@ a:hover{text-decoration:underline}
 .domain-score small{color:var(--muted-2);font-weight:400;font-size:.7rem}
 .domain-note{grid-column:1 / -1;font-size:.78rem;color:var(--muted);margin-top:-4px}
 
-.self-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.self-item{background:#0f1a2f;border:1px solid var(--line);border-radius:12px;padding:14px}
-.self-item p{margin:0 0 10px;font-size:.86rem;font-weight:600}
-.self-opts{display:flex;gap:6px;flex-wrap:wrap}
-.self-opts button{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:8px;padding:6px 11px;font-size:.78rem;cursor:pointer;font-family:inherit}
-.self-opts button.is-on{background:rgba(79,209,197,.18);border-color:var(--teal);color:#d6fbf5;font-weight:700}
-
 .gap-list,.tip-list{margin:14px 0 0;padding-left:4px;list-style:none}
 .gap-list li,.tip-list li{position:relative;padding-left:26px;margin:9px 0;font-size:.88rem;color:#d3dff3}
 .gap-list li::before{content:"!";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:rgba(255,123,123,.18);color:#ff9b9b;font-size:.72rem;font-weight:800;display:grid;place-items:center}

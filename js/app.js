@@ -140,7 +140,6 @@
     recog: null,
     recogText: '',
     manualEdit: false,
-    selfChecks: { fn: null, ctx: null, acc: null, fl: null },
     result: null
   };
 
@@ -426,6 +425,9 @@
         if (!isPicked(part, it)) return;
         const sid = SURVEY_SET[it.id];
         if (sid && out.indexOf(sid) === -1) out.push(sid);
+        /* 같은 항목의 두 번째 각도 세트도 후보에 넣는다 */
+        const extra = (typeof SURVEY_EXTRA !== 'undefined' && SURVEY_EXTRA[it.id]) || [];
+        extra.forEach(function (x) { if (out.indexOf(x) === -1) out.push(x); });
       });
     });
     return out;
@@ -487,10 +489,19 @@
     if (!setQuestions(setA).length) setA = COMBO_SETS.survey[0];
     pushCombo(1, setA.label, setQuestions(setA));
 
-    /* 콤보 2: 직업·학생·거주 형태에서 한 세트 (없으면 다른 서베이 주제) */
-    const candB = secondary.concat(primary).filter(id => id !== setA.id);
+    /* 콤보 2: 직업·학생·거주 형태에서 한 세트 (없으면 다른 서베이 주제)
+       콤보 1과 같은 주제가 또 나오지 않도록 주제가 겹치는 세트는 후보에서 뺸다. */
+    const topicsA = topicsOfSet(setA);
+    const noOverlap = (id) => {
+      if (id === setA.id) return false;
+      const s = comboSetById(id);
+      if (!s) return false;
+      return !topicsOfSet(s).some(t => topicsA.indexOf(t) !== -1);
+    };
+    const candB = secondary.concat(primary).filter(noOverlap);
+    const fallbackB = COMBO_SETS.survey.filter(s => noOverlap(s.id));
     const sidB = candB.length ? rnd(candB)
-      : rnd(COMBO_SETS.survey.filter(s => s.id !== setA.id).map(s => s.id));
+      : rnd((fallbackB.length ? fallbackB : COMBO_SETS.survey.filter(s => s.id !== setA.id)).map(s => s.id));
     usedSets.push(sidB);
     let setB = comboSetById(sidB);
     if (!setQuestions(setB).length) setB = COMBO_SETS.survey.filter(s => s.id !== setA.id)[0];
@@ -1350,14 +1361,11 @@
     };
     const autoTotal = Math.round(auto.fn * 0.30 + auto.ctx * 0.25 + auto.acc * 0.20 + auto.fl * 0.25);
 
-    const selfVals = Object.keys(S.selfChecks).map(k => S.selfChecks[k]).filter(v => v !== null);
-    const selfScore = selfVals.length
-      ? Math.round(selfVals.reduce((s, v) => s + v, 0) / selfVals.length)
-      : null;
-    const finalTotal = selfScore === null ? autoTotal : Math.round(autoTotal * 0.7 + selfScore * 0.3);
+    /* 총점은 자동 채점 100% — 4대 영역 가중 합산값을 그대로 쓴다 */
+    const finalTotal = autoTotal;
 
     return {
-      rows: rows, graded: graded, auto: auto, autoTotal: autoTotal, selfScore: selfScore,
+      rows: rows, graded: graded, auto: auto, autoTotal: autoTotal,
       finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length,
       unanswered: graded.length - valid.length, denom: denom, mode: S.mode,
       gradedTotal: graded.length, warmupRows: rows.length - graded.length
@@ -1367,16 +1375,6 @@
   /* ==========================================================
      결과 화면
      ========================================================== */
-  const SELF_ITEMS = [
-    { key: 'fn', text: '질문 의도에 맞게 끝까지 답했다 (묘사/경험/비교/롤플레이)' },
-    { key: 'ctx', text: '구체적인 이유와 예시, 디테일을 넣었다' },
-    { key: 'acc', text: '시제와 문장 구조를 정확하게 말했다' },
-    { key: 'fl', text: '막힘 없이 충분히 길게 말했다' }
-  ];
-  const SELF_OPTS = [
-    { v: 100, t: '충분' }, { v: 65, t: '보통' }, { v: 25, t: '부족' }
-  ];
-
   function renderResult(keepScroll) {
     const R = computeResult();
     S.result = R;
@@ -1388,7 +1386,7 @@
       : `집중 연습 · 답변한 ${R.answered}문항 기준`;
     $('#resultTitle').textContent = '예상 등급 구간';
     $('#bandText').textContent = R.band;
-    $('#bandSub').textContent = `목표 ${S.target} · 자동 ${R.autoTotal}점${R.selfScore !== null ? ` + 자가 ${R.selfScore}점 → ${R.finalTotal}점` : ' (자가 점검 미반영)'}${R.warmupRows ? ' · 1번 워밍업 제외' : ''}`;
+    $('#bandSub').textContent = `목표 ${S.target} · ${R.finalTotal}점 · 4대 영역 가중 합산${R.warmupRows ? ' · 1번 워밍업 제외' : ''}`;
     const basis = $('#scoreBasis');
     if (basis) {
       basis.textContent = S.mode === 'exam'
@@ -1417,25 +1415,6 @@
         <div class="domain-note">${note}</div>
       </div>`;
     }).join('');
-
-    /* 자가 점검 */
-    $('#selfGrid').innerHTML = SELF_ITEMS.map(it => `
-      <div class="self-item">
-        <p>${it.text}</p>
-        <div class="self-opts" data-key="${it.key}">
-          ${SELF_OPTS.map(o => `<button data-v="${o.v}" class="${S.selfChecks[it.key] === o.v ? 'is-on' : ''}">${o.t}</button>`).join('')}
-        </div>
-      </div>`).join('');
-    $$('#selfGrid .self-opts').forEach(box => {
-      box.onclick = (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        S.selfChecks[box.dataset.key] = Number(b.dataset.v);
-        const y = window.scrollY;
-        renderResult(true);
-        window.scrollTo(0, y);
-      };
-    });
 
     /* 부족 항목 */
     const gaps = [];
@@ -1476,7 +1455,7 @@
       tips.push('과거 경험 문항은 첫 문장부터 마지막 문장까지 과거 시제로 유지하세요. 현재로 돌아가는 순간 감점됩니다.');
       tips.push('문장 시작을 It/There/I만 반복하지 말고 What I like most is …, The reason is … 같은 구조를 섞으세요.');
     }
-    tips.push(`현재 자동 점수 ${R.autoTotal}점 · ${R.band}.` + (R.finalTotal >= targetScore
+    tips.push(`현재 ${R.autoTotal}점 · ${R.band}.` + (R.finalTotal >= targetScore
       ? ` 목표 ${S.target} 구간에 도달했습니다 — 이제 정확성과 시간 관리를 유지하세요.`
       : ` 목표 ${S.target} 기준까지 약 ${Math.max(1, targetScore - R.finalTotal)}점 남았습니다.`));
     if (S.target === 'NH' || S.target === 'IL') {
@@ -1576,7 +1555,7 @@
     const R = S.result || computeResult();
     const lines = [];
     lines.push(S.mode === 'exam' ? 'OPIc 실전 모의고사 · 등급별 분석 결과' : 'OPIc 주제별 집중 연습 · 등급별 분석 결과');
-    lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 자동 ' + R.autoTotal + '점' + (R.selfScore !== null ? ' | 자가 ' + R.selfScore + '점 → 최종 ' + R.finalTotal + '점' : '') + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
+    lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 총점 ' + R.finalTotal + '점(자동 채점 100%)' + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
     lines.push(S.mode === 'exam'
       ? '채점 기준: ' + R.gradedTotal + '문항 기준(미응답 ' + R.unanswered + '문항은 0점 반영)'
       : '채점 기준: 답변한 ' + R.answered + '문항 기준 평균(미응답 문항 제외)');
@@ -1792,14 +1771,8 @@
 
     $('#copyAllBtn').onclick = copyAll;
     $('#downloadBtn').onclick = downloadTxt;
-    $('#retryBtn').onclick = () => {
-      S.selfChecks = { fn: null, ctx: null, acc: null, fl: null };
-      startSession();
-    };
-    $('#homeBtn').onclick = () => {
-      S.selfChecks = { fn: null, ctx: null, acc: null, fl: null };
-      goHome();
-    };
+    $('#retryBtn').onclick = () => { startSession(); };
+    $('#homeBtn').onclick = () => { goHome(); };
 
     document.addEventListener('keydown', (e) => {
       if (S.view !== 'exam') return;
