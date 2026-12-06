@@ -192,7 +192,12 @@ const COMBO_SETS = {
     { id: 'dr_zerowaste',   label: '일회용품 줄이기',  items: ['dr237', 'dr238', 'dr239'], topics: ['zerowaste', 'recycling', 'environment'] },
     { id: 'dr_moving',      label: '이사',              items: ['dr240', 'dr241', 'dr242'], topics: ['moving', 'home'] },
     { id: 'dr_interview',   label: '면접·취업 준비',   items: ['dr243', 'dr244', 'dr245'], topics: ['interview', 'work'] },
-    { id: 'dr_office',      label: '관공서·주민센터',  items: ['dr246', 'dr247', 'dr248'], topics: ['office', 'community'] }
+    { id: 'dr_office',      label: '관공서·주민센터',  items: ['dr246', 'dr247', 'dr248'], topics: ['office', 'community'] },
+
+    /* ---------- 3차: 손님 초대 · 전자기기 대여 · 미용실 두 번째 각도 ---------- */
+    { id: 'dr_guests',      label: '손님 초대·집들이', items: ['gu01', 'gu02', 'gu03'], topics: ['guests', 'gathering'] },
+    { id: 'dr_device',      label: '기기 대여·고장',  items: ['de01', 'de02', 'de03'], topics: ['device', 'tech', 'mobile', 'appliance'] },
+    { id: 'dr_salon2',      label: '미용실·스타일과 가격', items: ['sa201', 'sa202', 'sa203'], topics: ['salon', 'fashion'] }
   ],
 
   /* ---------- 롤플레이 (질문 → 문제·대안 → 경험) ---------- */
@@ -224,7 +229,13 @@ const COMBO_SETS = {
     { id: 'rp_appliancefix',label: '가전 AS 문의',    items: ['rp219', 'rp220', 'rp221'], topics: ['appliance', 'home', 'housework'] },
     { id: 'rp_taxi',        label: '택시·분실물',      items: ['rp222', 'rp223', 'rp224'], topics: ['transit', 'traffic', 'appointment', 'drive'] },
     { id: 'rp_phoneplan',   label: '요금제·청구서',    items: ['rp225', 'rp226', 'rp227'], topics: ['mobile', 'subscription', 'tech'] },
-    { id: 'rp_clinic',      label: '병원 예약·대기',   items: ['rp228', 'rp229', 'rp230'], topics: ['health', 'pharmacy'] }
+    { id: 'rp_clinic',      label: '병원 예약·대기',   items: ['rp228', 'rp229', 'rp230'], topics: ['health', 'pharmacy'] },
+
+    /* ---------- 3차: 손님 초대(주인·손님) · 기기 대여 · 약속 취소 ---------- */
+    { id: 'rp_guests',      label: '집들이 준비·손님 맞이', items: ['rp231', 'rp232', 'rp233'], topics: ['guests', 'gathering', 'home', 'cooking'] },
+    { id: 'rp_houseguest',  label: '집들이 초대받기',      items: ['rp234', 'rp235', 'rp236'], topics: ['guests', 'gathering', 'home', 'neighbor'] },
+    { id: 'rp_devicerental',label: '기기 대여·반납 문제',  items: ['rp237', 'rp238', 'rp239'], topics: ['device', 'tech', 'mobile', 'appliance', 'work'] },
+    { id: 'rp_familyplan',  label: '가족 사정으로 약속 취소', items: ['rp240', 'rp241', 'rp242'], topics: ['familyplan', 'appointment', 'family', 'health', 'gathering', 'food'] }
   ],
 
   /* ---------- 어드밴스 (비교·분석 → 사회 이슈) ---------- */

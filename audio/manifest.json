@@ -287,6 +287,18 @@
 "bytes": 28512,
 "file": "cy03.mp3"
 },
+"de01": {
+"bytes": 66240,
+"file": "de01.mp3"
+},
+"de02": {
+"bytes": 42912,
+"file": "de02.mp3"
+},
+"de03": {
+"bytes": 41760,
+"file": "de03.mp3"
+},
 "dm01": {
 "bytes": 29232,
 "file": "dm01.mp3"
@@ -726,6 +738,18 @@
 "gt04": {
 "bytes": 36720,
 "file": "gt04.mp3"
+},
+"gu01": {
+"bytes": 37152,
+"file": "gu01.mp3"
+},
+"gu02": {
+"bytes": 39168,
+"file": "gu02.mp3"
+},
+"gu03": {
+"bytes": 38016,
+"file": "gu03.mp3"
 },
 "gym01": {
 "bytes": 38448,
@@ -1595,9 +1619,57 @@
 "bytes": 70416,
 "file": "rp230.mp3"
 },
+"rp231": {
+"bytes": 86400,
+"file": "rp231.mp3"
+},
+"rp232": {
+"bytes": 119088,
+"file": "rp232.mp3"
+},
+"rp233": {
+"bytes": 55296,
+"file": "rp233.mp3"
+},
+"rp234": {
+"bytes": 77616,
+"file": "rp234.mp3"
+},
+"rp235": {
+"bytes": 117072,
+"file": "rp235.mp3"
+},
+"rp236": {
+"bytes": 60480,
+"file": "rp236.mp3"
+},
+"rp237": {
+"bytes": 73152,
+"file": "rp237.mp3"
+},
+"rp238": {
+"bytes": 117792,
+"file": "rp238.mp3"
+},
+"rp239": {
+"bytes": 66096,
+"file": "rp239.mp3"
+},
 "rp24": {
 "bytes": 66240,
 "file": "rp24.mp3"
+},
+"rp240": {
+"bytes": 94608,
+"file": "rp240.mp3"
+},
+"rp241": {
+"bytes": 102096,
+"file": "rp241.mp3"
+},
+"rp242": {
+"bytes": 69552,
+"file": "rp242.mp3"
 },
 "rp25": {
 "bytes": 66240,
@@ -1710,6 +1782,18 @@
 "rs04": {
 "bytes": 35280,
 "file": "rs04.mp3"
+},
+"sa201": {
+"bytes": 43056,
+"file": "sa201.mp3"
+},
+"sa202": {
+"bytes": 35136,
+"file": "sa202.mp3"
+},
+"sa203": {
+"bytes": 37872,
+"file": "sa203.mp3"
 },
 "sb01": {
 "bytes": 44784,
