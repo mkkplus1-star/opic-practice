@@ -134,7 +134,7 @@ const SURVEY = [
   {
     id: 'p1', part: 1, block: 'field', title: '현재 분야 / 직업',
     intro: '어느 분야에 종사하고 있나요?', type: 'single',
-    note: '직장·업무 콤보가 열립니다. 부담스러우면 “일 경험 없음”을 고르세요.',
+    note: '일 경험 없음을 고르면 직장·업무 주제 질문은 나오지 않습니다.',
     items: [
       { id: 'office',    label: '사무·관리직',            icon: '🏢', topics: ['work'] },
       { id: 'pro',       label: '전문직 (의료·법률·회계)', icon: '🧑‍⚕️', topics: ['work'] },

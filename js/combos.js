@@ -72,6 +72,13 @@ const EXERCISE_PICK_IDS = ['jogging', 'walking', 'gym', 'swimming', 'cycling', '
 const EXERCISE_TOPICS = ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking',
   'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'];
 
+/* 직장·업무가 주제의 본체인 세트 — 서베이 Part 1에서 “일 경험 없음”(nowork)을 고르면
+   출제 엔진은 이 세트들을 콤보·롤플레이·14~15번 후보에서 전부 뺀다.
+   실제 시험에서도 일한 경험이 없는 응시자에게 회사·업무 상황 질문은 나오지 않는다.
+   topics 에 work 태그가 섞여 있어도 본질이 업무가 아닌 세트(은행 업무·면접·출장 등)는 넣지 않는다. */
+const WORK_SET_IDS = ['sv_work', 'sv_work2', 'sv_teacher', 'sv_self',
+  'rp_dinner', 'rp_meeting', 'md_work', 'ad_work', 'ad_remote'];
+
 const COMBO_SETS = {
 
   /* ---------- 서베이 콤보 (묘사 → 습관 → 경험) ---------- */

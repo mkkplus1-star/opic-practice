@@ -279,7 +279,8 @@
           h.textContent = `선택 ${total}개 · Part ${shortParts.map(p => p.part).join('·')}은(는) 최소 ${shortParts.map(p => p.min).join('·')}개씩 골라야 합니다.`;
         } else {
           h.textContent = `선택 ${total}개 · 이 서베이로 ${n}문항 콤보가 구성됩니다.`
-            + (exerciseOn() ? '' : ' 운동을 고르지 않아 운동 주제 콤보는 나오지 않습니다.');
+            + (exerciseOn() ? '' : ' 운동을 고르지 않아 운동 주제 콤보는 나오지 않습니다.')
+            + (workOn() ? '' : ' 일 경험 없음을 골라 직장·업무 주제 콤보는 나오지 않습니다.');
         }
       } else {
         h.textContent = '집중 연습에서는 서베이 대신 콤보를 고릅니다.';
@@ -485,8 +486,19 @@
     return topicsOfSet(set).some(t => EXERCISE_TOPICS.indexOf(t) !== -1);
   }
 
+  /* 서베이 Part 1에서 일하는 분야를 골랐는가 (기본값 nowork = 일 경험 없음) */
+  function workOn() {
+    return S.survey.field !== 'nowork';
+  }
+
+  /* 직장·업무가 주제의 본체인 세트인가 (일 경험 없음을 고르면 전부 제외) */
+  function isWorkOnlySet(set) {
+    if (!set) return false;
+    return WORK_SET_IDS.indexOf(set.id) !== -1;
+  }
+
   function allowedSet(set) {
-    return exerciseOn() || !isExerciseSet(set);
+    return (exerciseOn() || !isExerciseSet(set)) && (workOn() || !isWorkOnlySet(set));
   }
 
   /* 주제가 겹치는 세트를 우선하고, 없으면 같은 목록에서 아무거나 */
