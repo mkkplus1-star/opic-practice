@@ -1,4 +1,20 @@
 {
+"ad_art01": {
+"bytes": 38304,
+"file": "ad_art01.mp3"
+},
+"ad_art02": {
+"bytes": 20304,
+"file": "ad_art02.mp3"
+},
+"ad_wk01": {
+"bytes": 21744,
+"file": "ad_wk01.mp3"
+},
+"ad_wk02": {
+"bytes": 23760,
+"file": "ad_wk02.mp3"
+},
 "bb01": {
 "bytes": 40896,
 "file": "bb01.mp3"
@@ -10,6 +26,18 @@
 "bb03": {
 "bytes": 34560,
 "file": "bb03.mp3"
+},
+"bd01": {
+"bytes": 37296,
+"file": "bd01.mp3"
+},
+"bd02": {
+"bytes": 33408,
+"file": "bd02.mp3"
+},
+"bd03": {
+"bytes": 37440,
+"file": "bd03.mp3"
 },
 "br01": {
 "bytes": 51984,
@@ -23,6 +51,30 @@
 "bytes": 38448,
 "file": "br03.mp3"
 },
+"cy01": {
+"bytes": 45504,
+"file": "cy01.mp3"
+},
+"cy02": {
+"bytes": 57168,
+"file": "cy02.mp3"
+},
+"cy03": {
+"bytes": 42912,
+"file": "cy03.mp3"
+},
+"dc01": {
+"bytes": 33120,
+"file": "dc01.mp3"
+},
+"dc02": {
+"bytes": 34128,
+"file": "dc02.mp3"
+},
+"dc03": {
+"bytes": 35568,
+"file": "dc03.mp3"
+},
 "dn01": {
 "bytes": 37296,
 "file": "dn01.mp3"
@@ -34,6 +86,66 @@
 "dn03": {
 "bytes": 32688,
 "file": "dn03.mp3"
+},
+"dr01": {
+"bytes": 45360,
+"file": "dr01.mp3"
+},
+"dr02": {
+"bytes": 26928,
+"file": "dr02.mp3"
+},
+"dr03": {
+"bytes": 31392,
+"file": "dr03.mp3"
+},
+"dv01": {
+"bytes": 50112,
+"file": "dv01.mp3"
+},
+"dv02": {
+"bytes": 28944,
+"file": "dv02.mp3"
+},
+"dv03": {
+"bytes": 46224,
+"file": "dv03.mp3"
+},
+"gd01": {
+"bytes": 37584,
+"file": "gd01.mp3"
+},
+"gd02": {
+"bytes": 24048,
+"file": "gd02.mp3"
+},
+"gd03": {
+"bytes": 38016,
+"file": "gd03.mp3"
+},
+"gf01": {
+"bytes": 50688,
+"file": "gf01.mp3"
+},
+"gf02": {
+"bytes": 39600,
+"file": "gf02.mp3"
+},
+"gf03": {
+"bytes": 27504,
+"file": "gf03.mp3"
+},
+"gm01": {
+"bytes": 66384,
+"file": "gm01.mp3"
+},
+"gm02": {
+"bytes": 37872,
+"file": "gm02.mp3"
+},
+"gm03": {
+"bytes": 46368,
+"file": "gm03.mp3"
 },
 "hk21": {
 "bytes": 34704,
@@ -47,6 +159,18 @@
 "bytes": 23328,
 "file": "in00.mp3"
 },
+"in01": {
+"bytes": 50256,
+"file": "in01.mp3"
+},
+"in02": {
+"bytes": 28080,
+"file": "in02.mp3"
+},
+"in03": {
+"bytes": 36432,
+"file": "in03.mp3"
+},
 "lt01": {
 "bytes": 46368,
 "file": "lt01.mp3"
@@ -54,6 +178,50 @@
 "lt02": {
 "bytes": 45216,
 "file": "lt02.mp3"
+},
+"m_cy01": {
+"bytes": 25776,
+"file": "m_cy01.mp3"
+},
+"m_cy02": {
+"bytes": 41472,
+"file": "m_cy02.mp3"
+},
+"m_in01": {
+"bytes": 29808,
+"file": "m_in01.mp3"
+},
+"m_in02": {
+"bytes": 48240,
+"file": "m_in02.mp3"
+},
+"m_rd01": {
+"bytes": 28368,
+"file": "m_rd01.mp3"
+},
+"m_rd02": {
+"bytes": 40464,
+"file": "m_rd02.mp3"
+},
+"m_wk01": {
+"bytes": 35712,
+"file": "m_wk01.mp3"
+},
+"m_wk02": {
+"bytes": 43920,
+"file": "m_wk02.mp3"
+},
+"ms01": {
+"bytes": 55872,
+"file": "ms01.mp3"
+},
+"ms02": {
+"bytes": 40608,
+"file": "ms02.mp3"
+},
+"ms03": {
+"bytes": 67248,
+"file": "ms03.mp3"
 },
 "nc01": {
 "bytes": 35136,
@@ -78,6 +246,54 @@
 "nw03": {
 "bytes": 38160,
 "file": "nw03.mp3"
+},
+"ph01": {
+"bytes": 36144,
+"file": "ph01.mp3"
+},
+"ph02": {
+"bytes": 24912,
+"file": "ph02.mp3"
+},
+"ph03": {
+"bytes": 26352,
+"file": "ph03.mp3"
+},
+"pp01": {
+"bytes": 42480,
+"file": "pp01.mp3"
+},
+"pp02": {
+"bytes": 33840,
+"file": "pp02.mp3"
+},
+"pp03": {
+"bytes": 34992,
+"file": "pp03.mp3"
+},
+"pt01": {
+"bytes": 38160,
+"file": "pt01.mp3"
+},
+"pt02": {
+"bytes": 38304,
+"file": "pt02.mp3"
+},
+"pt03": {
+"bytes": 45504,
+"file": "pt03.mp3"
+},
+"rd01": {
+"bytes": 23040,
+"file": "rd01.mp3"
+},
+"rd02": {
+"bytes": 38016,
+"file": "rd02.mp3"
+},
+"rd03": {
+"bytes": 45216,
+"file": "rd03.mp3"
 },
 "rl01": {
 "bytes": 55152,
@@ -210,6 +426,66 @@
 "rp330": {
 "bytes": 39600,
 "file": "rp330.mp3"
+},
+"sc01": {
+"bytes": 27216,
+"file": "sc01.mp3"
+},
+"sc02": {
+"bytes": 35712,
+"file": "sc02.mp3"
+},
+"sc03": {
+"bytes": 39888,
+"file": "sc03.mp3"
+},
+"sg01": {
+"bytes": 49392,
+"file": "sg01.mp3"
+},
+"sg02": {
+"bytes": 22176,
+"file": "sg02.mp3"
+},
+"sg03": {
+"bytes": 28656,
+"file": "sg03.mp3"
+},
+"so01": {
+"bytes": 29808,
+"file": "so01.mp3"
+},
+"so02": {
+"bytes": 29520,
+"file": "so02.mp3"
+},
+"so03": {
+"bytes": 25056,
+"file": "so03.mp3"
+},
+"st01": {
+"bytes": 36720,
+"file": "st01.mp3"
+},
+"st02": {
+"bytes": 31392,
+"file": "st02.mp3"
+},
+"st03": {
+"bytes": 33984,
+"file": "st03.mp3"
+},
+"tn01": {
+"bytes": 23760,
+"file": "tn01.mp3"
+},
+"tn02": {
+"bytes": 28800,
+"file": "tn02.mp3"
+},
+"tn03": {
+"bytes": 31824,
+"file": "tn03.mp3"
 },
 "tv01": {
 "bytes": 53856,
@@ -702,6 +978,42 @@
 "v120": {
 "bytes": 34848,
 "file": "v120.mp3"
+},
+"vo01": {
+"bytes": 49248,
+"file": "vo01.mp3"
+},
+"vo02": {
+"bytes": 38880,
+"file": "vo02.mp3"
+},
+"vo03": {
+"bytes": 41184,
+"file": "vo03.mp3"
+},
+"wk01": {
+"bytes": 34992,
+"file": "wk01.mp3"
+},
+"wk02": {
+"bytes": 35136,
+"file": "wk02.mp3"
+},
+"wk03": {
+"bytes": 53280,
+"file": "wk03.mp3"
+},
+"wr01": {
+"bytes": 31392,
+"file": "wr01.mp3"
+},
+"wr02": {
+"bytes": 25776,
+"file": "wr02.mp3"
+},
+"wr03": {
+"bytes": 38736,
+"file": "wr03.mp3"
 },
 "x5bk01": {
 "bytes": 30096,

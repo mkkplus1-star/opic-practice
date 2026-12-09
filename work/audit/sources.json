@@ -1,4 +1,48 @@
 {
+ "ad_art01": {
+  "names": [
+   "toa · 2025-04-09 첫 OPIc AL 후기(그림 14·15번)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@feel1toa/%EC%B2%AB-%EC%98%A4%ED%94%BD-AL-%EB%8F%85%ED%95%99-%ED%95%A9%EA%B2%A9-%ED%9B%84%EA%B8%B0%EC%9D%BC%EC%A3%BC%EC%9D%BC-%EB%8B%A8%EA%B8%B0-%EB%B2%BC%EB%9D%BD%EC%B9%98%EA%B8%B0-ey132vgd"
+  ]
+ },
+ "ad_art02": {
+  "names": [
+   "toa · 2025-04-09 첫 OPIc AL 후기(그림 14·15번)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@feel1toa/%EC%B2%AB-%EC%98%A4%ED%94%BD-AL-%EB%8F%85%ED%95%99-%ED%95%A9%EA%B2%A9-%ED%9B%84%EA%B8%B0%EC%9D%BC%EC%A3%BC%EC%9D%BC-%EB%8B%A8%EA%B8%B0-%EB%B2%BC%EB%9D%BD%EC%B9%98%EA%B8%B0-ey132vgd"
+  ]
+ },
+ "ad_wk01": {
+  "names": [
+   "하여름 · 2024-11-14 5-5 기출문제(글쓰기·회사 제품)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
+  ]
+ },
+ "ad_wk02": {
+  "names": [
+   "하여름 · 2024-11-14 5-5 기출문제(글쓰기·회사 제품)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
+  ]
+ },
  "bb01": {
   "codes": [
    "T10"
@@ -36,6 +80,38 @@
   "tier": "B",
   "urls": [
    "https://kora1492.tistory.com/325"
+  ]
+ },
+ "bd01": {
+  "names": [
+   "Skye · 2026-07-25 IH 후기(배드민턴 장소 묘사)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/skyekwon95/224357575286"
+  ]
+ },
+ "bd02": {
+  "basis": "배드민턴 경험 문항은 후기에서 문장 미확인 → 경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "bd03": {
+  "names": [
+   "라즈 · 2021-03-03 IH 후기(프로 배드민턴 질문)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/razz_j/222263197247"
   ]
  },
  "br01": {
@@ -79,6 +155,71 @@
   "urls": [
    "https://mellamokatie.tistory.com/13"
   ]
+ },
+ "cy01": {
+  "names": [
+   "S나라라2 · 2024-05-19 IH 후기(자전거 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://flower0.tistory.com/811"
+  ]
+ },
+ "cy02": {
+  "names": [
+   "S나라라2 · 2024-05-19 IH 후기(자전거 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://flower0.tistory.com/811"
+  ]
+ },
+ "cy03": {
+  "names": [
+   "S나라라2 · 2024-05-19 IH 후기(자전거 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://flower0.tistory.com/811"
+  ]
+ },
+ "dc01": {
+  "names": [
+   "갓찐빵 · 2024-08-19 AL 후기(술집·춤 서베이)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://m.blog.naver.com/jinescape/223552472392"
+  ]
+ },
+ "dc02": {
+  "names": [
+   "쭈 · 2023-01-25 IH 후기(춤 비교 문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/shj0613_/222993959617"
+  ]
+ },
+ "dc03": {
+  "basis": "춤 서베이의 묘사·경험 문항은 후기에서 문장 미확인 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
  },
  "dn01": {
   "codes": [
@@ -128,6 +269,162 @@
    "https://mansour.tistory.com/entry/%EC%98%A4%ED%94%BD-%ED%86%B5%EA%B3%84-%EC%9E%90%EC%A3%BC-%EB%82%98%EC%98%A4%EB%8A%94-%EC%A3%BC%EC%A0%9C-5-6"
   ]
  },
+ "dr01": {
+  "basis": "그림 그리기 서베이 기본 3문항은 후기에서 문장을 확인하지 못해 묘사→습관→경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "dr02": {
+  "basis": "그림 그리기 서베이 기본 3문항은 후기에서 문장을 확인하지 못해 묘사→습관→경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "dr03": {
+  "basis": "그림 그리기 서베이 기본 3문항은 후기에서 문장을 확인하지 못해 묘사→습관→경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "dv01": {
+  "names": [
+   "opicmanager · 드라이브 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-Driving-Combo"
+  ]
+ },
+ "dv02": {
+  "names": [
+   "opicmanager · 드라이브 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-Driving-Combo"
+  ]
+ },
+ "dv03": {
+  "names": [
+   "opicmanager · 드라이브 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-Driving-Combo"
+  ]
+ },
+ "gd01": {
+  "basis": "식물·텃밭 서베이 질문은 유료 자료만 있어 후기 확인 불가 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gd02": {
+  "basis": "식물·텃밭 서베이 질문은 유료 자료만 있어 후기 확인 불가 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gd03": {
+  "basis": "식물·텃밭 서베이 질문은 유료 자료만 있어 후기 확인 불가 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gf01": {
+  "basis": "골프 질문은 예상문제 정리글만 있어 실제 응시 후기 문장을 확인하지 못함 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gf02": {
+  "basis": "골프 질문은 예상문제 정리글만 있어 실제 응시 후기 문장을 확인하지 못함 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gf03": {
+  "basis": "골프 질문은 예상문제 정리글만 있어 실제 응시 후기 문장을 확인하지 못함 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "gm01": {
+  "names": [
+   "opicmanager · 게임 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EA%B2%8C%EC%9E%84-%EC%BD%A4%EB%B3%B4Game-Combo"
+  ]
+ },
+ "gm02": {
+  "names": [
+   "opicmanager · 게임 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EA%B2%8C%EC%9E%84-%EC%BD%A4%EB%B3%B4Game-Combo"
+  ]
+ },
+ "gm03": {
+  "names": [
+   "opicmanager · 게임 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EA%B2%8C%EC%9E%84-%EC%BD%A4%EB%B3%B4Game-Combo"
+  ]
+ },
  "hk21": {
   "codes": [
    "T3",
@@ -164,6 +461,39 @@
   "note": "실제 OPIc 1번 고정 문항(자기소개)",
   "source": "fixed-intro"
  },
+ "in01": {
+  "names": [
+   "120ck · 악기 연주 스크립트(문항 3개)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://120ck.tistory.com/entry/%EC%98%A4%ED%94%BDscript6-%EC%95%85%EA%B8%B0-%EC%97%B0%EC%A3%BC%ED%95%98%EA%B8%B0"
+  ]
+ },
+ "in02": {
+  "names": [
+   "120ck · 악기 연주 스크립트(문항 3개)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://120ck.tistory.com/entry/%EC%98%A4%ED%94%BDscript6-%EC%95%85%EA%B8%B0-%EC%97%B0%EC%A3%BC%ED%95%98%EA%B8%B0"
+  ]
+ },
+ "in03": {
+  "names": [
+   "120ck · 악기 연주 스크립트(문항 3개)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://120ck.tistory.com/entry/%EC%98%A4%ED%94%BDscript6-%EC%95%85%EA%B8%B0-%EC%97%B0%EC%A3%BC%ED%95%98%EA%B8%B0"
+  ]
+ },
  "lt01": {
   "codes": [
    "T8"
@@ -188,6 +518,132 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/hianhi/224216158163"
+  ]
+ },
+ "m_cy01": {
+  "basis": "자전거 주제를 과거·현재 비교로 재구성",
+  "names": [
+   "Babe Seoul · 2020-03-10 자전거 기출문제 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://babeseoul.tistory.com/55"
+  ]
+ },
+ "m_cy02": {
+  "basis": "자전거 주제를 구매 문의 롤플레이로 재구성",
+  "names": [
+   "Babe Seoul · 2020-03-10 자전거 기출문제 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://babeseoul.tistory.com/55"
+  ]
+ },
+ "m_in01": {
+  "names": [
+   "하고픈 건 · 오픽 후기(악기 두 개 비교, 14번)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/tomo0806/222724222656"
+  ]
+ },
+ "m_in02": {
+  "basis": "악기 주제를 구매 문의 롤플레이로 재구성",
+  "names": [
+   "120ck · 악기 연주 스크립트(문항 3개) (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://120ck.tistory.com/entry/%EC%98%A4%ED%94%BDscript6-%EC%95%85%EA%B8%B0-%EC%97%B0%EC%A3%BC%ED%95%98%EA%B8%B0"
+  ]
+ },
+ "m_rd01": {
+  "basis": "독서 콤보를 종이책·전자책 비교로 재구성",
+  "names": [
+   "opicmanager · OPIc Actually #7 설문조사 콤보 유형 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-7-%EC%84%A4%EB%AC%B8%EC%A1%B0%EC%82%AC-%EC%BD%A4%EB%B3%B4-%EB%AC%B8%EC%A0%9C-%EC%9C%A0%ED%98%95"
+  ]
+ },
+ "m_rd02": {
+  "basis": "독서 모임 롤플레이(질문하기)는 후기에서 문장 미확인 → 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "m_wk01": {
+  "basis": "직장인 콤보를 14번 비교 유형으로 재구성",
+  "names": [
+   "opicmanager · OPIc Actually #10-3 빈출문제 직장인편 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
+  ]
+ },
+ "m_wk02": {
+  "basis": "회사·업무 주제를 15번 질문하기 유형으로 재구성",
+  "names": [
+   "opicmanager · OPIc Actually #10-3 빈출문제 직장인편 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
+  ]
+ },
+ "ms01": {
+  "names": [
+   "opicmanager · 박물관 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EB%B0%95%EB%AC%BC%EA%B4%80-3%EC%BD%A4%EB%B3%B4Museum-Combo"
+  ]
+ },
+ "ms02": {
+  "names": [
+   "opicmanager · 박물관 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EB%B0%95%EB%AC%BC%EA%B4%80-3%EC%BD%A4%EB%B3%B4Museum-Combo"
+  ]
+ },
+ "ms03": {
+  "names": [
+   "opicmanager · 박물관 3콤보"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EB%B0%95%EB%AC%BC%EA%B4%80-3%EC%BD%A4%EB%B3%B4Museum-Combo"
   ]
  },
  "nc01": {
@@ -281,6 +737,137 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/fnhelp/224017092357"
+  ]
+ },
+ "ph01": {
+  "names": [
+   "햇가떠요 · 2022-06-23 시청센터 후기(사진 콤보)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/bear603/222785577480"
+  ]
+ },
+ "ph02": {
+  "names": [
+   "햇가떠요 · 2022-06-23 시청센터 후기(사진 콤보)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/bear603/222785577480"
+  ]
+ },
+ "ph03": {
+  "names": [
+   "햇가떠요 · 2022-06-23 시청센터 후기(사진 콤보)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/bear603/222785577480"
+  ]
+ },
+ "pp01": {
+  "names": [
+   "타야 · 2023-03-23 모임·축하 질문 모음"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/sy_taya/223053619926"
+  ]
+ },
+ "pp02": {
+  "names": [
+   "타야 · 2023-03-23 모임·축하 질문 모음"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/sy_taya/223053619926"
+  ]
+ },
+ "pp03": {
+  "names": [
+   "S나라라2 · 2024-05-19 IH 후기(파티 14·15번)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://flower0.tistory.com/811"
+  ]
+ },
+ "pt01": {
+  "names": [
+   "해커스 클라라 · 2021-05-21 애완동물 문항"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://www.koreatimes.co.kr/learningenglish/hackerstoeic/20210521/hackers-opic-lets-get-ihal-2021-may"
+  ]
+ },
+ "pt02": {
+  "basis": "반려동물 하루·돌봄 루틴은 후기에서 문장 미확인 → 습관 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "pt03": {
+  "names": [
+   "해커스 클라라 · 2021-05-21 애완동물 문항"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://www.koreatimes.co.kr/learningenglish/hackerstoeic/20210521/hackers-opic-lets-get-ihal-2021-may"
+  ]
+ },
+ "rd01": {
+  "names": [
+   "opicmanager · OPIc Actually #7 설문조사 콤보 유형"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-7-%EC%84%A4%EB%AC%B8%EC%A1%B0%EC%82%AC-%EC%BD%A4%EB%B3%B4-%EB%AC%B8%EC%A0%9C-%EC%9C%A0%ED%98%95"
+  ]
+ },
+ "rd02": {
+  "names": [
+   "opicmanager · OPIc Actually #7 설문조사 콤보 유형"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-7-%EC%84%A4%EB%AC%B8%EC%A1%B0%EC%82%AC-%EC%BD%A4%EB%B3%B4-%EB%AC%B8%EC%A0%9C-%EC%9C%A0%ED%98%95"
+  ]
+ },
+ "rd03": {
+  "names": [
+   "hiprock · 2020-10-19 AL 후기(독서 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hiprock.tistory.com/229"
   ]
  },
  "rl01": {
@@ -743,6 +1330,166 @@
   "urls": [
    "https://sikbang-eng.stibee.com/p/47/",
    "https://mansour.tistory.com/entry/%EC%98%A4%ED%94%BD-%ED%86%B5%EA%B3%84-%EC%9E%90%EC%A3%BC-%EB%82%98%EC%98%A4%EB%8A%94-%EC%A3%BC%EC%A0%9C-5-6"
+  ]
+ },
+ "sc01": {
+  "names": [
+   "dadomee · 2023-08-23 IH 후기(학생 콤보)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@0022100/OPIC-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "sc02": {
+  "basis": "후기의 전공 수업 질문을 묘사→수업 방식으로 재구성",
+  "names": [
+   "dadomee · 2023-08-23 IH 후기(학생 콤보) (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://velog.io/@0022100/OPIC-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "sc03": {
+  "names": [
+   "dadomee · 2023-08-23 IH 후기(학생 콤보)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@0022100/OPIC-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "sg01": {
+  "names": [
+   "해커스 클라라 · 2021-06-07 노래하기 문항"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://www.koreatimes.co.kr/learningenglish/hackerstoeic/20210607/hackers-opic-lets-get-ihal-2021-june"
+  ]
+ },
+ "sg02": {
+  "names": [
+   "해커스 클라라 · 2021-06-07 노래하기 문항"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://www.koreatimes.co.kr/learningenglish/hackerstoeic/20210607/hackers-opic-lets-get-ihal-2021-june"
+  ]
+ },
+ "sg03": {
+  "names": [
+   "까망 · 2024-02-22 AL 후기(Group Singing 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/asdfg2600/223362012902"
+  ]
+ },
+ "so01": {
+  "basis": "축구 서베이 질문 문장을 후기에서 확인하지 못해 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "so02": {
+  "basis": "축구 서베이 질문 문장을 후기에서 확인하지 못해 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "so03": {
+  "basis": "축구 서베이 질문 문장을 후기에서 확인하지 못해 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "st01": {
+  "basis": "주식 투자 서베이 질문은 후기에서 확인되지 않아 묘사→습관→경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "st02": {
+  "basis": "주식 투자 서베이 질문은 후기에서 확인되지 않아 묘사→습관→경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "st03": {
+  "basis": "주식 투자 서베이 질문은 후기에서 확인되지 않아 묘사→습관→경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "tn01": {
+  "names": [
+   "행복한 H · 2020 IH 후기(테니스 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/oio145/221917157612"
+  ]
+ },
+ "tn02": {
+  "names": [
+   "행복한 H · 2020 IH 후기(테니스 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/oio145/221917157612"
+  ]
+ },
+ "tn03": {
+  "names": [
+   "행복한 H · 2020 IH 후기(테니스 3문항)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/oio145/221917157612"
   ]
  },
  "tv01": {
@@ -1749,6 +2496,103 @@
   "source": "research-20261210",
   "tier": "B",
   "url": "https://innieworld.tistory.com/4"
+ },
+ "vo01": {
+  "basis": "봉사활동 서베이 질문 문장을 확인하지 못해 묘사·경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "vo02": {
+  "basis": "봉사활동 서베이 질문 문장을 확인하지 못해 묘사·경험 패턴 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "vo03": {
+  "names": [
+   "현 · 2021-12-30 AL 후기(봉사활동 마지막 세트)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/blog_hyun/222608952788"
+  ]
+ },
+ "wk01": {
+  "names": [
+   "opicmanager · OPIc Actually #10-3 빈출문제 직장인편"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
+  ]
+ },
+ "wk02": {
+  "names": [
+   "opicmanager · OPIc Actually #10-3 빈출문제 직장인편"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
+  ]
+ },
+ "wk03": {
+  "names": [
+   "opicmanager · OPIc Actually #10-3 빈출문제 직장인편"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
+  ]
+ },
+ "wr01": {
+  "names": [
+   "하여름 · 2024-11-14 5-5 기출문제(글쓰기·회사 제품)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
+  ]
+ },
+ "wr02": {
+  "names": [
+   "하여름 · 2024-11-14 5-5 기출문제(글쓰기·회사 제품)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
+  ]
+ },
+ "wr03": {
+  "names": [
+   "하여름 · 2024-11-14 5-5 기출문제(글쓰기·회사 제품)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
+  ]
  },
  "x5bk01": {
   "file": "js/questions-13.js",

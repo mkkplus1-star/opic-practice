@@ -1,4 +1,16 @@
 {
+ "ad_art120": {
+  "items": [
+   "ad_art01",
+   "ad_art02"
+  ],
+  "kind": "advanced",
+  "label": "그림 · 화가 비교와 AI 논쟁",
+  "topics": [
+   "drawing",
+   "art"
+  ]
+ },
  "ad_city120": {
   "items": [
    "v115",
@@ -66,6 +78,18 @@
   "topics": [
    "vacation",
    "travel"
+  ]
+ },
+ "ad_work120": {
+  "items": [
+   "ad_wk01",
+   "ad_wk02"
+  ],
+  "kind": "advanced",
+  "label": "직업 · 제품 변화와 인기",
+  "topics": [
+   "work",
+   "industry"
   ]
  },
  "dr_anniv120": {
@@ -152,6 +176,18 @@
   "label": "이웃나라 · 가까운 나라",
   "topics": [
    "neighborcountry"
+  ]
+ },
+ "dr_party": {
+  "items": [
+   "pp01",
+   "pp02",
+   "pp03"
+  ],
+  "kind": "drop",
+  "label": "파티·모임 · 축하와 준비",
+  "topics": [
+   "gathering"
   ]
  },
  "dr_tech120": {
@@ -356,6 +392,18 @@
    "appointment"
   ]
  },
+ "sv_badminton": {
+  "items": [
+   "bd01",
+   "bd02",
+   "bd03"
+  ],
+  "kind": "survey",
+  "label": "배드민턴 · 장소와 경기",
+  "topics": [
+   "badminton"
+  ]
+ },
  "sv_bar": {
   "items": [
    "br01",
@@ -418,6 +466,90 @@
    "food"
   ]
  },
+ "sv_cycling": {
+  "items": [
+   "cy01",
+   "cy02",
+   "cy03"
+  ],
+  "kind": "survey",
+  "label": "자전거 · 장비와 라이딩",
+  "topics": [
+   "cycling"
+  ]
+ },
+ "sv_dance": {
+  "items": [
+   "dc01",
+   "dc02",
+   "dc03"
+  ],
+  "kind": "survey",
+  "label": "춤 · 지금과 과거",
+  "topics": [
+   "dance"
+  ]
+ },
+ "sv_drawing": {
+  "items": [
+   "dr01",
+   "dr02",
+   "dr03"
+  ],
+  "kind": "survey",
+  "label": "그림 · 재료와 습관",
+  "topics": [
+   "drawing"
+  ]
+ },
+ "sv_drive": {
+  "items": [
+   "dv01",
+   "dv02",
+   "dv03"
+  ],
+  "kind": "survey",
+  "label": "드라이브 · 차 안 풍경",
+  "topics": [
+   "drive"
+  ]
+ },
+ "sv_game": {
+  "items": [
+   "gm01",
+   "gm02",
+   "gm03"
+  ],
+  "kind": "survey",
+  "label": "게임 · 종류와 규칙",
+  "topics": [
+   "game"
+  ]
+ },
+ "sv_garden": {
+  "items": [
+   "gd01",
+   "gd02",
+   "gd03"
+  ],
+  "kind": "survey",
+  "label": "식물 · 기르는 법",
+  "topics": [
+   "gardening"
+  ]
+ },
+ "sv_golf": {
+  "items": [
+   "gf01",
+   "gf02",
+   "gf03"
+  ],
+  "kind": "survey",
+  "label": "골프 · 코스와 라운드",
+  "topics": [
+   "golf"
+  ]
+ },
  "sv_gym120": {
   "items": [
    "v010",
@@ -455,6 +587,18 @@
   "topics": [
    "home",
    "rent"
+  ]
+ },
+ "sv_instrument": {
+  "items": [
+   "in01",
+   "in02",
+   "in03"
+  ],
+  "kind": "survey",
+  "label": "악기 · 배우고 연주하기",
+  "topics": [
+   "instrument"
   ]
  },
  "sv_jog120": {
@@ -495,6 +639,18 @@
    "movie"
   ]
  },
+ "sv_museum": {
+  "items": [
+   "ms01",
+   "ms02",
+   "ms03"
+  ],
+  "kind": "survey",
+  "label": "박물관 · 작품과 방문",
+  "topics": [
+   "museum"
+  ]
+ },
  "sv_music120": {
   "items": [
    "v060",
@@ -533,6 +689,42 @@
    "music"
   ]
  },
+ "sv_pet": {
+  "items": [
+   "pt01",
+   "pt02",
+   "pt03"
+  ],
+  "kind": "survey",
+  "label": "반려동물 · 하루와 입양",
+  "topics": [
+   "pet"
+  ]
+ },
+ "sv_photo": {
+  "items": [
+   "ph01",
+   "ph02",
+   "ph03"
+  ],
+  "kind": "survey",
+  "label": "사진 · 카메라와 대상",
+  "topics": [
+   "photography"
+  ]
+ },
+ "sv_reading": {
+  "items": [
+   "rd01",
+   "rd02",
+   "rd03"
+  ],
+  "kind": "survey",
+  "label": "독서 · 장르와 계기",
+  "topics": [
+   "reading"
+  ]
+ },
  "sv_reality": {
   "items": [
    "rl01",
@@ -545,6 +737,18 @@
    "reality"
   ]
  },
+ "sv_school": {
+  "items": [
+   "sc01",
+   "sc02",
+   "sc03"
+  ],
+  "kind": "survey",
+  "label": "학생 · 전공과 수업",
+  "topics": [
+   "school"
+  ]
+ },
  "sv_shop120": {
   "items": [
    "v042",
@@ -555,6 +759,30 @@
   "label": "쇼핑 · 습관과 문제",
   "topics": [
    "shopping"
+  ]
+ },
+ "sv_singing": {
+  "items": [
+   "sg01",
+   "sg02",
+   "sg03"
+  ],
+  "kind": "survey",
+  "label": "노래 · 혼자와 함께",
+  "topics": [
+   "singing"
+  ]
+ },
+ "sv_soccer": {
+  "items": [
+   "so01",
+   "so02",
+   "so03"
+  ],
+  "kind": "survey",
+  "label": "축구 · 팀과 경기",
+  "topics": [
+   "soccer"
   ]
  },
  "sv_sports120": {
@@ -570,6 +798,18 @@
    "exercise"
   ]
  },
+ "sv_stock": {
+  "items": [
+   "st01",
+   "st02",
+   "st03"
+  ],
+  "kind": "survey",
+  "label": "주식 · 종목과 원칙",
+  "topics": [
+   "stock"
+  ]
+ },
  "sv_swim120": {
   "items": [
    "v016",
@@ -581,6 +821,18 @@
   "topics": [
    "swimming",
    "exercise"
+  ]
+ },
+ "sv_tennis": {
+  "items": [
+   "tn01",
+   "tn02",
+   "tn03"
+  ],
+  "kind": "survey",
+  "label": "테니스 · 코트와 선수",
+  "topics": [
+   "tennis"
   ]
  },
  "sv_tv": {
@@ -595,6 +847,18 @@
    "tv"
   ]
  },
+ "sv_volunteer": {
+  "items": [
+   "vo01",
+   "vo02",
+   "vo03"
+  ],
+  "kind": "survey",
+  "label": "자원봉사 · 하는 일과 참여",
+  "topics": [
+   "volunteer"
+  ]
+ },
  "sv_walk120": {
   "items": [
    "v001",
@@ -606,6 +870,30 @@
   "topics": [
    "walking",
    "park"
+  ]
+ },
+ "sv_work": {
+  "items": [
+   "wk01",
+   "wk02",
+   "wk03"
+  ],
+  "kind": "survey",
+  "label": "직업 · 일과 프로젝트",
+  "topics": [
+   "work"
+  ]
+ },
+ "sv_writing": {
+  "items": [
+   "wr01",
+   "wr02",
+   "wr03"
+  ],
+  "kind": "survey",
+  "label": "글쓰기 · 쓰는 글과 계기",
+  "topics": [
+   "writing"
   ]
  },
  "sv_yoga120": {
@@ -961,6 +1249,28 @@
    "bank"
   ]
  },
+ "x5m_cycling": {
+  "items": [
+   "m_cy01",
+   "m_cy02"
+  ],
+  "kind": "mid",
+  "label": "자전거 · 비교와 구매 문의",
+  "topics": [
+   "cycling"
+  ]
+ },
+ "x5m_instrument": {
+  "items": [
+   "m_in01",
+   "m_in02"
+  ],
+  "kind": "mid",
+  "label": "악기 · 비교와 구매 문의",
+  "topics": [
+   "instrument"
+  ]
+ },
  "x5m_movie": {
   "items": [
    "x5mv04",
@@ -983,6 +1293,17 @@
   "label": "공원 · 아이와 어른",
   "topics": [
    "park"
+  ]
+ },
+ "x5m_reading": {
+  "items": [
+   "m_rd01",
+   "m_rd02"
+  ],
+  "kind": "mid",
+  "label": "독서 · 종이책과 독서 모임",
+  "topics": [
+   "reading"
   ]
  },
  "x5m_tech": {
@@ -1021,6 +1342,17 @@
    "travel",
    "trip_domestic",
    "trip_overseas"
+  ]
+ },
+ "x5m_work": {
+  "items": [
+   "m_wk01",
+   "m_wk02"
+  ],
+  "kind": "mid",
+  "label": "직업 · 변화와 채용 문의",
+  "topics": [
+   "work"
   ]
  },
  "x5s_cafe": {

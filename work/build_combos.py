@@ -13,22 +13,25 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SURVEY_SET = {
-    # 직업·학생: 출처가 확인된 직장·학교 콤보가 없어 세트를 두지 않는다(다른 주제로 대체 출제).
-    'office': None, 'pro': None, 'eng': None, 'self': None, 'teacher': None, 'nowork': None,
-    'student': None, 'notstudent': None, 'degree': None, 'lifelong': None,
+    # 직업·학생: 2026-12-10 보강으로 sv_work·sv_school 세트를 연결했다.
+    # '일 경험 없음'·'학생 아님'은 주제 태그가 없어 세트를 두지 않는다(다른 주제로 대체 출제).
+    'office': 'sv_work', 'pro': 'sv_work', 'eng': 'sv_work', 'self': 'sv_work',
+    'teacher': 'sv_work', 'nowork': None,
+    'student': 'sv_school', 'notstudent': None, 'degree': 'sv_school', 'lifelong': 'sv_school',
     'language': 'sv_lang120',
     'alone': 'x5s_home', 'family': 'x5s_home', 'roommate': 'x5s_home', 'dorm': 'x5s_home',
     'movie': 'x5s_movie', 'performance': 'sv_perf120', 'concert': 'sv_perf120',
-    'museum': None, 'park': 'x5s_park', 'beach': 'sv_beach120', 'cafe': 'x5s_cafe',
-    'camping': 'sv_camp120', 'game': None, 'shopping': 'sv_shop120', 'sportsview': 'sv_sports120',
-    'drive': None, 'volunteer': None, 'interior': 'x5s_interior',
+    'museum': 'sv_museum', 'park': 'x5s_park', 'beach': 'sv_beach120', 'cafe': 'x5s_cafe',
+    'camping': 'sv_camp120', 'game': 'sv_game', 'shopping': 'sv_shop120', 'sportsview': 'sv_sports120',
+    'drive': 'sv_drive', 'volunteer': 'sv_volunteer', 'interior': 'x5s_interior',
     'tv': 'sv_tv', 'reality': 'sv_reality', 'news': 'sv_news', 'bar': 'sv_bar',
-    'music': 'x5s_music', 'instrument': None, 'singing': None, 'reading': None,
-    'cooking': 'sv_cook120', 'photography': None, 'writing': None, 'drawing': None,
-    'pet': None, 'stock': None, 'dance': None, 'gardening': None,
+    'music': 'x5s_music', 'instrument': 'sv_instrument', 'singing': 'sv_singing', 'reading': 'sv_reading',
+    'cooking': 'sv_cook120', 'photography': 'sv_photo', 'writing': 'sv_writing', 'drawing': 'sv_drawing',
+    'pet': 'sv_pet', 'stock': 'sv_stock', 'dance': 'sv_dance', 'gardening': 'sv_garden',
     'jogging': 'sv_jog120', 'walking': 'sv_walk120', 'gym': 'sv_gym120',
-    'swimming': 'sv_swim120', 'cycling': None, 'hiking': 'sv_hike120', 'golf': None,
-    'yoga': 'sv_yoga120', 'soccer': None, 'badminton': None, 'tennis': None, 'noexercise': None,
+    'swimming': 'sv_swim120', 'cycling': 'sv_cycling', 'hiking': 'sv_hike120', 'golf': 'sv_golf',
+    'yoga': 'sv_yoga120', 'soccer': 'sv_soccer', 'badminton': 'sv_badminton', 'tennis': 'sv_tennis',
+    'noexercise': None,
     'baseball': 'sv_baseball',
     'trip_domestic': 'x5s_trip_domestic', 'trip_overseas': 'x5s_trip_overseas',
     'staycation': 'x5s_staycation', 'biz_domestic': 'x5s_hotel', 'biz_overseas': 'x5s_hotel',
@@ -90,6 +93,31 @@ sset('sv_lang120', '외국어 · 수업과 첫인상', ['language'], ['v112', 'v
 sset('sv_perf120', '공연 · 무대와 관객', ['concert', 'performance'], ['v057', 'v058', 'v059'], ['concert', 'performance', 'music'])
 sset('sv_sports120', '스포츠 관람 · 야구', ['sportsview'], ['v032', 'v033', 'v034'], ['sportsview', 'exercise'])
 
+# ---------- 서베이 콤보 (2026-12-10 보강: 빈 주제 채우기) ----------
+sset('sv_work', '직업 · 일과 프로젝트', ['office', 'pro', 'eng', 'self', 'teacher'],
+     ['wk01', 'wk02', 'wk03'], ['work'])
+sset('sv_school', '학생 · 전공과 수업', ['student', 'degree', 'lifelong'],
+     ['sc01', 'sc02', 'sc03'], ['school'])
+sset('sv_reading', '독서 · 장르와 계기', ['reading'], ['rd01', 'rd02', 'rd03'], ['reading'])
+sset('sv_game', '게임 · 종류와 규칙', ['game'], ['gm01', 'gm02', 'gm03'], ['game'])
+sset('sv_museum', '박물관 · 작품과 방문', ['museum'], ['ms01', 'ms02', 'ms03'], ['museum'])
+sset('sv_drive', '드라이브 · 차 안 풍경', ['drive'], ['dv01', 'dv02', 'dv03'], ['drive'])
+sset('sv_photo', '사진 · 카메라와 대상', ['photography'], ['ph01', 'ph02', 'ph03'], ['photography'])
+sset('sv_writing', '글쓰기 · 쓰는 글과 계기', ['writing'], ['wr01', 'wr02', 'wr03'], ['writing'])
+sset('sv_drawing', '그림 · 재료와 습관', ['drawing'], ['dr01', 'dr02', 'dr03'], ['drawing'])
+sset('sv_instrument', '악기 · 배우고 연주하기', ['instrument'], ['in01', 'in02', 'in03'], ['instrument'])
+sset('sv_singing', '노래 · 혼자와 함께', ['singing'], ['sg01', 'sg02', 'sg03'], ['singing'])
+sset('sv_pet', '반려동물 · 하루와 입양', ['pet'], ['pt01', 'pt02', 'pt03'], ['pet'])
+sset('sv_volunteer', '자원봉사 · 하는 일과 참여', ['volunteer'], ['vo01', 'vo02', 'vo03'], ['volunteer'])
+sset('sv_stock', '주식 · 종목과 원칙', ['stock'], ['st01', 'st02', 'st03'], ['stock'])
+sset('sv_dance', '춤 · 지금과 과거', ['dance'], ['dc01', 'dc02', 'dc03'], ['dance'])
+sset('sv_garden', '식물 · 기르는 법', ['gardening'], ['gd01', 'gd02', 'gd03'], ['gardening'])
+sset('sv_cycling', '자전거 · 장비와 라이딩', ['cycling'], ['cy01', 'cy02', 'cy03'], ['cycling'])
+sset('sv_golf', '골프 · 코스와 라운드', ['golf'], ['gf01', 'gf02', 'gf03'], ['golf'])
+sset('sv_soccer', '축구 · 팀과 경기', ['soccer'], ['so01', 'so02', 'so03'], ['soccer'])
+sset('sv_badminton', '배드민턴 · 장소와 경기', ['badminton'], ['bd01', 'bd02', 'bd03'], ['badminton'])
+sset('sv_tennis', '테니스 · 코트와 선수', ['tennis'], ['tn01', 'tn02', 'tn03'], ['tennis'])
+
 # ---------- 돌발 콤보 (엑셀 135문항) ----------
 D = []
 
@@ -126,6 +154,7 @@ dset('dr_holiday120', '명절 · 설명과 경험', ['v081', 'v082', 'v083'], ['
 dset('dr_anniv120', '기념일 · 지키는 방식', ['v085', 'v086', 'v087'], ['anniversary', 'holiday'])
 dset('dr_appt120', '약속·예약 · 잡고 지키기', ['v090', 'v091', 'v092'], ['appointment'])
 dset('dr_community120', '지역 행사 · 장소와 변화', ['v109', 'v110', 'v111'], ['community'])
+dset('dr_party', '파티·모임 · 축하와 준비', ['pp01', 'pp02', 'pp03'], ['gathering'])
 
 # ---------- 어드밴스 (비교 → 이슈) ----------
 A = []
@@ -148,6 +177,8 @@ aset('ad_shop120', '쇼핑 · 과거와 매장 전략', 5, ['v046', 'v047'], ['s
 aset('ad_vacation120', '휴가 · 트렌드와 효용', 5, ['v103', 'v104'], ['vacation', 'travel'])
 aset('ad_city120', '도시 · 시골과 일자리', 6, ['v115', 'v116'], ['city'])
 aset('ad_env120', '환경 · 가장 큰 문제와 실천', 5, ['v107', 'v108'], ['environment'])
+aset('ad_art120', '그림 · 화가 비교와 AI 논쟁', 5, ['ad_art01', 'ad_art02'], ['drawing', 'art'])
+aset('ad_work120', '직업 · 제품 변화와 인기', 5, ['ad_wk01', 'ad_wk02'], ['work', 'industry'])
 
 # ---------- 난이도 3~4의 14·15번 (비교 → 질문하기) ----------
 M = []
@@ -163,6 +194,10 @@ mset('x5m_park', '공원 · 아이와 어른', ['x5pk04', 'x5rp09'], ['park'])
 mset('x5m_tech', '가전 · 첫 기기와 구매 문의', ['x5tc02', 'x5rp07'], ['tech', 'mobile', 'appliance'])
 mset('x5m_bank', '은행 · 업무 변화와 계좌', ['x5bk03', 'x5rp11'], ['bank'])
 mset('x5m_transit', '교통 · 변화와 기차표', ['x5tn02', 'x5rp03'], ['transit', 'travel'])
+mset('x5m_work', '직업 · 변화와 채용 문의', ['m_wk01', 'm_wk02'], ['work'])
+mset('x5m_reading', '독서 · 종이책과 독서 모임', ['m_rd01', 'm_rd02'], ['reading'])
+mset('x5m_instrument', '악기 · 비교와 구매 문의', ['m_in01', 'm_in02'], ['instrument'])
+mset('x5m_cycling', '자전거 · 비교와 구매 문의', ['m_cy01', 'm_cy02'], ['cycling'])
 
 # ---------- 롤플레이 (11 → 12 → 13) ----------
 R = []
@@ -226,13 +261,17 @@ def main():
    **2026-12-10 사용자 지시**: 창작 문항을 모두 빼고, 출처가 확인된
    문항(엑셀 135문항 + 응시 후기·기출 정리글에서 확인한 문항)으로만
    세트를 짰다. 세트에 들어가는 문항 id 는 전부 js/questions-13.js·
-   questions-14.js·roleplay-4.js·roleplay-5.js 에 있다.
+   questions-14.js·roleplay-4.js·roleplay-5.js·questions-15.js 에 있다.
+   2026-12-10 오후 보강분(questions-15.js)은 응시 후기에서 확인한 질문과,
+   후기가 없어 OPIc 패턴으로 채운 보충 문항(gap_fill)을 함께 담고 있다.
+   문항별 구분은 work/audit/gap_sources.json 에 있다.
    세트 별 출처는 work/audit/sets.json 에 문항별 출처와 함께 남긴다.
    ============================================================ */
 
 /* 서베이 항목 id → 콤보 세트 id (data.js 의 SURVEY items 와 짝)
-   직업·학생·독서·게임처럼 출처가 확인된 콤보가 없는 항목은 null 이고,
-   그 경우 출제 엔진이 다른 서베이 주제 세트로 대체한다. */
+   직업·학생·독서·게임 등 2026-12-10 보강 전에는 콤보가 없던 항목도 이제
+   자기 주제 세트를 갖는다. '일 경험 없음'·'학생 아님'처럼 주제 태그가
+   없는 항목만 null 이다. */
 const SURVEY_SET = {
 '''
 

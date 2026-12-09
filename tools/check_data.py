@@ -13,11 +13,15 @@ import esprima
 import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js',
+SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js',
        'js/roleplay-4.js', 'js/roleplay-5.js', 'js/combos.js']
 
 JS = r'''
-var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {})};
+var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {}),
+  surveyItems: []};
+SURVEY.forEach(function (p) { p.items.forEach(function (it) {
+  out.surveyItems.push({id: it.id, topics: it.topics || [], block: p.block});
+}); });
 QDB.forEach(function (q) {
   out.objs.push({id: q.id, cat: q.cat, topic: q.topic || '', fn: q.fn || '', sub: q.sub || '', asks: q.asks || 0,
                  q: q.q || '', ko: q.ko || '', hasBody: !!q.body, hasMis: !!q.mis, voc: (q.voc || []).length,
@@ -128,6 +132,17 @@ def main():
     for k, v in data['surveyMap'].items():
         if v and v not in {s['id'] for s in data['sets']['survey']}:
             problems.append('SURVEY_SET %s → 없는 세트 %s' % (k, v))
+
+    # 주제 태그가 있는 서베이 항목은 반드시 자기 콤보 세트를 가져야 한다.
+    # (운동을 전혀 하지 않음은 운동 콤보를 빼는 규칙에 쓰이므로 예외)
+    set_topics = {s['id']: s['topics'] for s in data['sets']['survey']}
+    for it in data.get('surveyItems', []):
+        sid = data['surveyMap'].get(it['id'])
+        if it['topics'] and it['id'] != 'noexercise' and not sid:
+            problems.append('서베이 항목 %s 에 콤보 세트가 없음 (topics %s)' % (it['id'], ','.join(it['topics'])))
+        elif sid and it['topics'] and not set(it['topics']) & set(set_topics.get(sid, [])):
+            problems.append('서베이 항목 %s → %s 주제 불일치 (%s / %s)'
+                            % (it['id'], sid, ','.join(it['topics']), ','.join(set_topics.get(sid, []))))
 
     # 두 번째 각도 세트(SURVEY_EXTRA) 정합성
     survey_ids = {s['id'] for s in data['sets']['survey']}

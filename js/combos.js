@@ -13,24 +13,28 @@
    **2026-12-10 사용자 지시**: 창작 문항을 모두 빼고, 출처가 확인된
    문항(엑셀 135문항 + 응시 후기·기출 정리글에서 확인한 문항)으로만
    세트를 짰다. 세트에 들어가는 문항 id 는 전부 js/questions-13.js·
-   questions-14.js·roleplay-4.js·roleplay-5.js 에 있다.
+   questions-14.js·roleplay-4.js·roleplay-5.js·questions-15.js 에 있다.
+   2026-12-10 오후 보강분(questions-15.js)은 응시 후기에서 확인한 질문과,
+   후기가 없어 OPIc 패턴으로 채운 보충 문항(gap_fill)을 함께 담고 있다.
+   문항별 구분은 work/audit/gap_sources.json 에 있다.
    세트 별 출처는 work/audit/sets.json 에 문항별 출처와 함께 남긴다.
    ============================================================ */
 
 /* 서베이 항목 id → 콤보 세트 id (data.js 의 SURVEY items 와 짝)
-   직업·학생·독서·게임처럼 출처가 확인된 콤보가 없는 항목은 null 이고,
-   그 경우 출제 엔진이 다른 서베이 주제 세트로 대체한다. */
+   직업·학생·독서·게임 등 2026-12-10 보강 전에는 콤보가 없던 항목도 이제
+   자기 주제 세트를 갖는다. '일 경험 없음'·'학생 아님'처럼 주제 태그가
+   없는 항목만 null 이다. */
 const SURVEY_SET = {
-  office: null,
-  pro: null,
-  eng: null,
-  self: null,
-  teacher: null,
+  office: 'sv_work',
+  pro: 'sv_work',
+  eng: 'sv_work',
+  self: 'sv_work',
+  teacher: 'sv_work',
   nowork: null,
-  student: null,
+  student: 'sv_school',
   notstudent: null,
-  degree: null,
-  lifelong: null,
+  degree: 'sv_school',
+  lifelong: 'sv_school',
   language: 'sv_lang120',
   alone: 'x5s_home',
   family: 'x5s_home',
@@ -39,44 +43,44 @@ const SURVEY_SET = {
   movie: 'x5s_movie',
   performance: 'sv_perf120',
   concert: 'sv_perf120',
-  museum: null,
+  museum: 'sv_museum',
   park: 'x5s_park',
   beach: 'sv_beach120',
   cafe: 'x5s_cafe',
   camping: 'sv_camp120',
-  game: null,
+  game: 'sv_game',
   shopping: 'sv_shop120',
   sportsview: 'sv_sports120',
-  drive: null,
-  volunteer: null,
+  drive: 'sv_drive',
+  volunteer: 'sv_volunteer',
   interior: 'x5s_interior',
   tv: 'sv_tv',
   reality: 'sv_reality',
   news: 'sv_news',
   bar: 'sv_bar',
   music: 'x5s_music',
-  instrument: null,
-  singing: null,
-  reading: null,
+  instrument: 'sv_instrument',
+  singing: 'sv_singing',
+  reading: 'sv_reading',
   cooking: 'sv_cook120',
-  photography: null,
-  writing: null,
-  drawing: null,
-  pet: null,
-  stock: null,
-  dance: null,
-  gardening: null,
+  photography: 'sv_photo',
+  writing: 'sv_writing',
+  drawing: 'sv_drawing',
+  pet: 'sv_pet',
+  stock: 'sv_stock',
+  dance: 'sv_dance',
+  gardening: 'sv_garden',
   jogging: 'sv_jog120',
   walking: 'sv_walk120',
   gym: 'sv_gym120',
   swimming: 'sv_swim120',
-  cycling: null,
+  cycling: 'sv_cycling',
   hiking: 'sv_hike120',
-  golf: null,
+  golf: 'sv_golf',
   yoga: 'sv_yoga120',
-  soccer: null,
-  badminton: null,
-  tennis: null,
+  soccer: 'sv_soccer',
+  badminton: 'sv_badminton',
+  tennis: 'sv_tennis',
   noexercise: null,
   baseball: 'sv_baseball',
   trip_domestic: 'x5s_trip_domestic',
@@ -144,7 +148,28 @@ const COMBO_SETS = {
     { id: 'sv_home120', label: '집 · 이사와 문제', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['v063', 'v064', 'v065'], topics: ['home', 'rent'] },
     { id: 'sv_lang120', label: '외국어 · 수업과 첫인상', pick: ['language'], items: ['v112', 'v113', 'v114'], topics: ['language', 'school'] },
     { id: 'sv_perf120', label: '공연 · 무대와 관객', pick: ['concert', 'performance'], items: ['v057', 'v058', 'v059'], topics: ['concert', 'performance', 'music'] },
-    { id: 'sv_sports120', label: '스포츠 관람 · 야구', pick: ['sportsview'], items: ['v032', 'v033', 'v034'], topics: ['sportsview', 'exercise'] }
+    { id: 'sv_sports120', label: '스포츠 관람 · 야구', pick: ['sportsview'], items: ['v032', 'v033', 'v034'], topics: ['sportsview', 'exercise'] },
+    { id: 'sv_work', label: '직업 · 일과 프로젝트', pick: ['office', 'pro', 'eng', 'self', 'teacher'], items: ['wk01', 'wk02', 'wk03'], topics: ['work'] },
+    { id: 'sv_school', label: '학생 · 전공과 수업', pick: ['student', 'degree', 'lifelong'], items: ['sc01', 'sc02', 'sc03'], topics: ['school'] },
+    { id: 'sv_reading', label: '독서 · 장르와 계기', pick: ['reading'], items: ['rd01', 'rd02', 'rd03'], topics: ['reading'] },
+    { id: 'sv_game', label: '게임 · 종류와 규칙', pick: ['game'], items: ['gm01', 'gm02', 'gm03'], topics: ['game'] },
+    { id: 'sv_museum', label: '박물관 · 작품과 방문', pick: ['museum'], items: ['ms01', 'ms02', 'ms03'], topics: ['museum'] },
+    { id: 'sv_drive', label: '드라이브 · 차 안 풍경', pick: ['drive'], items: ['dv01', 'dv02', 'dv03'], topics: ['drive'] },
+    { id: 'sv_photo', label: '사진 · 카메라와 대상', pick: ['photography'], items: ['ph01', 'ph02', 'ph03'], topics: ['photography'] },
+    { id: 'sv_writing', label: '글쓰기 · 쓰는 글과 계기', pick: ['writing'], items: ['wr01', 'wr02', 'wr03'], topics: ['writing'] },
+    { id: 'sv_drawing', label: '그림 · 재료와 습관', pick: ['drawing'], items: ['dr01', 'dr02', 'dr03'], topics: ['drawing'] },
+    { id: 'sv_instrument', label: '악기 · 배우고 연주하기', pick: ['instrument'], items: ['in01', 'in02', 'in03'], topics: ['instrument'] },
+    { id: 'sv_singing', label: '노래 · 혼자와 함께', pick: ['singing'], items: ['sg01', 'sg02', 'sg03'], topics: ['singing'] },
+    { id: 'sv_pet', label: '반려동물 · 하루와 입양', pick: ['pet'], items: ['pt01', 'pt02', 'pt03'], topics: ['pet'] },
+    { id: 'sv_volunteer', label: '자원봉사 · 하는 일과 참여', pick: ['volunteer'], items: ['vo01', 'vo02', 'vo03'], topics: ['volunteer'] },
+    { id: 'sv_stock', label: '주식 · 종목과 원칙', pick: ['stock'], items: ['st01', 'st02', 'st03'], topics: ['stock'] },
+    { id: 'sv_dance', label: '춤 · 지금과 과거', pick: ['dance'], items: ['dc01', 'dc02', 'dc03'], topics: ['dance'] },
+    { id: 'sv_garden', label: '식물 · 기르는 법', pick: ['gardening'], items: ['gd01', 'gd02', 'gd03'], topics: ['gardening'] },
+    { id: 'sv_cycling', label: '자전거 · 장비와 라이딩', pick: ['cycling'], items: ['cy01', 'cy02', 'cy03'], topics: ['cycling'] },
+    { id: 'sv_golf', label: '골프 · 코스와 라운드', pick: ['golf'], items: ['gf01', 'gf02', 'gf03'], topics: ['golf'] },
+    { id: 'sv_soccer', label: '축구 · 팀과 경기', pick: ['soccer'], items: ['so01', 'so02', 'so03'], topics: ['soccer'] },
+    { id: 'sv_badminton', label: '배드민턴 · 장소와 경기', pick: ['badminton'], items: ['bd01', 'bd02', 'bd03'], topics: ['badminton'] },
+    { id: 'sv_tennis', label: '테니스 · 코트와 선수', pick: ['tennis'], items: ['tn01', 'tn02', 'tn03'], topics: ['tennis'] }
   ],
 
   /* 돌발 : 서베이와 무관하게 나오는 생활 주제 (8~10번) */
@@ -176,7 +201,8 @@ const COMBO_SETS = {
     { id: 'dr_holiday120', label: '명절 · 설명과 경험', items: ['v081', 'v082', 'v083'], topics: ['holiday'] },
     { id: 'dr_anniv120', label: '기념일 · 지키는 방식', items: ['v085', 'v086', 'v087'], topics: ['anniversary', 'holiday'] },
     { id: 'dr_appt120', label: '약속·예약 · 잡고 지키기', items: ['v090', 'v091', 'v092'], topics: ['appointment'] },
-    { id: 'dr_community120', label: '지역 행사 · 장소와 변화', items: ['v109', 'v110', 'v111'], topics: ['community'] }
+    { id: 'dr_community120', label: '지역 행사 · 장소와 변화', items: ['v109', 'v110', 'v111'], topics: ['community'] },
+    { id: 'dr_party', label: '파티·모임 · 축하와 준비', items: ['pp01', 'pp02', 'pp03'], topics: ['gathering'] }
   ],
 
   /* 롤플레이 (11~13번) */
@@ -204,7 +230,11 @@ const COMBO_SETS = {
     { id: 'x5m_park', label: '공원 · 아이와 어른', items: ['x5pk04', 'x5rp09'], topics: ['park'] },
     { id: 'x5m_tech', label: '가전 · 첫 기기와 구매 문의', items: ['x5tc02', 'x5rp07'], topics: ['tech', 'mobile', 'appliance'] },
     { id: 'x5m_bank', label: '은행 · 업무 변화와 계좌', items: ['x5bk03', 'x5rp11'], topics: ['bank'] },
-    { id: 'x5m_transit', label: '교통 · 변화와 기차표', items: ['x5tn02', 'x5rp03'], topics: ['transit', 'travel'] }
+    { id: 'x5m_transit', label: '교통 · 변화와 기차표', items: ['x5tn02', 'x5rp03'], topics: ['transit', 'travel'] },
+    { id: 'x5m_work', label: '직업 · 변화와 채용 문의', items: ['m_wk01', 'm_wk02'], topics: ['work'] },
+    { id: 'x5m_reading', label: '독서 · 종이책과 독서 모임', items: ['m_rd01', 'm_rd02'], topics: ['reading'] },
+    { id: 'x5m_instrument', label: '악기 · 비교와 구매 문의', items: ['m_in01', 'm_in02'], topics: ['instrument'] },
+    { id: 'x5m_cycling', label: '자전거 · 비교와 구매 문의', items: ['m_cy01', 'm_cy02'], topics: ['cycling'] }
   ],
 
   /* 어드밴스 (난이도 5~6의 14~15번, 비교·분석 → 사회 이슈) */
@@ -221,7 +251,9 @@ const COMBO_SETS = {
     { id: 'ad_shop120', label: '쇼핑 · 과거와 매장 전략', level: 5, items: ['v046', 'v047'], topics: ['shopping'] },
     { id: 'ad_vacation120', label: '휴가 · 트렌드와 효용', level: 5, items: ['v103', 'v104'], topics: ['vacation', 'travel'] },
     { id: 'ad_city120', label: '도시 · 시골과 일자리', level: 6, items: ['v115', 'v116'], topics: ['city'] },
-    { id: 'ad_env120', label: '환경 · 가장 큰 문제와 실천', level: 5, items: ['v107', 'v108'], topics: ['environment'] }
+    { id: 'ad_env120', label: '환경 · 가장 큰 문제와 실천', level: 5, items: ['v107', 'v108'], topics: ['environment'] },
+    { id: 'ad_art120', label: '그림 · 화가 비교와 AI 논쟁', level: 5, items: ['ad_art01', 'ad_art02'], topics: ['drawing', 'art'] },
+    { id: 'ad_work120', label: '직업 · 제품 변화와 인기', level: 5, items: ['ad_wk01', 'ad_wk02'], topics: ['work', 'industry'] }
   ]
 };
 
