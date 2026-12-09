@@ -40,7 +40,7 @@ QDB.push(
     mis: ["업무 하나를 고르고 준비→진행→정리 순서로", "좋아하는 이유를 결과와 연결하기"] },
 
   { id: 'wk03', cat: "work", topic: "work", fn: "과거경험",
-    q: "Let us talk about one of the interesting projects or assignments you have done at work. Describe what the project was and what happened while working on it.",
+    q: "Let's talk about one of the interesting projects or assignments you have done at work. Describe what the project was and what happened while working on it.",
     ko: "직장에서 했던 흥미로운 프로젝트 하나를 말해 주세요. 어떤 프로젝트였고, 진행하면서 무슨 일이 있었나요?",
     open: "The project I remember best was a six-week effort to cut defects on a part that customers had started returning.",
     body: ["what the project was — “The defect was a small streak on the surface, maybe one part in two hundred, and it appeared only on the night shift. We had three possible causes and no way to test them without stopping the line.”", "what happened — “In the second week we ran a trial at night with the same settings and could not reproduce it. Then an operator mentioned that the streaks started after the air conditioning was switched to a different schedule. We checked the logs, and the humidity really did move at the same hour.”", "how it ended — “We added a small dehumidifier near the die and changed the night schedule. The defect rate fell to almost zero, and the report became the standard example for how to look at environment data.”"],
@@ -139,7 +139,7 @@ QDB.push(
     mis: ["종류·빈도·장소·동행을 모두 답하기", "게임 이름만 말하고 습관을 빼지 않기"] },
 
   { id: 'gm02', cat: "game", topic: "game", fn: "묘사",
-    q: "Let us talk about your favorite game. Can you tell me the rules of the game? Tell me how to play it in detail.",
+    q: "Let's talk about your favorite game. Can you tell me the rules of the game? Tell me how to play it in detail.",
     ko: "가장 좋아하는 게임에 대해 말해 주세요. 규칙이 무엇이고, 어떻게 하는지 자세히 설명해 주세요.",
     open: "My favorite game is a turn-based strategy game where eight people start with nothing and only one finishes with a team worth keeping.",
     body: ["the basic rule — “Every round you get gold, you buy characters from a shared pool, and characters of the same trait become stronger together. You lose health when you lose a round, and the last player with health left wins.”", "how a round works — “You place your team on a small board, the game pairs you with another player, and the fight happens automatically. So the skill is in the buying and the placing, not in clicking fast.”", "why it stays interesting — “Because the pool is shared, if three people want the same character, all three get weaker. Reading what the others are building is half of the game.”"],
@@ -176,7 +176,7 @@ QDB.push(
     mis: ["장소 → 가고 싶은 이유 → 보고 싶은 것", "박물관 이름만 말하고 이유를 빼지 않기"] },
 
   { id: 'ms02', cat: "museum", topic: "museum", fn: "묘사",
-    q: "Let us talk about the most memorable piece in a museum. What is it? Why was it so memorable to you?",
+    q: "Let's talk about the most memorable piece in a museum. What is it? Why was it so memorable to you?",
     ko: "박물관에서 가장 기억에 남는 작품(유물)은 무엇인가요? 왜 그렇게 기억에 남나요?",
     open: "The piece I remember is not a famous painting but a handwritten letter about the size of my hand, in a case at the back of a history museum.",
     body: ["what it was — “It was a letter from a soldier to his mother, written in 1951 and never sent. The paper was folded into a square, and the pencil was still visible on the outside.”", "why it stayed — “The museum had a big room of uniforms and guns before it, and none of it made me feel anything. Then this small letter explained one week of the war better than the whole room.”", "what I did — “I stood there for a long time and read the translation twice. I still remember one line: tell my sister the shoes fit.”"],
