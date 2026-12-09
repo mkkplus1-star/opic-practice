@@ -232,17 +232,18 @@ def main():
               sim['one']['penalty'] == 0 and sim['one']['final'] == sim['one']['base'], sim['one'])
         check('스킵 2 → 소폭 감점 2점',
               sim['two']['penalty'] == 2 and sim['two']['final'] == sim['two']['base'] - 2, sim['two'])
-        check('스킵 3 → 감점 4점 · 상한 94(AL 직전)',
-              sim['three']['penalty'] == 4 and sim['three']['ceiling'] == 94, sim['three'])
-        check('스킵 4 → 감점 8점 · 상한 94',
-              sim['four']['penalty'] == 8 and sim['four']['ceiling'] == 94, sim['four'])
-        check('스킵 5 → 감점 13점 · IH 상한',
-              sim['five']['penalty'] == 13 and sim['five']['ceiling'] == 88, sim['five'])
+        # 랜덤 출제라 같은 유형이 전부 비워지면 유형 회피 감점이 더해진다 → 최소값으로 확인
+        check('스킵 3 → 감점 4점 이상 · 상한 94(AL 직전)',
+              sim['three']['penalty'] >= 4 and sim['three']['ceiling'] == 94, sim['three'])
+        check('스킵 4 → 감점 8점 이상 · 상한 94',
+              sim['four']['penalty'] >= 8 and sim['four']['ceiling'] == 94, sim['four'])
+        check('스킵 5 → 감점 13점 이상 · IH 상한',
+              sim['five']['penalty'] >= 13 and sim['five']['ceiling'] == 88, sim['five'])
         check('롤플레이 11번 스킵 → 감점 5점 · IH 상한',
               sim['rpOne']['rp'] == 1 and sim['rpOne']['penalty'] == 5
               and sim['rpOne']['ceiling'] == 88, sim['rpOne'])
-        check('콤보 통째 누락(3문항) → 개수 규칙대로 감점 4 · 상한 94',
-              sim['combo']['penalty'] == 4 and sim['combo']['ceiling'] == 94
+        check('콤보 통째 누락(3문항) → 개수 규칙대로 감점 4 이상 · 상한 94',
+              sim['combo']['penalty'] >= 4 and sim['combo']['ceiling'] == 94
               and len(sim['comboIdx']) == 3, (sim['combo'], sim['comboIdx']))
 
         # ---------------- 5) 음원 ----------------

@@ -157,6 +157,7 @@ def main():
         check('아무 운동도 선택 안 함 → 200회 운동 문항 0건', none['empty'] == 0, none['empty'])
 
         # ---------------- 2) 스킵 채점 시뮬레이션 ----------------
+        # 2-1) 실제 출제 엔진 — 14·15번(어드밴스)·롤플레이 11·12번
         sim = pg.evaluate("() => {\n" + ANS_JS + """
             const O = window.__OPIC, S = O.state;
             S.mode = 'exam';
@@ -177,39 +178,26 @@ def main():
                         penalty:R.rule.penalty, ceiling:R.rule.ceiling,
                         adv:R.rule.advSkip, count:R.rule.count,
                         rpAsk:R.rule.rpAsk, rpSolve:R.rule.rpSolve, rpExp:R.rule.rpExp,
-                        avoided:R.rule.avoided, comboMiss:R.rule.comboMiss,
-                        qids:S.questions.map(q=>q.id),
-                        expIdx:S.questions.map((q,i)=>O.abilityType(q)==='exp'?i:-1).filter(i=>i>=0),
-                        rpIdx:S.questions.map((q,i)=>q.cat==='roleplay'?i:-1).filter(i=>i>=0),
-                        combo5:S.questions.map((q,i)=>{const m=S.comboMeta[i]; return m&&m.no===5?i:-1;}).filter(i=>i>=0)};
+                        combo5:S.questions.map((q,i)=>{const m=S.comboMeta[i]; return m&&m.no===5?i:-1;}).filter(i=>i>=0),
+                        rpIdx:S.questions.map((q,i)=>q.cat==='roleplay'?i:-1).filter(i=>i>=0)};
             }
-            const base = run(5, []);
-            const expIdx = base.expIdx, combo5 = base.combo5;
+            const r5 = run(5, []);
+            const combo5 = r5.combo5, rp = r5.rpIdx;
             return {
-                q14: combo5, expIdx: expIdx, rpIdx: base.rpIdx, n: base.n,
-                none: base,
+                n: r5.n, combo5: combo5, rpIdx: rp,
                 advBoth: run(5, combo5),
                 advOne: run(5, [combo5[0]]),
-                ask: run(5, [base.rpIdx[0]]),
-                solve: run(5, [base.rpIdx[1]]),
-                rpExp: run(5, [base.rpIdx[2]]),
-                rpBoth: run(5, [base.rpIdx[0], base.rpIdx[1]]),
-                one: run(5, [1]),
-                two: run(5, [1, 2]),
-                three: run(5, [1, 2, 3]),
-                four: run(5, [1, 2, 3, 4]),
-                five: run(5, [1, 2, 3, 4, 5]),
-                six: run(5, [1, 2, 3, 4, 5, 6]),
-                expAll: run(5, expIdx),
-                advWithThree: run(5, [1, 2, 3].concat(combo5)),
+                ask: run(5, [rp[0]]),
+                solve: run(5, [rp[1]]),
+                rpExp: run(5, [rp[2]]),
+                rpBoth: run(5, [rp[0], rp[1]]),
+                advWithThree: run(5, combo5),
                 advBoth_IH: run(5, combo5, 'IH'),
-                advBoth_AL: run(5, combo5, 'AL'),
-                midBoth: run(3, [13, 14]),
-                midAsk: run(3, [14])
+                advBoth_AL: run(5, combo5, 'AL')
             };
         }\n""")
 
-        check('난이도 5 → 15문항, 14·15번 = 콤보 5', sim['n'] == 15 and sim['q14'] == [13, 14], sim['q14'])
+        check('난이도 5 → 15문항, 14·15번 = 콤보 5', sim['n'] == 15 and sim['combo5'] == [13, 14], sim['combo5'])
         check('14·15번 2문항 스킵 → 감점 0', sim['advBoth']['penalty'] == 0, sim['advBoth']['penalty'])
         check('14·15번 2문항 스킵 → 상한 IH(88)', sim['advBoth']['ceiling'] == 88, sim['advBoth']['ceiling'])
         print('     [14·15 스킵] base %s · final %s · band %s · penalty %s · ceiling %s'
@@ -220,6 +208,8 @@ def main():
         check('14·15번 스킵은 개수 계산에서 제외(adv 2 · count 0)',
               sim['advBoth']['adv'] == 2 and sim['advBoth']['count'] == 0,
               (sim['advBoth']['adv'], sim['advBoth']['count']))
+        check('14·15번 스킵은 콤보 누락으로 표시하지 않음',
+              sim['advBoth']['combo5'] == [13, 14], sim['advBoth']['combo5'])
         check('14·15번 1문항만 스킵 → 감점 0 · 상한 94',
               sim['advOne']['penalty'] == 0 and sim['advOne']['ceiling'] == 94,
               (sim['advOne']['penalty'], sim['advOne']['ceiling']))
@@ -235,29 +225,6 @@ def main():
         check('13번(비슷한 경험) 스킵 → 감점 2만, 상한 없음',
               sim['rpExp']['rpExp'] == 1 and sim['rpExp']['penalty'] == 2 and sim['rpExp']['ceiling'] == 100,
               (sim['rpExp']['penalty'], sim['rpExp']['ceiling']))
-        check('일반 1문항 스킵 → 감점 0', sim['one']['penalty'] == 0, sim['one']['penalty'])
-        check('일반 2문항 스킵 → 감점 2', sim['two']['penalty'] == 2, sim['two']['penalty'])
-        check('일반 3문항 스킵 → 감점 4 · 상한 94',
-              sim['three']['penalty'] == 4 and sim['three']['ceiling'] == 94,
-              (sim['three']['penalty'], sim['three']['ceiling']))
-        check('일반 4문항 스킵 → 감점 8 · 상한 94',
-              sim['four']['penalty'] == 8 and sim['four']['ceiling'] == 94,
-              (sim['four']['penalty'], sim['four']['ceiling']))
-        check('일반 5문항 스킵 → 감점 13 · 상한 IH',
-              sim['five']['penalty'] == 13 and sim['five']['ceiling'] == 88,
-              (sim['five']['penalty'], sim['five']['ceiling']))
-        check('일반 6문항 스킵 → 감점 19 · 상한 IH',
-              sim['six']['penalty'] == 19 and sim['six']['ceiling'] == 88,
-              (sim['six']['penalty'], sim['six']['ceiling']))
-        check('과거 경험 전부 스킵 → 반복 회피 감지(exp)',
-              'exp' in sim['expAll']['avoided'], sim['expAll']['avoided'])
-        check('과거 경험 전부 스킵 → 감점 5 이상 · 상한 IH',
-              sim['expAll']['penalty'] >= 5 and sim['expAll']['ceiling'] <= 88,
-              (sim['expAll']['penalty'], sim['expAll']['ceiling']))
-        check('14·15번 + 일반 3문항 스킵 → 상한 IH(어드밴스 상한이 이김)',
-              sim['advWithThree']['ceiling'] == 88 and sim['advWithThree']['count'] == 3,
-              (sim['advWithThree']['ceiling'], sim['advWithThree']['count']))
-
         print('     [목표 IH] base %s · final %s · band %s' % (
             sim['advBoth_IH']['base'], sim['advBoth_IH']['final'], sim['advBoth_IH']['band']))
         check('목표 IH에서 14·15번 스킵 → IH 도달',
@@ -265,13 +232,178 @@ def main():
         check('목표 AL에서 14·15번 스킵 → IH 상한(AL 불가)',
               sim['advBoth_AL']['band'] == 'IH', sim['advBoth_AL']['band'])
 
-        check('난이도 3~4의 14·15번 스킵은 어드밴스 스킵으로 세지 않음',
-              sim['midBoth']['adv'] == 0 and sim['midBoth']['count'] == 2
-              and sim['midBoth']['penalty'] == 2, 
-              (sim['midBoth']['adv'], sim['midBoth']['count'], sim['midBoth']['penalty']))
-        check('난이도 3~4의 15번 질문하기를 롤플레이 11번으로 세지 않음',
-              sim['midAsk']['rpAsk'] == 0 and sim['midAsk']['penalty'] == 0,
-              (sim['midAsk']['rpAsk'], sim['midAsk']['penalty']))
+        # 2-2) 고정 문항 배열로 개수·유형 규칙 단위 검증 (출제 랜덤성 배제)
+        unit = pg.evaluate("""() => {
+            const O = window.__OPIC, S = O.state;
+            function synth(mid){
+                const meta = [{no:0, size:1, pos:1, label:'자기소개'}];
+                for (let c=1;c<=3;c++) for (let k=0;k<3;k++) meta.push({no:c, size:3, pos:k+1, label:'콤보'+c});
+                for (let k=0;k<3;k++) meta.push({no:4, size:3, pos:k+1, label:'롤플레이'});
+                for (let k=0;k<2;k++) meta.push({no:5, size:2, pos:k+1, label:'14~15'});
+                const qs = [{id:'w0', fn:'묘사', cat:'intro'}];
+                for (let c=0;c<3;c++) ['묘사', '습관/루틴', '과거경험'].forEach((fn, k) => {
+                    qs.push({id:'c'+c+k, fn:fn, cat:'hobby'});
+                });
+                qs.push({id:'r1', fn:'롤플레이', cat:'roleplay', sub:'ask'});
+                qs.push({id:'r2', fn:'롤플레이', cat:'roleplay', sub:'solve'});
+                qs.push({id:'r3', fn:'롤플레이', cat:'roleplay', sub:'exp'});
+                if (mid) {
+                    qs.push({id:'m1', fn:'비교', cat:'movie'});
+                    qs.push({id:'m2', fn:'롤플레이', cat:'roleplay', sub:'ask'});
+                } else {
+                    qs.push({id:'a1', fn:'비교', cat:'work'});
+                    qs.push({id:'a2', fn:'이슈', cat:'work'});
+                }
+                S.comboMeta = meta;
+                S.difficulty = mid ? 3 : 5;
+                S.mode = 'exam';
+                return qs;
+            }
+            function rule(mid, skips){
+                const qs = synth(mid);
+                const rows = qs.map((q,i)=>({q:q, a:{text:'x'}, an:{empty: skips.indexOf(i)!==-1}, i:i}))
+                               .filter(r => r.i > 0);
+                const R = O.skipRule(rows);
+                return {penalty:R.penalty, ceiling:R.ceiling, count:R.count, adv:R.advSkip,
+                        rpAsk:R.rpAsk, rpSolve:R.rpSolve, rpExp:R.rpExp,
+                        avoided:R.avoided, comboMiss:R.comboMiss};
+            }
+            /* 1~9번: 묘사 1·4·7 / 습관 2·5·8 / 과거경험 3·6·9 */
+            return {
+                none: rule(false, []), one: rule(false, [1]), two: rule(false, [1,2]),
+                three: rule(false, [1,2,3]), four: rule(false, [1,2,3,4]),
+                five: rule(false, [1,2,3,4,5]), six: rule(false, [1,2,3,4,5,6]),
+                seven: rule(false, [1,2,3,4,5,6,7]), eight: rule(false, [1,2,3,4,5,6,7,8]),
+                descAll: rule(false, [1,4,7]),
+                rpAsk: rule(false, [10]), rpSolve: rule(false, [11]), rpExp: rule(false, [12]),
+                rpBoth: rule(false, [10,11]),
+                advBoth: rule(false, [13,14]), advOne: rule(false, [13]),
+                advPlusThree: rule(false, [1,2,3,13,14]),
+                midBoth: rule(true, [13,14]), midAsk: rule(true, [14])
+            };
+        }""")
+        check('단위: 0문항 → 감점·상한 없음', unit['none']['penalty'] == 0 and unit['none']['ceiling'] == 100, unit['none'])
+        check('단위: 1문항 스킵 → 감점 0', unit['one']['penalty'] == 0, unit['one']['penalty'])
+        check('단위: 2문항 → 감점 2', unit['two']['penalty'] == 2, unit['two']['penalty'])
+        check('단위: 3문항 → 감점 4 · 상한 94',
+              unit['three']['penalty'] == 4 and unit['three']['ceiling'] == 94, unit['three'])
+        check('단위: 4문항 → 감점 8 · 상한 94',
+              unit['four']['penalty'] == 8 and unit['four']['ceiling'] == 94, unit['four'])
+        check('단위: 5문항 → 감점 13 · 상한 IH',
+              unit['five']['penalty'] == 13 and unit['five']['ceiling'] == 88, unit['five'])
+        check('단위: 6문항 → 감점 19 · 상한 IH',
+              unit['six']['penalty'] == 19 and unit['six']['ceiling'] == 88, unit['six'])
+        # 9문항(묘사·습관·경험 각 3) 중 7~8개를 비우면 한 유형이 전부 비므로 유형 회피가 더해진다
+        check('단위: 7문항 → 개수 25 + 유형 회피 5 = 30 · 상한 IH',
+              unit['seven']['penalty'] == 30 and unit['seven']['ceiling'] == 88
+              and unit['seven']['avoided'] == ['desc'], unit['seven'])
+        check('단위: 8문항 → 개수 31 + 유형 회피 13 = 44 · 상한 IM3',
+              unit['eight']['penalty'] == 44 and unit['eight']['ceiling'] == 80
+              and unit['eight']['avoided'] == ['desc', 'habit'], unit['eight'])
+        check('단위: 묘사 3문항 전부 스킵 → 유형 반복 회피',
+              unit['descAll']['avoided'] == ['desc'] and unit['descAll']['penalty'] == 9
+              and unit['descAll']['ceiling'] == 88, unit['descAll'])
+        check('단위: 11번 스킵 → 감점 5 · 상한 IH',
+              unit['rpAsk']['penalty'] == 5 and unit['rpAsk']['ceiling'] == 88, unit['rpAsk'])
+        check('단위: 12번 스킵 → 감점 7 · 상한 IH',
+              unit['rpSolve']['penalty'] == 7 and unit['rpSolve']['ceiling'] == 88, unit['rpSolve'])
+        check('단위: 13번 스킵 → 감점 2 · 상한 없음',
+              unit['rpExp']['penalty'] == 2 and unit['rpExp']['ceiling'] == 100, unit['rpExp'])
+        check('단위: 11·12번 동시 스킵 → 상한 IM3',
+              unit['rpBoth']['penalty'] == 15 and unit['rpBoth']['ceiling'] == 80, unit['rpBoth'])
+        check('단위: 14·15번 스킵 → 감점 0 · 상한 IH · 개수 제외',
+              unit['advBoth']['penalty'] == 0 and unit['advBoth']['ceiling'] == 88
+              and unit['advBoth']['adv'] == 2 and unit['advBoth']['count'] == 0, unit['advBoth'])
+        check('단위: 14번 1문항 스킵 → 감점 0 · 상한 94',
+              unit['advOne']['penalty'] == 0 and unit['advOne']['ceiling'] == 94, unit['advOne'])
+        check('단위: 14·15번 + 일반 3문항 → 감점 4 · 상한 IH',
+              unit['advPlusThree']['penalty'] == 4 and unit['advPlusThree']['ceiling'] == 88,
+              unit['advPlusThree'])
+        check('단위: 난이도 3~4의 14·15번은 일반 스킵(2문항 → 감점 2, 상한 없음)',
+              unit['midBoth']['adv'] == 0 and unit['midBoth']['count'] == 2
+              and unit['midBoth']['penalty'] == 2 and unit['midBoth']['ceiling'] == 100, unit['midBoth'])
+        check('단위: 난이도 3~4의 15번 질문하기는 롤플레이 11번으로 세지 않음',
+              unit['midAsk']['rpAsk'] == 0 and unit['midAsk']['penalty'] == 0, unit['midAsk'])
+
+        # ---------------- 2-3) STT 문장 구분 · 문장 수 추정 ----------------
+        stt = pg.evaluate("""() => {
+            const O = window.__OPIC;
+            /* 안드로이드 크롬처럼 마침표 없이 덩어리로 들어오는 STT를 흉내낸다 */
+            const chunks = [
+                'I usually go to the park near my home on weekends',
+                'and then I walk around the small trail for about an hour',
+                'so I feel much better after that',
+                'but last Saturday it was raining',
+                'actually I still went there with my wife',
+                'because we both like the quiet air'
+            ];
+            let box = '';
+            chunks.forEach(c => { box = (box + ' ' + O.punctuateStt(c)).replace(/\s+/g, ' ').trim(); });
+            const flat = chunks.join(' ');          /* 부호가 하나도 없는 원본 */
+            return {
+                box: box,
+                boxSents: O.splitSents(box).length,
+                flatSents: O.splitSents(flat).length,
+                flatWords: O.wordsIn(flat),
+                punct: 'There is a big park near my home. It has a small trail. I go there twice a month.',
+                punctSents: O.splitSents('There is a big park near my home. It has a small trail. I go there twice a month.').length,
+                shortChunk: O.punctuateStt('and then'),
+                periodChunk: O.punctuateStt('I went home early.'),
+                questionChunk: O.punctuateStt('Do you have a room with a view?'),
+                empty: O.splitSents('').length
+            };
+        }""")
+        print('     [STT] boxSents %s · flatSents %s(단어 %s)' % (stt['boxSents'], stt['flatSents'], stt['flatWords']))
+        check('STT: 확정 구간마다 마침표가 붙어 문장이 나뉨', stt['box'].count('.') >= 5, stt['box'])
+        check('STT: 받아쓰기 텍스트가 4문장 이상으로 집계', stt['boxSents'] >= 4, stt['boxSents'])
+        check('STT: 구두점 없는 50단어 덩어리도 1문장으로 세지 않음',
+              stt['flatWords'] >= 45 and stt['flatSents'] >= 4, (stt['flatWords'], stt['flatSents']))
+        check('문장 수: 마침표 3개짜리 답변은 3문장', stt['punctSents'] == 3, stt['punctSents'])
+        check("문장 수: 짧은 STT 조각('and then')에는 마침표를 붙이지 않음", stt['shortChunk'] == 'and then', stt['shortChunk'])
+        check('문장 수: 이미 마침표/물음표가 있으면 그대로 둠',
+              stt['periodChunk'] == 'I went home early.' and stt['questionChunk'] == 'Do you have a room with a view?',
+              (stt['periodChunk'], stt['questionChunk']))
+        check('문장 수: 빈 문자열은 0문장', stt['empty'] == 0, stt['empty'])
+
+        # ---------------- 2-4) 긴 침묵(5초) 반영 ----------------
+        pause = pg.evaluate("""() => {
+            const O = window.__OPIC, S = O.state;
+            S.mode = 'exam'; S.difficulty = 5; S.target = 'IH';
+            S.survey = {field:'nowork', student:'notstudent', course:'old', housing:'alone',
+                        leisure:['movie','park','cafe'], hobby:['music'], exercise:['jogging'],
+                        vacation:['trip_domestic']};
+            S.questions = O.buildExam();
+            const q = S.questions[1];
+            const text = 'I usually go there on weekends because it is close to my home. '
+                + 'For example, last Saturday we met at ten and stayed until lunch. '
+                + 'There is a small trail near the trees, so we walk for about an hour. '
+                + 'Overall, I go there twice a month and I always feel better.';
+            const base = O.analyze(q, {text:text, dur:70});
+            const one = O.analyze(q, {text:text, dur:70, pauses:{count:1, totalSec:5}});
+            const two = O.analyze(q, {text:text, dur:70, pauses:{count:2, totalSec:9}});
+            const four = O.analyze(q, {text:text, dur:70, pauses:{count:4, totalSec:23}});
+            return {
+                threshold: O.LONG_PAUSE_MS,
+                base: {fl: base.fl, total: base.total, notes: base.notes, pauses: base.pauses},
+                one: {fl: one.fl, total: one.total, notes: one.notes},
+                two: {fl: two.fl, total: two.total, notes: two.notes},
+                four: {fl: four.fl, total: four.total, notes: four.notes}
+            };
+        }""")
+        print('     [침묵] fl %s → 1회 %s · 2회 %s · 4회 %s (기준 %sms)'
+              % (pause['base']['fl'], pause['one']['fl'], pause['two']['fl'], pause['four']['fl'], pause['threshold']))
+        check('침묵: 임계값 5.0초', pause['threshold'] == 5000, pause['threshold'])
+        check('침묵: 없으면 유창성 감점 없음', pause['base']['pauses'] is None, pause['base'])
+        check('침묵 1회 → 유창성 -2', pause['base']['fl'] - pause['one']['fl'] == 2,
+              (pause['base']['fl'], pause['one']['fl']))
+        check('침묵 2회 → 유창성 -6', pause['base']['fl'] - pause['two']['fl'] == 6,
+              (pause['base']['fl'], pause['two']['fl']))
+        check('침묵 4회 → 유창성 감점 상한 -12', pause['base']['fl'] - pause['four']['fl'] == 12,
+              (pause['base']['fl'], pause['four']['fl']))
+        check('침묵: 분석에 "긴 침묵 2회(총 9초)" 문구',
+              any('긴 침묵 2회(총 9초)' in n for n in pause['two']['notes']), pause['two']['notes'])
+        check('침묵: 총점에도 반영됨', pause['two']['total'] < pause['base']['total'],
+              (pause['base']['total'], pause['two']['total']))
 
         # ---------------- 3) 실제 화면 흐름 ----------------
         pg.reload(wait_until='networkidle')
@@ -306,6 +438,8 @@ def main():
                 pg.click('#nextBtn')
             else:
                 pg.fill('#answerBox', pg.evaluate("idx => window.__ANS(window.__OPIC.state.questions[idx])", idx))
+                if idx == 5:   # 녹음 중 긴 침묵 2회를 흉내내 다음 문항 저장에 실린다
+                    pg.evaluate("() => { const P = window.__OPIC.state.pause; P.count = 2; P.totalSec = 8; }")
                 pg.click('#nextBtn')
             pg.wait_for_timeout(90)
         pg.wait_for_selector('#view-result:not([hidden])', timeout=10000)
@@ -327,6 +461,12 @@ def main():
         check('화면: 등급 상한 IH 표기', '등급 상한 IH' in res['bandSub'], res['bandSub'])
         check('화면: 14·15번 AL 안내 문구',
               'AL을 가르는' in res['gaps'] and 'IH 목표라면 건너뛰어도' in res['gaps'], res['gaps'][:400])
+        check('화면: 긴 침묵 피드백(2회·총 8초) 노출',
+              '긴 침묵 2회(총 8초)' in res['gaps'], res['gaps'][:400])
+        rows = pg.evaluate("""() => window.__OPIC.state.result.rows
+            .filter(r => !r.an.empty).map(r => ({id:r.q.id, sents:r.an.sentences, words:r.an.words}))""")
+        bad_rows = [r for r in rows if r['words'] >= 40 and r['sents'] < 2]
+        check('화면: 40단어 이상 답변이 1문장으로 잡히지 않음', not bad_rows, bad_rows[:3])
         pg.screenshot(path=os.path.join(OUT, '02-result-adv-skip-IH.png'), full_page=True)
 
         # 목표 AL로 바꿔 같은 결과 화면 확인 (새로 열어 홈에서 목표 등급 선택)

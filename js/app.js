@@ -141,7 +141,10 @@
     recog: null,
     recogText: '',
     manualEdit: false,
-    result: null
+    result: null,
+    /* 긴 침묵 감지 상태 (문항마다 초기화) */
+    pause: { started: false, silenceStart: 0, count: 0, totalSec: 0, lastResultAt: 0,
+             ctx: null, analyser: null, timer: null, buf: null }
   };
 
   /* ==========================================================
@@ -717,6 +720,7 @@
     stopRecording(true);
     stopRecog();
     S.curDur = 0;
+    resetPause();
     S.manualEdit = false;
     S.recogText = '';
     S.replayUsed = 0;
@@ -1040,6 +1044,7 @@
       }
       S.recStream = stream;
       S.recChunks = [];
+      startPauseWatch(stream);
       const rec = new MediaRecorder(stream);
       S.rec = rec;
       rec.ondataavailable = e => { if (e.data && e.data.size) S.recChunks.push(e.data); };
@@ -1070,6 +1075,7 @@
     S.recWanted = false;
     if (S.recTick) { clearInterval(S.recTick); S.recTick = null; }
     if (S.recogTimer) { clearTimeout(S.recogTimer); S.recogTimer = null; }
+    stopPauseWatch();
     if (S.rec && S.rec.state !== 'inactive') {
       try { S.rec.stop(); } catch (e) {}
     }
@@ -1082,6 +1088,86 @@
         ? '녹음이 저장되었습니다. 아래 플레이어에서 다시 들어 보세요.'
         : '녹음이 끝났습니다. 다시 들으려면 "녹음 파일도 저장"을 켜고 말해 보세요.');
     }
+  }
+
+  /* ---------------- 긴 침묵 감지 (5초 이상) ----------------
+     답변 도중 5초 이상 멈춘 구간을 문항별로 기록해 유창성 점수에 반영한다.
+     · 마이크 녹음이 켜져 있으면 AnalyserNode의 RMS 무음을 0.2초마다 측정
+     · 녹음 없이 STT만 쓰면 인식 결과 사이 간격으로 근사한다
+     · 첫 발화 전 준비·짧은 호흡은 세지 않는다 (발화가 시작된 뒤의 침묵만) */
+  const LONG_PAUSE_MS = 5000;
+  const PAUSE_RMS = 0.012;
+
+  function resetPause() {
+    stopPauseWatch();
+    S.pause = { started: false, silenceStart: 0, count: 0, totalSec: 0, lastResultAt: 0,
+               ctx: null, analyser: null, timer: null, buf: null };
+  }
+
+  function startPauseWatch(stream) {
+    resetPause();
+    if (!stream) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      src.connect(analyser);
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      S.pause.ctx = ctx;
+      S.pause.analyser = analyser;
+      S.pause.buf = new Uint8Array(analyser.fftSize);
+      S.pause.timer = setInterval(samplePause, 200);
+    } catch (e) {
+      S.pause.analyser = null;   /* 실패하면 STT 간격 방식으로 대체 */
+    }
+  }
+
+  function stopPauseWatch() {
+    const P = S.pause;
+    if (P && P.timer) { clearInterval(P.timer); P.timer = null; }
+    if (P && P.ctx) { try { P.ctx.close(); } catch (e) {} P.ctx = null; P.analyser = null; }
+  }
+
+  function samplePause() {
+    const P = S.pause;
+    if (!P || !P.analyser || !S.recWanted) return;
+    P.analyser.getByteTimeDomainData(P.buf);
+    let sum = 0;
+    for (let i = 0; i < P.buf.length; i++) {
+      const v = (P.buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / P.buf.length);
+    const now = Date.now();
+    if (rms > PAUSE_RMS) {
+      if (P.silenceStart) {
+        const ms = now - P.silenceStart;
+        if (ms >= LONG_PAUSE_MS) {
+          P.count++;
+          P.totalSec += Math.round(ms / 1000);
+        }
+        P.silenceStart = 0;
+      }
+      P.started = true;
+    } else if (P.started && !P.silenceStart) {
+      P.silenceStart = now;
+    }
+  }
+
+  /* STT만 쓸 때: 인식 결과 사이 간격이 5초 이상이면 침묵으로 본다 */
+  function noteResultGap() {
+    const P = S.pause;
+    if (!P || P.analyser) return;
+    const now = Date.now();
+    if (P.started && P.lastResultAt && now - P.lastResultAt >= LONG_PAUSE_MS) {
+      P.count++;
+      P.totalSec += Math.round((now - P.lastResultAt) / 1000);
+    }
+    P.lastResultAt = now;
+    P.started = true;
   }
 
   /* ---------------- 음성인식 ---------------- */
@@ -1114,9 +1200,10 @@
         let finalTxt = '', interimTxt = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const res = ev.results[i];
-          if (res.isFinal) finalTxt += res[0].transcript + ' ';
+          if (res.isFinal) finalTxt += punctuateStt(res[0].transcript) + ' ';
           else interimTxt += res[0].transcript;
         }
+        noteResultGap();
         if (finalTxt) S.recogText = (S.recogText + ' ' + finalTxt).replace(/\s+/g, ' ').trim();
         const box = $('#answerBox');
         if (!S.manualEdit) {
@@ -1221,10 +1308,48 @@
     const m = (t || '').toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g);
     return m ? m.length : 0;
   }
+  function wordsIn(s) {
+    const m = String(s == null ? '' : s).match(/[A-Za-z']+/g);
+    return m ? m.length : 0;
+  }
+
+  /* 문장을 새로 시작하는 신호 — STT는 마침표 없이 한 덩어리로 주기 때문에
+     긴 덩어리를 이 표현들 앞에서 한 번 더 끊어 실제 말한 문장 수에 가깝게 만든다. */
+  const SENT_SPLIT = /\s+(?=(?:and then|and after that|after that|so|but|because|actually|for example|for instance|also|however|first of all|second|next|when i|these days|in the past|at first|overall|to be honest|honestly|eventually|finally)\b)/gi;
+
+  function splitLongSegment(seg) {
+    const w = wordsIn(seg);
+    if (w <= 24) return [seg];
+    const pieces = String(seg).split(SENT_SPLIT);
+    if (pieces.length < 2) return [seg];
+    const out = [];
+    pieces.forEach(p => {
+      const pw = wordsIn(p);
+      if (!out.length) { out.push(p.trim()); return; }
+      const last = wordsIn(out[out.length - 1]);
+      /* 너무 짧은 조각은 앞 문장에 붙인다 (문장 중간에서 끊긴 경우) */
+      if (pw < 5 || last < 6) out[out.length - 1] += ' ' + p.trim();
+      else out.push(p.trim());
+    });
+    return out;
+  }
+
   function splitSents(t) {
-    return (t || '').split(/[.!?]+|\n+/)
-      .map(x => x.trim())
-      .filter(x => x.split(/\s+/).filter(Boolean).length >= 3);
+    const text = String(t == null ? '' : t).trim();
+    if (!text) return [];
+    const base = text.split(/[.!?]+\s*|\n+/).map(x => x.trim()).filter(Boolean);
+    const out = [];
+    base.forEach(seg => splitLongSegment(seg).forEach(x => out.push(x)));
+    return out.filter(x => wordsIn(x) >= 3);
+  }
+
+  /* STT 확정 구간에 문장 부호가 없으면 마침표를 붙여 준다.
+     (안드로이드 크롬은 마침표 없이 문장을 통째로 돌려주는 경우가 많다) */
+  function punctuateStt(txt) {
+    const t = String(txt == null ? '' : txt).trim();
+    if (!t) return '';
+    if (/[.!?…]$/.test(t)) return t;
+    return wordsIn(t) >= 5 ? t + '.' : t;
   }
   function occurrences(low, markers) {
     let c = 0;
@@ -1353,6 +1478,9 @@
       fl += 8;
     }
     fl += st.length >= 4 ? 10 : 4;
+    /* 긴 침묵(5초 이상) — 1회는 자연스러운 생각 시간으로 보고 소폭만, 2회부터 회당 -4 */
+    const pauses = (ans.pauses && ans.pauses.count) ? ans.pauses : null;
+    if (pauses) fl -= Math.min(12, pauses.count === 1 ? 2 : 2 + 4 * (pauses.count - 1));
     fl = clamp(fl, 0, 100);
 
     const total = Math.round(fnScore * 0.30 + ctx * 0.25 + acc * 0.20 + fl * 0.25);
@@ -1385,11 +1513,14 @@
       notes.push(`질문이 ${(text.match(/\?/g) || []).length}개입니다 — 최소 ${q.asks || 3}개의 의문문이 필요합니다`);
     }
     if (vocHits.length) notes.push('주제 어휘 사용: ' + vocHits.slice(0, 4).join(', '));
+    if (pauses) {
+      notes.push(`녹음 중 긴 침묵 ${pauses.count}회(총 ${pauses.totalSec}초) 감지 — Well, you know 같은 필러로 이어 말하기 연습`);
+    }
 
     return {
       empty: false, words: n, sentences: st.length, dur: dur, wpm: wpm,
       fn: Math.round(fnScore), ctx: Math.round(ctx), acc: Math.round(acc), fl: Math.round(fl),
-      total: total, notes: notes, vocHits: vocHits
+      total: total, notes: notes, vocHits: vocHits, pauses: pauses
     };
   }
 
@@ -1651,6 +1782,12 @@
         gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
       }
     }
+    const pauseRows = R.rows.filter(r => r.an.pauses);
+    if (pauseRows.length) {
+      const pc = pauseRows.reduce((s, r) => s + r.an.pauses.count, 0);
+      const ps = pauseRows.reduce((s, r) => s + r.an.pauses.totalSec, 0);
+      gaps.push(`<li>녹음 중 긴 침묵 ${pc}회(총 ${ps}초) — 5초 이상 멈춘 구간입니다. 유창성 점수에 반영했습니다. 막힐 때는 “Well, let me think” 같은 필러로 시간을 벌며 이어 말해 보세요.</li>`);
+    }
     $('#gapList').innerHTML = gaps.join('');
 
     /* 보완 포인트 */
@@ -1776,7 +1913,7 @@
     lines.push(S.mode === 'exam' ? 'OPIc 실전 모의고사 · 등급별 분석 결과' : 'OPIc 주제별 집중 연습 · 등급별 분석 결과');
     lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 총점 ' + R.finalTotal + '점(자동 채점 100%)' + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
     lines.push(S.mode === 'exam'
-      ? '채점 기준: 답변한 ' + R.answered + '/' + R.gradedTotal + '문항 총체 평가 · 스킵 ' + R.unanswered + '문항(감점 ' + ((R.rule && R.rule.penalty) || 0) + '점' + ((R.rule && R.rule.ceiling < 100) ? ' · 등급 상한 ' + bandOf(R.rule.ceiling) : '') + ')'
+      ? '채점 기준: 답변한 ' + R.answered + '/' + R.gradedTotal + '문항 총체 평가 · 스킵 ' + R.unanswered + '문항(감점 ' + ((R.rule && R.rule.penalty) || 0) + '점' + ((R.rule && R.rule.ceiling < 100) ? ' · 등급 상한 ' + gradeAt(R.rule.ceiling) : '') + ')'
       : '채점 기준: 답변한 ' + R.answered + '문항 기준 평균(미응답 문항 제외)');
     lines.push('4대 영역 — 과제 수행 ' + R.auto.fn + ' / 문맥·내용 ' + R.auto.ctx + ' / 정확성·시제 ' + R.auto.acc + ' / 유창성·발화량 ' + R.auto.fl);
     lines.push('');
@@ -1844,7 +1981,9 @@
   function saveAnswer() {
     const q = S.questions[S.idx];
     const text = ($('#answerBox').value || '').trim();
-    S.answers[S.idx] = { text: text, dur: S.curDur || 0, replayUsed: S.replayUsed };
+    const P = S.pause || {};
+    S.answers[S.idx] = { text: text, dur: S.curDur || 0, replayUsed: S.replayUsed,
+      pauses: { count: P.count || 0, totalSec: P.totalSec || 0 } };
     return { q: q, text: text };
   }
 
@@ -1914,7 +2053,9 @@
     stopRecog();
     /* 마지막 문항에서 "결과 보기"를 바로 눌러도 입력 중인 답변이 사라지지 않게 저장 (연습 모드 포함) */
     if ($('#answerBox').value.trim() && S.questions[S.idx]) {
-      S.answers[S.idx] = { text: $('#answerBox').value.trim(), dur: S.curDur || 0, replayUsed: S.replayUsed };
+      const P = S.pause || {};
+      S.answers[S.idx] = { text: $('#answerBox').value.trim(), dur: S.curDur || 0, replayUsed: S.replayUsed,
+        pauses: { count: P.count || 0, totalSec: P.totalSec || 0 } };
     }
     if (!S.answers.filter(Boolean).length) {
       toast('답변이 하나도 없습니다. 최소 1문항은 답변해 주세요.');
@@ -2045,5 +2186,7 @@
   /* 테스트·디버깅용 읽기 핸들 (UI에는 영향 없음) */
   window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf,
     gradeAt: gradeAt, skipRule: skipRule, abilityType: abilityType, bandOfDifficulty: bandOfDifficulty,
+    splitSents: splitSents, punctuateStt: punctuateStt, wordsIn: wordsIn, resetPause: resetPause,
+    LONG_PAUSE_MS: LONG_PAUSE_MS,
     buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };
 })();
