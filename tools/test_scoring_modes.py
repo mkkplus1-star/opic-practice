@@ -37,9 +37,10 @@ def graded_avg(pg):
         mode: S.mode,
         gradedTotal: graded.length,
         answered: answered.length,
-        screen: {fn: R.auto.fn, ctx: R.auto.ctx, acc: R.auto.acc, fl: R.auto.fl, autoTotal: R.autoTotal},
-        examExpect: {fn: Math.round(sum('fn')/graded.length), ctx: Math.round(sum('ctx')/graded.length),
-                     acc: Math.round(sum('acc')/graded.length), fl: Math.round(sum('fl')/graded.length)},
+        rule: R.rule,
+        screen: {fn: R.auto.fn, ctx: R.auto.ctx, acc: R.auto.acc, fl: R.auto.fl, autoTotal: R.autoTotal, finalTotal: R.finalTotal},
+        examExpect: answered.length ? {fn: Math.round(sumA('fn')/answered.length), ctx: Math.round(sumA('ctx')/answered.length),
+                     acc: Math.round(sumA('acc')/answered.length), fl: Math.round(sumA('fl')/answered.length)} : null,
         drillExpect: answered.length ? {fn: Math.round(sumA('fn')/answered.length), ctx: Math.round(sumA('ctx')/answered.length),
                      acc: Math.round(sumA('acc')/answered.length), fl: Math.round(sumA('fl')/answered.length)} : null,
         firstAnsweredTotal: answered.length ? answered[0].an.total : null,
@@ -66,10 +67,11 @@ def run():
         pg.click("#startBtn")
         pg.wait_for_selector("#view-exam:not([hidden])")
         total = int(pg.inner_text("#qTotal"))
-        pg.fill("#answerBox", STRONG)   # 1번 자기소개만 답변
+        pg.fill("#answerBox", STRONG)   # 1번 자기소개(워밍업)
         pg.click("#nextBtn")            # 2번으로
         pg.wait_for_timeout(150)
-        pg.click("#finishBtn")          # 2번은 미응답 상태로 결과 보기
+        pg.fill("#answerBox", STRONG)   # 2번만 답변하고 나머지는 스킵
+        pg.click("#finishBtn")
         pg.wait_for_selector("#view-result:not([hidden])", timeout=8000)
         pg.wait_for_timeout(300)
         r = graded_avg(pg)
@@ -77,18 +79,20 @@ def run():
         print("  eyebrow:", r["eyebrow"])
         print("  basis  :", r["basis"])
         print("  band   :", r["band"], "|", r["bandSub"])
-        print("  화면 영역:", r["screen"], "\n  기대(전 문항 분모):", r["examExpect"])
+        print("  화면 영역:", r["screen"], "\n  기대(답변 문항만):", r["examExpect"], "| rule:", r.get("rule"))
         ok_all &= check("exam: 15문항 출제", total == 15, str(total))
-        ok_all &= check("exam: 채점 분모 14문항", r["gradedTotal"] == 14, str(r["gradedTotal"]))
+        ok_all &= check("exam: 채점 대상 14문항(1번 제외)", r["gradedTotal"] == 14, str(r["gradedTotal"]))
         ok_all &= check("exam: 답변 1문항만 집계", r["answered"] == 1, str(r["answered"]))
-        ok_all &= check("exam: 영역 점수 = 전 문항(14) 평균", all(r["screen"][k] == r["examExpect"][k] for k in ("fn", "ctx", "acc", "fl")),
+        ok_all &= check("exam: 영역 점수 = 답변 문항 평균(총체 평가)", all(r["screen"][k] == r["examExpect"][k] for k in ("fn", "ctx", "acc", "fl")),
                         f"{r['screen']} vs {r['examExpect']}")
-        ok_all &= check("exam: 1문항만 답하면 크게 낮은 점수(NH)", r["screen"]["autoTotal"] <= 10 and r["band"] == "NH",
-                        f"autoTotal={r['screen']['autoTotal']} band={r['band']}")
-        ok_all &= check("exam: 안내 문구", r["basis"] == "채점 기준: 2~15번 14문항(미응답 문항은 0점 반영) · 1번 자기소개는 워밍업으로 합산하지 않습니다.",
-                        r["basis"])
+        ok_all &= check("exam: 1문항만 답하면 스킵 13문항 → 낮은 점수(NH~IL)", r["band"] in ("NH", "NH~IL", "IL"),
+                        f"autoTotal={r['screen']['autoTotal']} band={r['band']} rule={r.get('rule')}")
+        ok_all &= check("exam: 안내 문구(총체 평가·스킵)", "총체적으로" in r["basis"] and "스킵" in r["eyebrow"],
+                        r["basis"] + ' | ' + r["eyebrow"])
 
         # ---------- 2) 집중 연습: 1문항만 답하고 결과 ----------
+        pg.click("#homeBtn")
+        pg.wait_for_timeout(250)
         pg.click(".mode-card[data-mode='drill']")
         pg.wait_for_timeout(150)
         # 첫 번째 콤보만 남기고 나머지 해제

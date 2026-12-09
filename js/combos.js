@@ -272,34 +272,53 @@ const COMBO_SETS = {
     { id: 'rp_familyplan',  label: '가족 사정으로 약속 취소', items: ['rp240', 'rp241', 'rp242'], topics: ['familyplan', 'appointment', 'family', 'health', 'gathering', 'food'] }
   ],
 
-  /* ---------- 어드밴스 (비교·분석 → 사회 이슈) ---------- */
+  /* ---------- 난이도 3~4의 14~15번 (일반 주제 2문항 콤보) ----------
+     실제 시험은 난이도 3·4에서 14번에 비교·변화(중급), 15번에 같은 주제로
+     상대에게 3~4가지 질문하기를 낸다. 어드밴스(정책·시사 분석)는 나오지 않는다. */
+  mid: [
+    { id: 'md_movie',    label: '영화 · 극장과 집',    items: ['md01', 'md02'], topics: ['movie', 'performance'] },
+    { id: 'md_cafe',     label: '카페 · 체인과 동네',  items: ['md03', 'md04'], topics: ['cafe', 'food'] },
+    { id: 'md_exercise', label: '운동 · 혼자와 함께',  items: ['md05', 'md06'], topics: ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking', 'golf', 'yoga', 'soccer', 'badminton', 'tennis'] },
+    { id: 'md_travel',   label: '여행 · 계획과 즉흥',  items: ['md07', 'md08'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'staycation', 'biz', 'biz_overseas'] },
+    { id: 'md_home',     label: '집 · 지금과 어릴 적', items: ['md09', 'md10'], topics: ['home', 'rent', 'family', 'roommate', 'dorm', 'interior', 'furniture'] },
+    { id: 'md_work',     label: '일 · 5년 전과 지금',  items: ['md11', 'md12'], topics: ['work', 'school', 'biz'] },
+    { id: 'md_music',    label: '음악 · 혼자와 공연',  items: ['md13', 'md14'], topics: ['music', 'concert', 'performance', 'instrument', 'singing'] },
+    { id: 'md_shopping', label: '쇼핑 · 매장과 온라인', items: ['md15', 'md16'], topics: ['shopping', 'fashion', 'appliance', 'furniture', 'subscription'] },
+    { id: 'md_food',     label: '음식 · 집밥과 외식',  items: ['md17', 'md18'], topics: ['food', 'cooking', 'restaurant', 'cafe'] },
+    { id: 'md_park',     label: '공원 · 지금과 어릴 적', items: ['md19', 'md20'], topics: ['park', 'walking', 'jogging', 'hiking', 'travel'] }
+  ],
+
+  /* ---------- 어드밴스 (비교·분석 → 사회 이슈, 난이도 5~6 전용) ----------
+     level 5 = 일상·기술·환경·소비·여가처럼 내 생활과 이어지는 비교/의견
+     level 6 = 정책·사회구조·노동시장처럼 사회 전체를 다루는 이슈
+     난이도 5는 level 5 세트만, 난이도 6은 전부 사용한다(실제 5-5와 6-6의 차이). */
   advanced: [
-    { id: 'ad_tech',      label: '기술·정보',   items: ['tc06', 'tc07'], topics: ['tech', 'mobile', 'internet', 'ai'] },
-    { id: 'ad_work',      label: '일하는 방식', items: ['wo13', 'wo14'], topics: ['work'] },
-    { id: 'ad_home',      label: '주거·부동산', items: ['ho13', 'ho14'], topics: ['home', 'rent', 'family', 'roommate', 'dorm', 'interior', 'furniture'] },
-    { id: 'ad_transit',   label: '교통·도시',   items: ['trn08', 'trn09'], topics: ['transit', 'traffic', 'drive', 'geography', 'appointment'] },
-    { id: 'ad_env',       label: '환경·기후',   items: ['cl05', 'cl06'], topics: ['climate', 'airquality', 'environment', 'recycling', 'weather'] },
-    { id: 'ad_shopping',  label: '소비·유통',   items: ['sh11', 'sh12'], topics: ['shopping', 'fashion', 'appliance', 'subscription', 'furniture'] },
-    { id: 'ad_travel',    label: '여행·관광',   items: ['tr13', 'tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'biz', 'biz_overseas', 'staycation'] },
-    { id: 'ad_health',    label: '건강·의료',   items: ['hl07', 'hl08'], topics: ['health', 'exercise', 'noexercise', 'gym', 'swimming', 'jogging', 'hiking', 'cycling', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'walking'] },
-    { id: 'ad_education', label: '교육·진로',   items: ['is04', 'is11'], topics: ['school'] },
-    { id: 'ad_media',     label: '미디어·콘텐츠', items: ['mv05', 'mv06'], topics: ['movie', 'music', 'concert', 'performance', 'game', 'reading'] },
+    { id: 'ad_tech',      label: '기술·정보',   level: 5, items: ['tc06', 'tc07'], topics: ['tech', 'mobile', 'internet', 'ai'] },
+    { id: 'ad_work',      label: '일하는 방식', level: 5, items: ['wo13', 'wo14'], topics: ['work'] },
+    { id: 'ad_home',      label: '주거·부동산', level: 6, items: ['ho13', 'ho14'], topics: ['home', 'rent', 'family', 'roommate', 'dorm', 'interior', 'furniture'] },
+    { id: 'ad_transit',   label: '교통·도시',   level: 6, items: ['trn08', 'trn09'], topics: ['transit', 'traffic', 'drive', 'geography', 'appointment'] },
+    { id: 'ad_env',       label: '환경·기후',   level: 5, items: ['cl05', 'cl06'], topics: ['climate', 'airquality', 'environment', 'recycling', 'weather'] },
+    { id: 'ad_shopping',  label: '소비·유통',   level: 5, items: ['sh11', 'sh12'], topics: ['shopping', 'fashion', 'appliance', 'subscription', 'furniture'] },
+    { id: 'ad_travel',    label: '여행·관광',   level: 5, items: ['tr13', 'tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'biz', 'biz_overseas', 'staycation'] },
+    { id: 'ad_health',    label: '건강·의료',   level: 6, items: ['hl07', 'hl08'], topics: ['health', 'exercise', 'noexercise', 'gym', 'swimming', 'jogging', 'hiking', 'cycling', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'walking'] },
+    { id: 'ad_education', label: '교육·진로',   level: 6, items: ['is04', 'is11'], topics: ['school'] },
+    { id: 'ad_media',     label: '미디어·콘텐츠', level: 5, items: ['mv05', 'mv06'], topics: ['movie', 'music', 'concert', 'performance', 'game', 'reading'] },
 
     /* ---------- 14~15번 2차 ---------- */
-    { id: 'ad_jobs_ai',   label: 'AI와 일자리',   items: ['ad201', 'ad202'], topics: ['ai', 'work', 'tech'] },
-    { id: 'ad_single',    label: '1인 가구',      items: ['ad203', 'ad204'], topics: ['single', 'home', 'rent', 'family'] },
-    { id: 'ad_green',     label: '친환경 소비',   items: ['ad205', 'ad206'], topics: ['green', 'environment', 'shopping', 'recycling'] },
-    { id: 'ad_remote',    label: '원격근무',      items: ['ad207', 'ad208'], topics: ['remote', 'work', 'tech'] },
-    { id: 'ad_content',   label: '콘텐츠 소비',   items: ['ad209', 'ad210'], topics: ['content', 'movie', 'mobile', 'internet'] },
-    { id: 'ad_family',    label: '가족 형태',     items: ['ad211', 'ad212'], topics: ['family', 'holiday', 'home'] },
-    { id: 'ad_edu_ai',    label: 'AI 시대 교육',  items: ['ad213', 'ad214'], topics: ['eduai', 'school', 'ai'] }
+    { id: 'ad_jobs_ai',   label: 'AI와 일자리',   level: 6, items: ['ad201', 'ad202'], topics: ['ai', 'work', 'tech'] },
+    { id: 'ad_single',    label: '1인 가구',      level: 5, items: ['ad203', 'ad204'], topics: ['single', 'home', 'rent', 'family'] },
+    { id: 'ad_green',     label: '친환경 소비',   level: 5, items: ['ad205', 'ad206'], topics: ['green', 'environment', 'shopping', 'recycling'] },
+    { id: 'ad_remote',    label: '원격근무',      level: 5, items: ['ad207', 'ad208'], topics: ['remote', 'work', 'tech'] },
+    { id: 'ad_content',   label: '콘텐츠 소비',   level: 5, items: ['ad209', 'ad210'], topics: ['content', 'movie', 'mobile', 'internet'] },
+    { id: 'ad_family',    label: '가족 형태',     level: 6, items: ['ad211', 'ad212'], topics: ['family', 'holiday', 'home'] },
+    { id: 'ad_edu_ai',    label: 'AI 시대 교육',  level: 5, items: ['ad213', 'ad214'], topics: ['eduai', 'school', 'ai'] }
   ]
 };
 
 /* 세트를 id 로 찾는다 */
 function comboSetById(id) {
   if (!id) return null;
-  const all = [].concat(COMBO_SETS.survey, COMBO_SETS.drop, COMBO_SETS.roleplay, COMBO_SETS.advanced);
+  const all = [].concat(COMBO_SETS.survey, COMBO_SETS.drop, COMBO_SETS.roleplay, COMBO_SETS.mid, COMBO_SETS.advanced);
   for (let i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
   return null;
 }

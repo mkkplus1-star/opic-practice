@@ -7,7 +7,7 @@
 확인 항목
   1) 결과 화면에 자가 점검 카드/버튼이 없고, 안내·복사 텍스트에도 '자가' 표현이 없다
   2) 총점(finalTotal) = 자동 채점 4대 영역 가중 합산값 그대로
-  3) 실전 모의고사: 미응답 0점 · 전 문항 분모 유지
+  3) 실전 모의고사: 답변 문항 총체 평가 + 스킵 감점·상한 규칙
   4) 집중 연습: 답변한 문항만 분모 유지
 """
 import os
@@ -33,7 +33,7 @@ READ = """() => {
   const sumA = k => answered.reduce((s, r) => s + r.an[k], 0);
   return {
     mode: S.mode, gradedTotal: graded.length, answered: answered.length,
-    auto: R.auto, autoTotal: R.autoTotal, finalTotal: R.finalTotal, band: R.band,
+    auto: R.auto, autoTotal: R.autoTotal, finalTotal: R.finalTotal, band: R.band, rule: R.rule,
     selfScore: R.selfScore === undefined ? 'undefined' : R.selfScore,
     hasSelfState: 'selfChecks' in S,
     selfGrid: document.querySelectorAll('#selfGrid').length,
@@ -41,8 +41,9 @@ READ = """() => {
     bodyText: document.body.innerText,
     bandSub: document.querySelector('#bandSub').textContent.trim(),
     eyebrow: document.querySelector('#resultEyebrow').textContent.trim(),
-    examExpect: { fn: Math.round(sum('fn') / graded.length), ctx: Math.round(sum('ctx') / graded.length),
-                  acc: Math.round(sum('acc') / graded.length), fl: Math.round(sum('fl') / graded.length) },
+    basis: document.querySelector('#scoreBasis').textContent.trim(),
+    examExpect: answered.length ? { fn: Math.round(sumA('fn') / answered.length), ctx: Math.round(sumA('ctx') / answered.length),
+                  acc: Math.round(sumA('acc') / answered.length), fl: Math.round(sumA('fl') / answered.length) } : null,
     drillExpect: answered.length ? { fn: Math.round(sumA('fn') / answered.length), ctx: Math.round(sumA('ctx') / answered.length),
                   acc: Math.round(sumA('acc') / answered.length), fl: Math.round(sumA('fl') / answered.length) } : null
   };
@@ -78,19 +79,21 @@ def main():
         r = pg.evaluate(READ)
         print('\n[실전] graded %d · answered %d · auto %d · final %d · band %s'
               % (r['gradedTotal'], r['answered'], r['autoTotal'], r['finalTotal'], r['band']))
-        check('실전: 1문항만 답하고도 전 문항(분모) 유지', r['gradedTotal'] == r['answered'] + (r['gradedTotal'] - 1) and r['gradedTotal'] == 14, str(r['gradedTotal']))
+        check('실전: 1문항만 답하고 스킵 13문항 집계', r['gradedTotal'] == 14 and r['answered'] == 1, '%s/%s' % (r['answered'], r['gradedTotal']))
         check('실전: 답변 1문항만 집계', r['answered'] == 1, str(r['answered']))
-        check('실전: 영역 점수 = 전 문항 평균', all(r['auto'][k] == r['examExpect'][k] for k in ('fn', 'ctx', 'acc', 'fl')),
+        check('실전: 영역 점수 = 답변 문항 평균(총체 평가)', all(r['auto'][k] == r['examExpect'][k] for k in ('fn', 'ctx', 'acc', 'fl')),
               '%s vs %s' % (r['auto'], r['examExpect']))
-        expect_total = round(r['auto']['fn'] * .30 + r['auto']['ctx'] * .25 + r['auto']['acc'] * .20 + r['auto']['fl'] * .25)
-        check('실전: 총점 = 자동 100%', r['finalTotal'] == r['autoTotal'] == expect_total,
-              'final=%s auto=%s expect=%s' % (r['finalTotal'], r['autoTotal'], expect_total))
+        base = round(r['auto']['fn'] * .30 + r['auto']['ctx'] * .25 + r['auto']['acc'] * .20 + r['auto']['fl'] * .25)
+        rule = r['rule'] or {}
+        expect_total = max(0, min(base - (rule.get('penalty') or 0), rule.get('ceiling', 100)))
+        check('실전: 총점 = 자동 100% − 스킵 감점(상한 적용)', r['autoTotal'] == base and r['finalTotal'] == expect_total,
+              'final=%s expect=%s base=%s rule=%s' % (r['finalTotal'], expect_total, r['autoTotal'], rule))
         check('실전: 자가 점검 카드/버튼 없음', r['selfGrid'] == 0 and r['selfButtons'] == 0,
               'grid=%s buttons=%s' % (r['selfGrid'], r['selfButtons']))
         check('실전: 결과 화면에 자가 표현 없음', '자가' not in r['bodyText'] and '자가' not in r['bandSub'],
               r['bandSub'])
         check('실전: state 에 selfChecks 없음', r['hasSelfState'] is False and r['selfScore'] == 'undefined', str(r['selfScore']))
-        check('실전: 안내 문구 유지(미응답 0점)', '미응답' in r['eyebrow'] and '0점 반영' in r['eyebrow'], r['eyebrow'])
+        check('실전: 안내 문구(스킵·상한 반영)', ('스킵' in r['eyebrow'] or '스킵' in r['basis']) and '총체적으로' in r['basis'], r['eyebrow'] + ' | ' + r['basis'])
 
         # ---- 집중 연습: 한 콤보만, 1문항 답변 ----
         pg.click('#homeBtn')

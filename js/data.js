@@ -216,7 +216,7 @@ const SURVEY = [
   },
   {
     id: 'p5', part: 5, block: 'exercise', title: '운동', type: 'multi', min: 1,
-    note: '1개 이상 · “운동을 전혀 하지 않음”을 고르면 운동 주제 콤보는 출제되지 않습니다',
+    note: '1개 이상 · “운동을 전혀 하지 않음”을 고르면 다른 운동은 자동 해제되고, 운동 주제 콤보는 출제되지 않습니다',
     items: [
       { id: 'jogging',  label: '조깅',          icon: '🏃', topics: ['jogging', 'park'] },
       { id: 'walking',  label: '걷기',          icon: '🚶', topics: ['walking', 'park'] },

@@ -17,16 +17,16 @@ SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js', 'js/questions-3.j
        'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js',
        'js/questions-7.js', 'js/questions-8.js', 'js/questions-9.js',
        'js/roleplay.js', 'js/roleplay-2.js', 'js/questions-10.js', 'js/roleplay-3.js',
-       'js/questions-11.js', 'js/combos.js']
+       'js/questions-11.js', 'js/questions-12.js', 'js/combos.js']
 
 JS = r'''
 var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {})};
 QDB.forEach(function (q) {
-  out.objs.push({id: q.id, cat: q.cat, topic: q.topic || '', fn: q.fn || '', sub: q.sub || '',
+  out.objs.push({id: q.id, cat: q.cat, topic: q.topic || '', fn: q.fn || '', sub: q.sub || '', asks: q.asks || 0,
                  q: q.q || '', ko: q.ko || '', hasBody: !!q.body, hasMis: !!q.mis, voc: (q.voc || []).length,
                  open: !!q.open, close: !!q.close, il: !!q.il, im: !!q.im, ih: !!q.ih});
 });
-['survey', 'drop', 'roleplay', 'advanced'].forEach(function (k) {
+['survey', 'drop', 'roleplay', 'mid', 'advanced'].forEach(function (k) {
   out.sets[k] = COMBO_SETS[k].map(function (s) { return {id: s.id, label: s.label, items: s.items, pick: s.pick || [], topics: s.topics || []}; });
 });
 JSON.stringify(out);
@@ -35,6 +35,7 @@ JSON.stringify(out);
 FN_SEQ = {
     'survey': [['묘사'], ['습관/루틴', '선호'], ['과거경험']],
     'drop': [['묘사'], ['비교', '습관/루틴', '이슈'], ['과거경험']],
+    'mid': [['비교', '묘사', '선호'], ['롤플레이']],
     'advanced': [['비교', '이슈'], ['이슈', '비교']],
 }
 
@@ -91,8 +92,15 @@ def main():
                             problems.append('%s %d번 유형 %s (기대 %s)' % (s['id'], i + 1, fns[i], '/'.join(allowed)))
             else:
                 subs = [by_id[i]['sub'] if i in by_id else '?' for i in s['items']]
-                if len(subs) != 3 or subs[0] != 'ask' or subs[2] != 'exp' or subs[1] not in ('solve', 'alt'):
-                    problems.append('%s 롤플레이 구성 %s' % (s['id'], subs))
+                if kind == 'roleplay':
+                    if len(subs) != 3 or subs[0] != 'ask' or subs[2] != 'exp' or subs[1] not in ('solve', 'alt'):
+                        problems.append('%s 롤플레이 구성 %s' % (s['id'], subs))
+                elif kind == 'mid':
+                    # 14번 비교/묘사 + 15번 같은 주제로 질문하기(ask, 3~4개)
+                    if len(subs) != 2 or subs[1] != 'ask':
+                        problems.append('%s 중급 콤보 구성 %s' % (s['id'], subs))
+                    elif not (3 <= (by_id[s['items'][1]].get('asks') or 0) <= 4):
+                        problems.append('%s 15번 asks 값 %s' % (s['id'], by_id[s['items'][1]].get('asks')))
             if len(set(s['items'])) != len(s['items']):
                 problems.append('%s 안에 중복 문항' % s['id'])
 

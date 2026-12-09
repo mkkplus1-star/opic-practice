@@ -5,7 +5,7 @@
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209.py
 
 확인 항목
-  1) 데이터: QDB 674문항 · 콤보 184세트 · 신규 14세트 구성(묘사/습관·선호/과거경험)
+  1) 데이터: QDB 694문항 · 콤보 194세트 · 신규 14세트 구성(묘사/습관·선호/과거경험)
   2) 서베이: '수강 경험 없음' 삭제, 실제 3문항 구조(학생 여부 → 최근 수강 4지선다)
      · 학생 '예'일 때 최근 수강 문항이 숨겨지는지
   3) 운동 미선택(운동을 전혀 하지 않음 / 미선택) 300회 출제에서 운동 문항 0건
@@ -88,7 +88,7 @@ def main():
         # ---------------- 1) 데이터 ----------------
         meta = pg.evaluate("""() => ({
             count: QDB.length,
-            sets: ['survey','drop','roleplay','advanced'].reduce((o,k)=>(o[k]=COMBO_SETS[k].length,o),{}),
+            sets: ['survey','drop','roleplay','mid','advanced'].reduce((o,k)=>(o[k]=COMBO_SETS[k].length,o),{}),
             survey: COMBO_SETS.survey.filter(s=>s.id.startsWith('sv_music3')||s.id.startsWith('sv_music4')
                 ||s.id.startsWith('sv_park3')||s.id.startsWith('sv_park4')
                 ||s.id.startsWith('sv_jogging3')||s.id.startsWith('sv_jogging4')
@@ -103,8 +103,8 @@ def main():
             noExerciseSet: (COMBO_SETS.survey.filter(s=>s.id==='sv_noexercise')[0]||{}).items,
             surveyMap: SURVEY_SET
         })""")
-        check('QDB 674문항', meta['count'] == 674, meta['count'])
-        check('콤보 184세트 (서베이 87)', sum(meta['sets'].values()) == 184 and meta['sets']['survey'] == 87,
+        check('QDB 694문항', meta['count'] == 694, meta['count'])
+        check('콤보 194세트 (서베이 87)', sum(meta['sets'].values()) == 194 and meta['sets']['survey'] == 87,
               meta['sets'])
         check('신규 14세트 수', len(meta['survey']) == 14, len(meta['survey']))
         seq_ok = all(s['fns'] == ['묘사', '습관/루틴', '과거경험'] or s['fns'] == ['묘사', '선호', '과거경험']
@@ -173,7 +173,7 @@ def main():
         coverage = pg.evaluate("""(topicState) => {
             const S = window.__OPIC.state;
             const qSet = {};
-            ['survey','drop','roleplay','advanced'].forEach(k=>COMBO_SETS[k].forEach(s=>s.items.forEach(i=>{qSet[i]=s.id;})));
+            ['survey','drop','roleplay','mid','advanced'].forEach(k=>COMBO_SETS[k].forEach(s=>s.items.forEach(i=>{qSet[i]=s.id;})));
             const out = {};
             Object.keys(topicState).forEach(topic => {
                 const st = Object.assign({field:'nowork', student:'notstudent', course:'old', housing:'alone',
@@ -217,8 +217,8 @@ def main():
             S.difficulty = 3;
         }""")
         # 화면을 실제로 다시 그리면서 '운동을 전혀 하지 않음'만 남긴다
-        pg.click('[data-part="p5"][data-item="noexercise"]')   # walking + noexercise
-        pg.click('[data-part="p5"][data-item="walking"]')      # walking 제거 → noexercise만
+        # 2026-12-09 2차: '운동 안 함'은 배타 선택 — 클릭 한 번에 다른 운동이 해제된다
+        pg.click('[data-part="p5"][data-item="noexercise"]')
         hint = pg.inner_text('#surveyHint')
         check('운동 미선택 안내 문구 표시', '운동 주제 콤보는 나오지 않습니다' in hint, hint)
         pg.screenshot(path=os.path.join(OUT, '01-survey.png'), full_page=True)

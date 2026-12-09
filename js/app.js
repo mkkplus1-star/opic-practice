@@ -232,13 +232,20 @@
       if (part.type === 'single') {
         S.survey[part.block] = id;
       } else {
-        const list = (S.survey[part.block] || []).slice();
+        let list = (S.survey[part.block] || []).slice();
         const at = list.indexOf(id);
         if (at !== -1) {
           if (list.length <= part.min) { toast(`Part ${part.part}는 최소 ${part.min}개를 골라야 합니다.`); return; }
           list.splice(at, 1);
         } else {
           list.push(id);
+        }
+        /* 실제 서베이처럼 '운동을 전혀 하지 않음'은 개별 운동과 함께 고를 수 없다.
+           운동을 전혀 하지 않음을 고르면 다른 운동은 해제되고, 운동을 고르면
+           '전혀 하지 않음'이 해제된다. */
+        if (part.block === 'exercise') {
+          if (id === 'noexercise') list = ['noexercise'];
+          else list = list.filter(x => x !== 'noexercise');
         }
         S.survey[part.block] = list;
       }
@@ -305,9 +312,19 @@
 
   function renderDiff() {
     const box = $('#diffChips');
+    const DIFF_NOTE = {
+      1: '12문항 · 자기소개 + 콤보 3세트 + 롤플레이 2문항. 어드밴스 없음 (NH~IL 목표)',
+      2: '12문항 · 자기소개 + 콤보 3세트 + 롤플레이 2문항. 어드밴스 없음 (NH~IL 목표)',
+      3: '15문항 · 11~13번 롤플레이 + 14~15번은 일반 2문항(비교 → 질문하기) (IM 목표)',
+      4: '15문항 · 11~13번 롤플레이 + 14~15번은 일반 2문항(비교 → 질문하기) (IM~IH 목표)',
+      5: '15문항 · 11~13번 롤플레이 + 14~15번 어드밴스(일상·기술·환경 비교/의견) (IM3~IH 목표)',
+      6: '15문항 · 11~13번 롤플레이 + 14~15번 어드밴스(정책·사회 이슈까지) (IH~AL 목표)'
+    };
     box.innerHTML = [1, 2, 3, 4, 5, 6].map(d =>
-      `<button class="diff-btn${d === S.difficulty ? ' is-on' : ''}" data-diff="${d}" role="radio" aria-checked="${d === S.difficulty}" title="${d <= 2 ? '12문항' : '15문항'}">${d}</button>`
+      `<button class="diff-btn${d === S.difficulty ? ' is-on' : ''}" data-diff="${d}" role="radio" aria-checked="${d === S.difficulty}" title="${d <= 2 ? '12문항 · 어드밴스 없음' : (d <= 4 ? '15문항 · 14~15번 일반 콤보' : '15문항 · 14~15번 어드밴스')}">${d}</button>`
     ).join('');
+    const note = $('#diffNote');
+    if (note) note.textContent = DIFF_NOTE[S.difficulty] || '';
     box.onclick = (e) => {
       const b = e.target.closest('[data-diff]');
       if (!b) return;
@@ -492,14 +509,21 @@
     return chosen;
   }
 
-  /* 실제 시험 구조
-     1 자기소개 → 2~4 콤보1(서베이 A) → 5~7 콤보2(서베이 B) → 8~10 콤보3(돌발)
-     → 11~13 콤보4(롤플레이) → 14~15 콤보5(어드밴스)
-     난이도 1~2(12문항)는 콤보 1~4만, 롤플레이도 2문항(질문·문제)까지. */
+  /* 실제 시험 구조 (난이도 구간별로 개수가 다르다)
+     · 1~2  (12문항): 1 자기소개 → 콤보1·2·3(각 3) → 롤플레이 2문항(질문·대안). 어드밴스 없음.
+     · 3~4  (15문항): 1 자기소개 → 콤보1·2·3(각 3) → 롤플레이 11~13 → 14~15 일반 2문항 콤보(비교 → 질문하기).
+     · 5~6  (15문항): 1 자기소개 → 콤보1·2·3(각 3) → 롤플레이 11~13 → 14~15 어드밴스(비교·분석 → 사회 이슈).
+       5는 일상·기술·환경·소비형 세트만, 6은 정책·사회구조형까지 전부.
+     난이도 6은 실제처럼 과거 경험·비교가 섞인 콤보가 더 자주 나오도록 세트 선택에
+     가중을 주지 않고, 14~15 어드밴스 범위만 넓힌다. */
+  function bandOfDifficulty(d) {
+    return d <= 2 ? 'basic' : (d <= 4 ? 'mid' : 'adv');
+  }
+
   function buildExam() {
     const rows = [];   /* { q, no, label, pos, size } */
-    const need = S.difficulty <= 2 ? 12 : 15;
-    const full = need >= 15;
+    const band = bandOfDifficulty(S.difficulty);
+    const need = band === 'basic' ? 12 : 15;
     const usedSets = [];
     const pushCombo = (no, label, items) => {
       const qs = items.filter(Boolean);
@@ -513,7 +537,9 @@
     const surveyPool = COMBO_SETS.survey.filter(allowedSet);
     const dropPool = COMBO_SETS.drop.filter(allowedSet);
     const rolePool = COMBO_SETS.roleplay.filter(allowedSet);
-    const advPool = COMBO_SETS.advanced.filter(allowedSet);
+    const midPool = COMBO_SETS.mid.filter(allowedSet);
+    const advPool = COMBO_SETS.advanced.filter(allowedSet)
+      .filter(s => S.difficulty >= 6 || (s.level || 5) <= 5);
 
     const primary = pickedSetIds(['leisure', 'hobby', 'exercise', 'vacation'])
       .filter(id => allowedSet(comboSetById(id)));
@@ -550,16 +576,20 @@
     const setD = pickDropSet(examTopics, usedSets, dropPool);
     pushCombo(3, '돌발 · ' + setD.label, setQuestions(setD));
 
-    /* 콤보 4: 롤플레이 — 서베이·돌발 주제와 이어지는 상황을 우선 */
+    /* 콤보 4: 롤플레이 — 서베이·돌발 주제와 이어지는 상황을 우선 (12문항 구간은 2문항) */
     const rpTopics = examTopics.concat(topicsOfSet(setD));
     const setR = pickSetByTopic(rolePool, rpTopics, usedSets);
-    pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, full ? 3 : 2));
+    pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, band === 'basic' ? 2 : 3));
 
-    /* 콤보 5: 어드밴스 — 비교·분석 → 사회 이슈 (15문항일 때) */
-    if (full) {
+    /* 콤보 5: 14~15 — 난이도 구간에 따라 유형이 갈린다 */
+    if (band === 'mid') {
+      const midTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
+      const setE = pickSetByTopic(midPool, midTopics, usedSets);
+      pushCombo(5, '일반 · ' + setE.label, setQuestions(setE));
+    } else if (band === 'adv') {
       const advTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
       const setE = pickSetByTopic(advPool, advTopics, usedSets);
-      pushCombo(5, setE.label + ' · 심화', setQuestions(setE));
+      pushCombo(5, '어드밴스 · ' + setE.label, setQuestions(setE));
     }
 
     const out = rows.slice(0, need);
@@ -1377,33 +1407,77 @@
     return cur;
   }
 
+  /* ---------------- 스킵(미응답) 처리 — 실제 OPIc 채점 관행 ----------------
+     실제 OPIc은 문항별 점수를 더하는 시험이 아니라 녹음된 전체 답변을 ACTFL 기준으로
+     총체적으로(Holistic) 평가한다. 그래서 1~2문항을 넘겨도 나머지 답변의 수준이
+     일관되면 등급이 크게 떨어지지 않고, 같은 유형을 다른 문항에서 잘했으면 감점이
+     희석된다. 반면 3문항부터는 발화 표본이 줄어 등급에 상한이 걸리고, 롤플레이(11~13)와
+     한 콤보를 통째로 비우면 감점이 크다. */
+  const SKIP_FREE = 2;
+
+  function skipRule(graded) {
+    const skips = graded.filter(r => r.an.empty);
+    const n = skips.length;
+    const rpSkip = skips.filter(r => r.q.cat === 'roleplay').length;
+    /* 콤보 하나를 통째로 비웠는지 (comboMeta는 문항 순서와 1:1) */
+    const byCombo = {};
+    graded.forEach(r => {
+      const cm = (S.comboMeta || [])[r.i];
+      if (!cm || !cm.no) return;
+      if (!byCombo[cm.no]) byCombo[cm.no] = { size: cm.size, empty: 0, label: cm.label };
+      if (r.an.empty) byCombo[cm.no].empty++;
+    });
+    const comboMiss = Object.keys(byCombo)
+      .filter(k => byCombo[k].size >= 2 && byCombo[k].empty === byCombo[k].size)
+      .map(k => byCombo[k].label);
+
+    let penalty = 0, ceiling = 100;
+    if (n === 0 || n === 1) penalty = 0;
+    else if (n === 2) penalty = 2;
+    else if (n === 3) { penalty = 5; ceiling = 87; }        /* IH 상한 */
+    else if (n === 4) { penalty = 9; ceiling = 79; }        /* IM3 상한 */
+    else {
+      penalty = 14 + (n - 5) * 6;                           /* 5문항부터는 발화량 부족을 크게 */
+      ceiling = n >= 11 ? 25 : (n >= 8 ? 51 : 65);            /* IL · IM1 · IM2 상한 */
+    }
+    if (rpSkip) {
+      penalty += 5 * rpSkip;
+      ceiling = Math.min(ceiling, rpSkip >= 2 ? 79 : 87);
+    }
+    if (comboMiss.length) {
+      penalty += 8;
+      ceiling = Math.min(ceiling, 79);
+    }
+    return { skips: n, free: SKIP_FREE, penalty: penalty, ceiling: ceiling, rpSkip: rpSkip, comboMiss: comboMiss };
+  }
+
   /* ---------------- 결과 계산 ---------------- */
   function computeResult() {
     const rows = S.questions.map((q, i) => {
       const a = S.answers[i] || { text: '', dur: 0 };
       const an = analyze(q, a);
-      return { q: q, a: a, an: an };
+      return { q: q, a: a, an: an, i: i };
     });
     /* 1번 자기소개(워밍업)는 채점 제외 — 실제 OPIc과 동일하게 2번부터만 합산 */
     const graded = rows.filter(r => !isWarmup(r.q));
     const valid = graded.filter(r => !r.an.empty);
-    /* 실전 모의고사는 채점 대상 전 문항이 분모다. 실제 ACTFL OPIc처럼 답하지 않고 넘긴 문항은
-       과업 수행 실패로 0점 처리해 전체 문항 수로 나눈다 (1문항만 답해도 고득점이 나오지 않게).
-       집중 연습은 사용자가 고른 문항 중 실제로 답한 문항만으로 평균을 낸다. */
+    /* 실제 OPIc과 같이 “답한 문항의 수준”을 중심으로 본다. 미응답 문항을 0점으로
+       분모에 넣어 평균을 깎지 않고, 발화량 부족은 아래 skipRule로 상한·감점 처리한다. */
     const isExam = S.mode === 'exam';
-    const denom = isExam ? graded.length : valid.length;
-    const pool = isExam ? graded : valid;
-    const avg = (key) => denom ? Math.round(pool.reduce((s, r) => s + r.an[key], 0) / denom) : 0;   // 미응답은 analyze()가 0점이라 그대로 합산된다
+    const pool = valid;
+    const denom = valid.length;
+    const avg = (key) => denom ? Math.round(pool.reduce((s, r) => s + r.an[key], 0) / denom) : 0;
     const auto = {
       fn: avg('fn'), ctx: avg('ctx'), acc: avg('acc'), fl: avg('fl')
     };
     const autoTotal = Math.round(auto.fn * 0.30 + auto.ctx * 0.25 + auto.acc * 0.20 + auto.fl * 0.25);
 
-    /* 총점은 자동 채점 100% — 4대 영역 가중 합산값을 그대로 쓴다 */
-    const finalTotal = autoTotal;
+    /* 실전 모의고사만 스킵 규칙을 적용한다. 집중 연습은 답한 문항만 평균낸다. */
+    const rule = isExam ? skipRule(graded) : null;
+    const finalTotal = rule ? clamp(autoTotal - rule.penalty, 0, rule.ceiling) : autoTotal;
 
     return {
-      rows: rows, graded: graded, auto: auto, autoTotal: autoTotal,
+      rows: rows, graded: graded, auto: auto, autoTotal: autoTotal, rule: rule,
       finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length,
       unanswered: graded.length - valid.length, denom: denom, mode: S.mode,
       gradedTotal: graded.length, warmupRows: rows.length - graded.length
@@ -1420,7 +1494,7 @@
     const th = THRESH[S.target];
 
     $('#resultEyebrow').textContent = S.mode === 'exam'
-      ? `실전 모의고사 · ${R.gradedTotal}문항 채점${R.unanswered ? ` · 미응답 ${R.unanswered}문항 0점 반영` : ''}${R.warmupRows ? ' (1번 자기소개 워밍업 제외)' : ''}`
+      ? `실전 모의고사 · 난이도 ${S.difficulty} · ${R.answered}/${R.gradedTotal}문항 답변${R.unanswered ? ` · 스킵 ${R.unanswered}문항` : ''}${R.warmupRows ? ' (1번 자기소개 워밍업 제외)' : ''}`
       : `집중 연습 · 답변한 ${R.answered}문항 기준`;
     $('#resultTitle').textContent = '예상 등급 구간';
     $('#bandText').textContent = R.band;
@@ -1428,7 +1502,9 @@
     const basis = $('#scoreBasis');
     if (basis) {
       basis.textContent = S.mode === 'exam'
-        ? `채점 기준: 2~${S.questions.length}번 ${R.gradedTotal}문항(미응답 문항은 0점 반영) · 1번 자기소개는 워밍업으로 합산하지 않습니다.`
+        ? (R.answered === 0
+          ? '채점 기준: 답변한 문항이 없어 점수를 계산하지 않았습니다. 1~2문항 스킵은 괜찮지만, 발화가 있어야 등급을 낼 수 있습니다.'
+          : `채점 기준: 실제 OPIc처럼 답변한 ${R.answered}문항 전체를 총체적으로 평가하고, 1~2문항 스킵은 감점 없이 넘어갑니다. 3문항부터는 등급 상한이 걸립니다. 1번 자기소개는 워밍업으로 제외합니다.`)
         : `채점 기준: 집중 연습 — 답변한 ${R.answered}문항 기준 평균(미응답 문항 제외)`;
     }
     $('#targetText').textContent = g.label;
@@ -1469,9 +1545,18 @@
     });
     if (!gaps.length) gaps.push('<li class="ok">4개 영역 모두 목표 기준을 넘었습니다. 다음 단계는 시간 압박 속 정확성 유지입니다.</li>');
     const unanswered = R.unanswered;
-    if (unanswered) gaps.push(S.mode === 'exam'
-      ? `<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 실전 모의고사는 실제 시험처럼 미응답 문항을 0점으로 반영해 ${R.gradedTotal}문항 평균으로 채점합니다. (1번 워밍업 제외)</li>`
-      : `<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
+    if (unanswered) {
+      if (S.mode === 'exam') {
+        const rule = R.rule || { penalty: 0, ceiling: 100, rpSkip: 0, comboMiss: [] };
+        const detail = [`스킵 ${unanswered}문항 — 감점 ${rule.penalty}점`];
+        if (rule.ceiling < 100) detail.push(`등급 상한 ${bandOf(rule.ceiling)}`);
+        if (rule.rpSkip) detail.push(`롤플레이 스킵 ${rule.rpSkip}문항`);
+        if (rule.comboMiss.length) detail.push(`콤보 전체 누락: ${rule.comboMiss.join(', ')}`);
+        gaps.push(`<li>${detail.join(' · ')}. 실제 오픽은 1~2문항 스킵은 크게 감점하지 않지만(ACTFL 총체적 평가), 3문항 이상 비우면 발화 표본이 줄어 등급에 불리합니다. 롤플레이(11~13번)는 스킵 금지입니다.</li>`);
+      } else {
+        gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
+      }
+    }
     $('#gapList').innerHTML = gaps.join('');
 
     /* 보완 포인트 */
@@ -1493,7 +1578,9 @@
       tips.push('과거 경험 문항은 첫 문장부터 마지막 문장까지 과거 시제로 유지하세요. 현재로 돌아가는 순간 감점됩니다.');
       tips.push('문장 시작을 It/There/I만 반복하지 말고 What I like most is …, The reason is … 같은 구조를 섞으세요.');
     }
-    tips.push(`현재 ${R.autoTotal}점 · ${R.band}.` + (R.finalTotal >= targetScore
+    tips.push((S.mode === 'exam' && R.unanswered
+      ? `답변 문항 평균 ${R.autoTotal}점 → 스킵 반영 ${R.finalTotal}점 · ${R.band}.`
+      : `현재 ${R.finalTotal}점 · ${R.band}.`) + (R.finalTotal >= targetScore
       ? ` 목표 ${S.target} 구간에 도달했습니다 — 이제 정확성과 시간 관리를 유지하세요.`
       : ` 목표 ${S.target} 기준까지 약 ${Math.max(1, targetScore - R.finalTotal)}점 남았습니다.`));
     if (S.target === 'NH' || S.target === 'IL') {
@@ -1541,7 +1628,7 @@
              </div>
              <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`)
         : (an.empty
-          ? `<div class="mini-scores">${S.mode === 'exam' ? '미응답 · 0점으로 반영' : '채점 불가 (답변 없음)'}</div>`
+          ? `<div class="mini-scores">${S.mode === 'exam' ? '미응답 · 스킵(발화 없음)' : '채점 불가 (답변 없음)'}</div>`
           : `<div class="mini-scores">
              <span>발화량 <b>${an.words}</b>단어</span>
              <span>문장 <b>${an.sentences}</b>개</span>
@@ -1554,7 +1641,7 @@
         <summary>
           <span class="num">${i + 1}</span>
           <span class="qt">${escapeHtml(q.q)}</span>
-          <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? (S.mode === 'exam' ? '미응답 · 0점 반영' : '미응답') : an.total + '점')}</span>
+          <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? (S.mode === 'exam' ? '미응답 · 스킵' : '미응답') : an.total + '점')}</span>
         </summary>
         <div class="qbody">
           <p class="muted small">${escapeHtml(q.ko)}</p>
@@ -1595,7 +1682,7 @@
     lines.push(S.mode === 'exam' ? 'OPIc 실전 모의고사 · 등급별 분석 결과' : 'OPIc 주제별 집중 연습 · 등급별 분석 결과');
     lines.push('목표 등급: ' + S.target + ' | 예상 구간: ' + R.band + ' | 총점 ' + R.finalTotal + '점(자동 채점 100%)' + (R.warmupRows ? ' | 1번 자기소개 워밍업 제외' : ''));
     lines.push(S.mode === 'exam'
-      ? '채점 기준: ' + R.gradedTotal + '문항 기준(미응답 ' + R.unanswered + '문항은 0점 반영)'
+      ? '채점 기준: 답변한 ' + R.answered + '/' + R.gradedTotal + '문항 총체 평가 · 스킵 ' + R.unanswered + '문항(감점 ' + ((R.rule && R.rule.penalty) || 0) + '점' + ((R.rule && R.rule.ceiling < 100) ? ' · 등급 상한 ' + bandOf(R.rule.ceiling) : '') + ')'
       : '채점 기준: 답변한 ' + R.answered + '문항 기준 평균(미응답 문항 제외)');
     lines.push('4대 영역 — 과제 수행 ' + R.auto.fn + ' / 문맥·내용 ' + R.auto.ctx + ' / 정확성·시제 ' + R.auto.acc + ' / 유창성·발화량 ' + R.auto.fl);
     lines.push('');
