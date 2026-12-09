@@ -1204,7 +1204,13 @@
           else interimTxt += res[0].transcript;
         }
         noteResultGap();
-        if (finalTxt) S.recogText = (S.recogText + ' ' + finalTxt).replace(/\s+/g, ' ').trim();
+        if (finalTxt) {
+          const prev = S.recogText || '';
+          let add = finalTxt.trim();
+          /* 앞 문장이 끝난 뒤 새 확정 구간이 소문자로 시작하면 문장 첫 글자를 대문자로 */
+          if (/[.!?…]$/.test(prev) && /^[a-z]/.test(add)) add = add.charAt(0).toUpperCase() + add.slice(1);
+          S.recogText = (prev + ' ' + add).replace(/\s+/g, ' ').trim();
+        }
         const box = $('#answerBox');
         if (!S.manualEdit) {
           box.value = (S.recogText + (interimTxt ? ' ' + interimTxt : '')).trim();

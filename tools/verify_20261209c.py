@@ -101,6 +101,21 @@ def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         ctx = b.new_context(viewport={'width': 1440, 'height': 900}, locale='ko-KR')
+        # 가짜 SpeechRecognition — 받아쓰기 경로를 브라우저에서 재현하기 위한 스텁
+        ctx.add_init_script("""
+            class FakeSR {
+                constructor(){
+                    window.__fakeSR = this;
+                    this.lang = ''; this.continuous = false; this.interimResults = false;
+                    this.maxAlternatives = 1; this.results = [];
+                }
+                start(){ const self = this; setTimeout(() => { if (self.onstart) self.onstart(); }, 0); }
+                stop(){}
+                abort(){}
+            }
+            window.SpeechRecognition = FakeSR;
+            window.webkitSpeechRecognition = FakeSR;
+        """)
         pg = ctx.new_page()
         pg.on('console', lambda m: console.append(m.text) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: console.append('[pageerror] %s' % e))
@@ -404,6 +419,58 @@ def main():
               any('긴 침묵 2회(총 9초)' in n for n in pause['two']['notes']), pause['two']['notes'])
         check('침묵: 총점에도 반영됨', pause['two']['total'] < pause['base']['total'],
               (pause['base']['total'], pause['two']['total']))
+
+        # ---------------- 2-5) 가짜 SpeechRecognition으로 받아쓰기 경로 검증 ----------------
+        # 누적 결과(resultIndex) 형태로 이벤트를 보내 중복 방지 로직까지 함께 확인한다.
+        # 앱이 SpeechRecognition을 만들도록 녹음 버튼을 눌러 핸들러를 붙인다 (파일 녹음은 기본 꺼짐)
+        pg.evaluate("() => { const b = document.querySelector('#recBtn'); if (b) b.click(); }")
+        pg.wait_for_timeout(300)
+        pg.evaluate("""() => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return;
+            const inst = window.__fakeSR;
+            if (!inst) return;
+            const mk = (items) => items.map(it => { const r = [{ transcript: it[0] }]; r.isFinal = !!it[1]; return r; });
+            inst.results = [];
+            inst.emitCumulative = function(items){
+                this.results = mk(items);
+                this.onresult({ resultIndex: items.length - 1, results: this.results });
+            };
+        }""")
+        sttui = pg.evaluate("""() => {
+            const S = window.__OPIC.state;
+            const inst = window.__fakeSR;
+            if (!inst || !inst.emitCumulative) return {skip: true};
+            S.recogText = '';
+            S.manualEdit = false;
+            document.querySelector('#answerBox').value = '';
+            inst.onstart && inst.onstart();
+            /* 1차: 첫 문장 확정 (마침표 없이) */
+            inst.emitCumulative([['I usually go to the park near my home on weekends', true]]);
+            /* 2차: 누적 결과 — 앞 문장은 다시 오지만 resultIndex 덕에 새 구간만 붙어야 한다 */
+            inst.emitCumulative([
+                ['I usually go to the park near my home on weekends', true],
+                ['and then we walk around the small trail for about an hour', true]
+            ]);
+            inst.emitCumulative([
+                ['I usually go to the park near my home on weekends', true],
+                ['and then we walk around the small trail for about an hour', true],
+                ['so I feel much better after that', true]
+            ]);
+            const box = document.querySelector('#answerBox').value;
+            return {skip: false, text: S.recogText, box: box,
+                    sentences: window.__OPIC.splitSents(box).length,
+                    counter: document.querySelector('#wordCount').textContent,
+                    dup: (box.match(/I usually go to the park/g) || []).length};
+        }""")
+        if sttui.get('skip'):
+            print('   (SpeechRecognition 미지원 — 받아쓰기 UI 검사 건너뜀)')
+        else:
+            print('     [STT UI] %s' % sttui['box'])
+            check('받아쓰기: 중복 없이 누적(resultIndex)됨', sttui['dup'] == 1, sttui['dup'])
+            check('받아쓰기: 확정 구간마다 마침표가 붙음', sttui['box'].count('.') >= 3, sttui['box'])
+            check('받아쓰기: 새 문장 첫 글자 대문자', '. And then' in sttui['box'], sttui['box'])
+            check('받아쓰기: UI 카운터가 여러 문장으로 표시', '3 문장' in sttui['counter'], sttui['counter'])
 
         # ---------------- 3) 실제 화면 흐름 ----------------
         pg.reload(wait_until='networkidle')
