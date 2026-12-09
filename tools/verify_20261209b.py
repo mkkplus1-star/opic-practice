@@ -5,7 +5,7 @@
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209b.py
 
 확인 항목
-  1) 데이터: QDB 694 · 콤보 194(서베이 87·돌발 50·롤플레이 30·중급 10·어드밴스 17)
+  1) 데이터: QDB 692 · 콤보 193(서베이 86·돌발 50·롤플레이 30·중급 10·어드밴스 17)
      · 중급 세트 = 비교 + 질문하기(ask 3~4) · 어드밴스 level 5/6 태그
   2) 난이도 1~2: 100회 모두 12문항, 14~15번(중급·어드밴스) 없음
      난이도 3~4: 100회 모두 15문항, 14번 비교 + 15번 질문하기(중급 세트)
@@ -15,7 +15,7 @@
      '운동 안 함'만 고르면 조깅 질문 0건, 조깅을 고르면 조깅 콤보 출제
   4) 스킵 채점: 0/1/2/3/4/5문항 · 롤플레이 스킵 · 콤보 통째 누락 시
      감점·등급 상한이 설계대로 적용되는지 (실제 OPIc 총체 평가 관행)
-  5) 신규 20문항 음원 존재·용량, manifest 694
+  5) 신규 20문항 음원 존재·용량, manifest 692
   6) 실제 화면: 난이도 3 모의고사 15문항 · 14~15번 중급 세트 표시 · 2문항 스킵 후 결과 안내
 """
 import json
@@ -82,10 +82,10 @@ def main():
             return {qdb: QDB.length, counts: counts, lens: lens, mid: mid, adv: adv,
                     midIds: COMBO_SETS.mid.reduce((a,s)=>a.concat(s.items),[])};
         }""")
-        check('QDB 694문항', meta['qdb'] == 694, meta['qdb'])
-        check('콤보 194세트', sum(meta['counts'].values()) == 194, meta['counts'])
-        check('세트 구성 (서베이 87·돌발 50·롤플레이 30·중급 10·어드밴스 17)',
-              meta['counts'] == {'survey': 87, 'drop': 50, 'roleplay': 30, 'mid': 10, 'advanced': 17},
+        check('QDB 692문항', meta['qdb'] == 692, meta['qdb'])
+        check('콤보 193세트', sum(meta['counts'].values()) == 193, meta['counts'])
+        check('세트 구성 (서베이 86·돌발 50·롤플레이 30·중급 10·어드밴스 17)',
+              meta['counts'] == {'survey': 86, 'drop': 50, 'roleplay': 30, 'mid': 10, 'advanced': 17},
               meta['counts'])
         check('중급 10세트 모두 2문항', meta['lens']['mid'] == [2] * 10, meta['lens']['mid'])
         check('중급 세트 구성 (14번 비교 → 15번 질문하기)',
@@ -259,7 +259,7 @@ def main():
         }""", MID_IDS)
         bad = {k: v for k, v in audio['files'].items() if v['status'] != 200 or v['bytes'] < 5000}
         check('신규 20문항 음원 200 + 5KB 이상', not bad, bad)
-        check('manifest 694개', audio['manCount'] == 694, audio['manCount'])
+        check('manifest 692개', audio['manCount'] == 692, audio['manCount'])
         dur = pg.evaluate("""async (id) => {
             const a = new Audio('audio/' + id + '.mp3');
             await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = rej; setTimeout(res, 4000); });

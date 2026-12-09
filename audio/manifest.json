@@ -2643,10 +2643,6 @@
 "bytes": 36000,
 "file": "vl03.mp3"
 },
-"wk01": {
-"bytes": 38880,
-"file": "wk01.mp3"
-},
 "wk02": {
 "bytes": 36432,
 "file": "wk02.mp3"
@@ -2662,10 +2658,6 @@
 "wk05": {
 "bytes": 38880,
 "file": "wk05.mp3"
-},
-"wk06": {
-"bytes": 40320,
-"file": "wk06.mp3"
 },
 "wk07": {
 "bytes": 50832,

@@ -5,7 +5,7 @@
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209.py
 
 확인 항목
-  1) 데이터: QDB 694문항 · 콤보 194세트 · 신규 14세트 구성(묘사/습관·선호/과거경험)
+  1) 데이터: QDB 692문항 · 콤보 193세트 · 신규 14세트 구성(묘사/습관·선호/과거경험)
   2) 서베이: '수강 경험 없음' 삭제, 실제 3문항 구조(학생 여부 → 최근 수강 4지선다)
      · 학생 '예'일 때 최근 수강 문항이 숨겨지는지
   3) 운동 미선택(운동을 전혀 하지 않음 / 미선택) 300회 출제에서 운동 문항 0건
@@ -103,8 +103,8 @@ def main():
             noExerciseSet: (COMBO_SETS.survey.filter(s=>s.id==='sv_noexercise')[0]||{}).items,
             surveyMap: SURVEY_SET
         })""")
-        check('QDB 694문항', meta['count'] == 694, meta['count'])
-        check('콤보 194세트 (서베이 87)', sum(meta['sets'].values()) == 194 and meta['sets']['survey'] == 87,
+        check('QDB 692문항', meta['count'] == 692, meta['count'])
+        check('콤보 193세트 (서베이 86)', sum(meta['sets'].values()) == 193 and meta['sets']['survey'] == 86,
               meta['sets'])
         check('신규 14세트 수', len(meta['survey']) == 14, len(meta['survey']))
         seq_ok = all(s['fns'] == ['묘사', '습관/루틴', '과거경험'] or s['fns'] == ['묘사', '선호', '과거경험']

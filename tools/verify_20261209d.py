@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""2026-12-09 4차 검증 — 서베이 '일 경험 없음'(nowork) 선택 시 직장·업무 질문 제외
+"""2026-12-09 4차 검증 — '일 경험 없음'(nowork) 선택 시 "일을 하고 있지 않다" 전제 문항 제거
 
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209d.py
 
 확인 항목
-  1) nowork: 난이도 1~6 × 200회 모의고사 생성
-     · 직장·업무 전용 세트(sv_work/sv_work2/sv_teacher/sv_self/rp_dinner/rp_meeting/
-       md_work/ad_work/ad_remote) 문항 0건 · 콤보 라벨 0건
-     · 문항 수(12/15)·콤보 구성이 깨지지 않고, 운동 세트는 정상 출제(규칙 AND 결합)
-     · 직장 규칙과 운동 규칙을 동시에 적용(nowork + 운동 미선택)해도 정상
-  2) office/eng/teacher/self: 직장 계열 세트가 과잉 차단되지 않고 정상 출제
-  3) nowork + student: 학교 콤보 정상, 직장 세트 0건
-  4) 화면: nowork일 때 시작 힌트·Part 1 안내에 직장 제외 문구, office면 사라짐
+  1) DB: wk01·wk06(“You said you are not working at the moment …”) 삭제, 같은 전제의 다른
+     문항 없음, 세트에 매달린 문항 id 누락 없음
+  2) sv_nowork 세트 제거 — COMBO_SETS 에 없고 SURVEY_SET.nowork === null
+  3) nowork + notstudent + old 로 300회 생성(난이도 1~6 각 50회)
+     · 전제 문항 0건 · 빈 라벨/undefined 라벨 0건 · 콤보 누락 0건 · 문항 12/15 정상
+     · 롤플레이 3문항(난이도 1~2는 2문항) · 14~15번 2문항 · 한 회차 문항 중복 없음
+     · 서베이를 비운 극단값에서도 빈 세트·undefined 없이 구성
+  4) office/teacher/eng/self/student 200회 → 기존 출제 정상(회귀 없음)
+  5) 집중 연습(drill) 모드에서 삭제한 두 문항이 나오지 않고, 일(cat work) 연습은 그대로 동작
+  6) 화면: Part 1 안내 문구 · 시작 후 콤보 라벨 정상 표시
 """
 import os
-import re
 import sys
 import threading
 from functools import partial
@@ -26,84 +27,71 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(os.path.join(ROOT, '..', 'downloads', 'opic-verify-20261209d'))
 os.makedirs(OUT, exist_ok=True)
-PORT = 8148
+PORT = 8151
 BASE = 'http://127.0.0.1:%d/' % PORT
 
-WORK_SETS = ['sv_work', 'sv_work2', 'sv_teacher', 'sv_self', 'rp_dinner', 'rp_meeting',
-             'md_work', 'ad_work', 'ad_remote']
-WORK_LABELS = ['직장·업무', '직장 · 출근과 하루', '교사·교육', '자영업·사업', '팀 회식 예약',
-               '회의실 예약', '일 · 5년 전과 지금', '일하는 방식', '원격근무']
-EX_TOPICS = ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking',
-             'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise']
+# "일을 하고 있지 않다"를 전제하는 표현 (영문 q + 한글 ko)
+PREMISE_PAT = r'not working at the moment|일을 하고 있지 않|일하고 있지 않|are not working'
 
-# 페이지 안에서 쓰는 도우미 — 세트의 문항 id 로 실제 출제 세트를 되짚는다
-HELPER_JS = r"""
+HELPER = r"""
 window.__T = (function(){
-  const WORK = __WORK_SETS__;
-  const EX = __EX_TOPICS__;
-  const byQ = {};
-  ['survey','drop','roleplay','mid','advanced'].forEach(k => {
-    (COMBO_SETS[k] || []).forEach(s => {
-      (s.items || []).forEach(q => { (byQ[q] = byQ[q] || []).push(s.id); });
-    });
-  });
-  const workQ = {};
-  WORK.forEach(id => {
-    const s = (COMBO_SETS.survey || []).concat(COMBO_SETS.drop, COMBO_SETS.roleplay,
-               COMBO_SETS.mid, COMBO_SETS.advanced).filter(x => x.id === id)[0];
-    ((s && s.items) || []).forEach(q => { workQ[q] = id; });
-  });
+  const PREM = new RegExp(__PREM__, 'i');
 
+  function survey(field, over){
+    const base = {field: field, student:'notstudent', course:'old', housing:'alone',
+                  leisure:['movie','performance','park','cafe','beach'], hobby:['music'],
+                  exercise:['walking','jogging','hiking'],
+                  vacation:['trip_domestic','trip_overseas','staycation']};
+    Object.keys(over || {}).forEach(k => { base[k] = over[k]; });
+    return base;
+  }
+
+  /* times 회 생성하며 구성 이상을 센다 */
   function run(opts){
     const S = window.__OPIC.state, O = window.__OPIC;
-    const diff = opts.difficulty || 3;
-    S.mode = 'exam';
-    S.difficulty = diff;
-    S.survey = {
-      field: opts.field,
-      student: opts.student || 'notstudent',
-      course: opts.course || 'old',
-      housing: opts.housing || 'alone',
-      leisure: opts.leisure || ['movie','performance','park','cafe','beach'],
-      hobby: opts.hobby || ['music'],
-      exercise: opts.exercise || ['walking','jogging','hiking'],
-      vacation: opts.vacation || ['trip_domestic','trip_overseas','staycation']
-    };
-    const need = diff <= 2 ? 12 : 15;
-    const res = {runs:0, workQ:0, workLabel:0, workSetIds:{}, seen:{}, badLen:0, badCombo:0,
-                 exQ:0, workLabels:[], dupCombo:0};
-    for (let i = 0; i < (opts.times || 200); i++) {
-      const qs = O.buildExam();
+    const diff = opts.difficulty;
+    const res = {runs:0, prem:0, premQ:[], emptyLabel:0, badLen:0, badCombo:0, dupQ:0,
+                 badRp:0, badC5:0, seen:{}, workCat:0, err:null};
+    for (let i = 0; i < opts.times; i++) {
+      S.mode = 'exam'; S.difficulty = diff;
+      S.survey = survey(opts.field, opts.survey);
+      let qs;
+      try { qs = O.buildExam(); } catch (e) { res.err = String(e); break; }
       const meta = S.comboMeta || [];
       res.runs++;
+      const need = diff <= 2 ? 12 : 15;
       if (qs.length !== need) res.badLen++;
       const nos = meta.map(m => m.no);
       [0,1,2,3,4].forEach(n => { if (nos.indexOf(n) === -1) res.badCombo++; });
       if (diff >= 3 && nos.indexOf(5) === -1) res.badCombo++;
-      const c1 = meta.filter(m => m.no === 1).map(m => m.label)[0];
-      const c2 = meta.filter(m => m.no === 2).map(m => m.label)[0];
-      if (c1 && c2 && c1 === c2) res.dupCombo++;
       meta.forEach(m => {
-        WORK_LABELS_.forEach(lb => {
-          if (m.label.indexOf(lb) !== -1) { res.workLabel++; if (res.workLabels.length < 5) res.workLabels.push(m.label); }
-        });
+        if (!m || !m.label || String(m.label).indexOf('undefined') !== -1) res.emptyLabel++;
       });
+      if (meta.length !== qs.length) res.emptyLabel++;
+      const rp = meta.filter(m => m.no === 4)[0];
+      const c5 = meta.filter(m => m.no === 5)[0];
+      if (!rp || rp.size !== (diff <= 2 ? 2 : 3)) res.badRp++;
+      if (diff >= 3 && (!c5 || c5.size !== 2)) res.badC5++;
+      const ids = qs.map(q => q.id);
+      if (new Set(ids).size !== ids.length) res.dupQ++;
       qs.forEach(q => {
-        if (workQ[q.id]) { res.workQ++; res.workSetIds[workQ[q.id]] = (res.workSetIds[workQ[q.id]] || 0) + 1; }
-        const t = q.topics || [q.topic || q.cat];
-        if (EX.indexOf(q.cat) !== -1 || t.some(x => EX.indexOf(x) !== -1)) res.exQ++;
-        (byQ[q.id] || []).forEach(sid => { res.seen[sid] = (res.seen[sid] || 0) + 1; });
+        if (PREM.test(q.q || '') || PREM.test(q.ko || '')) {
+          res.prem++;
+          if (res.premQ.length < 5) res.premQ.push(q.id + ':' + String(q.q).slice(0, 60));
+        }
+        if (q.cat === 'work') res.workCat++;
+        ['survey','drop','roleplay','mid','advanced'].forEach(k =>
+          (COMBO_SETS[k] || []).forEach(s => {
+            if ((s.items||[]).indexOf(q.id) !== -1) res.seen[s.id] = (res.seen[s.id]||0) + 1;
+          }));
       });
     }
     return res;
   }
-  return {run: run};
+  return {run: run, premPat: __PREM__};
 })();
 """
-HELPER_JS = (HELPER_JS
-             .replace('__WORK_SETS__', str(WORK_SETS))
-             .replace('__EX_TOPICS__', str(EX_TOPICS))
-             .replace('WORK_LABELS_', '__WLB'))
+HELPER = HELPER.replace('__PREM__', "'" + PREMISE_PAT + "'")
 
 results = []
 
@@ -129,177 +117,202 @@ def main():
         pg.on('requestfailed', lambda r: failures.append('%s :: %s' % (r.url, r.failure)))
         pg.goto(BASE, wait_until='networkidle')
         pg.add_style_tag(content='.topbar{position:static !important}')
+        pg.add_script_tag(content=HELPER)
 
-        pg.add_script_tag(content="const __WLB = %s;\n" % str(WORK_LABELS) + HELPER_JS)
+        # ---------------- 1) DB · 세트 정의 ----------------
+        db = pg.evaluate("""() => {
+            const byId = {}; QDB.forEach(q => { byId[q.id] = q; });
+            const premRe = new RegExp(window.__T.premPat, 'i');
+            const prem = QDB.filter(q => premRe.test(q.q || '') || premRe.test(q.ko || '')).map(q => q.id);
+            const dangling = [];
+            ['survey','drop','roleplay','mid','advanced'].forEach(k =>
+              (COMBO_SETS[k] || []).forEach(s => (s.items || []).forEach(i => { if (!byId[i]) dangling.push(s.id + ':' + i); })));
+            return {
+                hasWk01: !!byId['wk01'], hasWk06: !!byId['wk06'], hasWk07: !!byId['wk07'],
+                prem: prem, dangling: dangling, workCat: QDB.filter(q => q.cat === 'work').length,
+                qdb: QDB.length, surveySetNowork: SURVEY_SET.nowork,
+                setIds: [].concat(COMBO_SETS.survey, COMBO_SETS.drop, COMBO_SETS.roleplay,
+                                  COMBO_SETS.mid, COMBO_SETS.advanced).map(s => s.id),
+                surveyCount: COMBO_SETS.survey.length
+            };
+        }""")
+        check('DB: wk01(현재 루틴 전제 묘사) 삭제', db['hasWk01'] is False, db['hasWk01'])
+        check('DB: wk06(현재 루틴 전제 습관) 삭제', db['hasWk06'] is False, db['hasWk06'])
+        check('DB: wk07(최근에 준비한 일)은 유지', db['hasWk07'] is True, db['hasWk07'])
+        check('DB: "일을 하고 있지 않다" 전제 문항 0건', not db['prem'], db['prem'])
+        check('DB: 세트에 매달린 문항 id 누락 0건', not db['dangling'], db['dangling'][:5])
+        check('DB: 일(cat work) 문항 유지(직업 선택 시 사용)', db['workCat'] > 0, db['workCat'])
+        check('세트: sv_nowork 제거', 'sv_nowork' not in db['setIds'],
+              [s for s in db['setIds'] if 'nowork' in s])
+        check('세트: SURVEY_SET.nowork === null', db['surveySetNowork'] is None, db['surveySetNowork'])
+        print('     [DB] 문항 %d · 서베이 세트 %d · cat work %d'
+              % (db['qdb'], db['surveyCount'], db['workCat']))
 
-        # ---------------- 1) nowork — 200회 × 난이도 1~6 ----------------
+        # ---------------- 2) nowork 300회 ----------------
         nw = pg.evaluate("""() => {
             const out = {};
-            for (let d = 1; d <= 6; d++) out['d' + d] = window.__T.run({field:'nowork', difficulty:d, times:200});
+            for (let d = 1; d <= 6; d++) out['d' + d] = window.__T.run({field:'nowork', difficulty:d, times:50});
             return out;
         }""")
-        total_work_q = sum(v['workQ'] for v in nw.values())
-        total_work_lb = sum(v['workLabel'] for v in nw.values())
-        total_runs = sum(v['runs'] for v in nw.values())
-        print('     [nowork 200회×6난이도 = %d회] 직장 문항 %d건 · 직장 라벨 %d건 · 운동 문항 %d건'
-              % (total_runs, total_work_q, total_work_lb, sum(v['exQ'] for v in nw.values())))
-        detail = ''
-        for k, v in nw.items():
-            if v['workQ']:
-                detail = {k2: v2['workSetIds'] for k2, v2 in nw.items() if v2['workQ']}
-                break
-        check('nowork → 200회×난이도 1~6에서 직장·업무 세트 문항 0건', total_work_q == 0, detail)
-        check('nowork → 직장·업무 콤보 라벨 0건', total_work_lb == 0,
-              [v['workLabels'] for v in nw.values() if v['workLabels']][:1])
-        check('nowork → 문항 수 정상(난이도 1~2는 12, 3~6은 15)',
-              all(v['badLen'] == 0 for v in nw.values()), {k: v['badLen'] for k, v in nw.items()})
-        check('nowork → 콤보 1~4(+5) 구성 누락 없음', all(v['badCombo'] == 0 for v in nw.values()),
-              {k: v['badCombo'] for k, v in nw.items()})
-        check('nowork → 콤보 1·2가 같은 세트로 중복되지 않음', all(v['dupCombo'] == 0 for v in nw.values()),
-              {k: v['dupCombo'] for k, v in nw.items()})
-        # 운동은 고른 상태 → 운동 세트는 정상 출제되어야 한다 (직장 규칙이 운동을 말아먹지 않음)
-        jog = sum(nw['d%d' % d]['seen'].get(s, 0) for d in range(1, 7)
-                  for s in ('sv_jogging', 'sv_jogging2', 'sv_jogging3', 'sv_jogging4'))
-        print('     [nowork 운동 유지] 조깅 계열 세트 %d회' % jog)
-        check('nowork + 운동 선택 → 운동 세트 정상 출제', jog > 0, jog)
-        nw_nowork_set = nw['d3']['seen'].get('sv_nowork', 0)
-        check("nowork → '일상·준비 중'(sv_nowork) 콤보 정상 출제", nw_nowork_set > 0, nw_nowork_set)
+        fields = ('runs', 'prem', 'emptyLabel', 'badLen', 'badCombo', 'dupQ', 'badRp', 'badC5', 'workCat')
+        agg = {f: 0 for f in fields}
+        agg.update({'premQ': [], 'seen': {}, 'err': None})
+        for v in nw.values():
+            for f in fields:
+                agg[f] += v[f]
+            agg['premQ'] += v['premQ']
+            if v['err']:
+                agg['err'] = v['err']
+            for sid, c in v['seen'].items():
+                agg['seen'][sid] = agg['seen'].get(sid, 0) + c
+        print('     [nowork 300회] 전제 %d · 빈 라벨 %d · 문항수 오류 %d · 콤보 누락 %d · 중복 %d · cat work %d'
+              % (agg['prem'], agg['emptyLabel'], agg['badLen'], agg['badCombo'], agg['dupQ'], agg['workCat']))
+        check('nowork 300회: 예외 없이 300회 생성', agg['err'] is None and agg['runs'] == 300,
+              (agg['err'], agg['runs']))
+        check('nowork 300회: "일을 하고 있지 않다" 전제 문항 0건', agg['prem'] == 0, agg['premQ'])
+        check('nowork 300회: 빈 라벨·undefined 라벨 0건', agg['emptyLabel'] == 0, agg['emptyLabel'])
+        check('nowork 300회: 문항 수 12/15 정상', agg['badLen'] == 0, agg['badLen'])
+        check('nowork 300회: 콤보 1~4(+5) 누락 0건', agg['badCombo'] == 0, agg['badCombo'])
+        check('nowork 300회: 롤플레이 3문항(난이도 1~2는 2문항) 유지', agg['badRp'] == 0, agg['badRp'])
+        check('nowork 300회: 14~15번 2문항 유지', agg['badC5'] == 0, agg['badC5'])
+        check('nowork 300회: 한 회차 안 문항 중복 0건', agg['dupQ'] == 0, agg['dupQ'])
+        leak = {k: v for k, v in agg['seen'].items()
+                if k in ('sv_work', 'sv_work2', 'sv_teacher', 'sv_self', 'rp_dinner', 'rp_meeting',
+                         'md_work', 'ad_work', 'ad_remote')}
+        print('     [nowork 직장 세트] %s' % leak)
+        check('nowork: 직장 세트는 임의로 제거하지 않음(직전 제외 로직 revert 확인)',
+              bool(leak), leak)
 
-        # 두 규칙 AND: nowork + 운동 미선택
-        both = pg.evaluate("""() => window.__T.run({field:'nowork', difficulty:5, times:200,
-            exercise:['noexercise']})""")
-        print('     [nowork+운동 미선택] 직장 %d · 운동 %d' % (both['workQ'], both['exQ']))
-        check('nowork + 운동 미선택 → 직장 0건 AND 운동 0건',
-              both['workQ'] == 0 and both['exQ'] == 0, (both['workQ'], both['exQ']))
-
-        # ---------------- 2) 직업 선택 시 과잉 차단 없음 ----------------
-        jobs = pg.evaluate("""() => {
-            const r = {};
-            r.office = window.__T.run({field:'office', difficulty:3, times:200});
-            r.office5 = window.__T.run({field:'office', difficulty:5, times:200});
-            r.office6 = window.__T.run({field:'office', difficulty:6, times:200});
-            r.eng = window.__T.run({field:'eng', difficulty:4, times:200});
-            r.teacher = window.__T.run({field:'teacher', difficulty:3, times:200});
-            r.self = window.__T.run({field:'self', difficulty:3, times:200});
-            return r;
+        # 극단값 — 서베이 Part 3~6을 거의 비운 상태에서도 빈 세트 없이 구성되는지
+        edge = pg.evaluate("""() => {
+            const S = window.__OPIC.state, O = window.__OPIC;
+            const cases = [
+              {leisure:[], hobby:[], exercise:[], vacation:['trip_domestic']},
+              {leisure:['noexercise'], hobby:[], exercise:[], vacation:[]},
+              {housing:'alone', leisure:[], hobby:[], exercise:[], vacation:[]}
+            ];
+            const out = [];
+            cases.forEach((c, i) => {
+              S.difficulty = 3; S.mode = 'exam';
+              S.survey = {field:'nowork', student:'notstudent', course:'old', housing:c.housing || 'alone',
+                          leisure:c.leisure, hobby:c.hobby, exercise:c.exercise, vacation:c.vacation};
+              let err = null, n = 0, labels = [];
+              try { const qs = O.buildExam(); n = qs.length; labels = (S.comboMeta||[]).map(m => m.label); }
+              catch (e) { err = String(e); }
+              out.push({i:i, err:err, n:n, labels:labels});
+            });
+            return out;
         }""")
-        for k in ('office', 'eng', 'teacher', 'self'):
-            seen = jobs[k]['seen']
-            print('     [%s] sv_work %d · sv_work2 %d · sv_teacher %d · sv_self %d'
-                  % (k, seen.get('sv_work', 0), seen.get('sv_work2', 0),
-                     seen.get('sv_teacher', 0), seen.get('sv_self', 0)))
-        check('office → sv_work 출제', jobs['office']['seen'].get('sv_work', 0) > 0,
-              jobs['office']['seen'].get('sv_work', 0))
-        check('office → sv_work2 출제', jobs['office']['seen'].get('sv_work2', 0) > 0,
-              jobs['office']['seen'].get('sv_work2', 0))
-        check('office 난이도 3 → 롤플레이 직장 세트(rp_dinner/rp_meeting) 출제',
-              jobs['office']['seen'].get('rp_dinner', 0) + jobs['office']['seen'].get('rp_meeting', 0) > 0,
-              (jobs['office']['seen'].get('rp_dinner', 0), jobs['office']['seen'].get('rp_meeting', 0)))
-        check('office 난이도 3 → md_work 출제', jobs['office']['seen'].get('md_work', 0) > 0,
-              jobs['office']['seen'].get('md_work', 0))
-        adv_ok = (jobs['office5']['seen'].get('ad_work', 0) + jobs['office6']['seen'].get('ad_work', 0) > 0
-                  and jobs['office5']['seen'].get('ad_remote', 0) + jobs['office6']['seen'].get('ad_remote', 0) > 0)
-        check('office 난이도 5·6 → ad_work/ad_remote 출제', adv_ok,
-              (jobs['office5']['seen'].get('ad_work', 0), jobs['office6']['seen'].get('ad_work', 0),
-               jobs['office5']['seen'].get('ad_remote', 0), jobs['office6']['seen'].get('ad_remote', 0)))
-        check('eng → sv_work 출제', jobs['eng']['seen'].get('sv_work', 0) > 0,
-              jobs['eng']['seen'].get('sv_work', 0))
-        check('teacher → sv_teacher 출제', jobs['teacher']['seen'].get('sv_teacher', 0) > 0,
+        print('     [극단 서베이] %s' % [(x['i'], x['err'], x['n'], x['labels'][1:3]) for x in edge])
+        check('빈 세트 fallback: 극단 서베이에서도 예외 없이 15문항',
+              all(x['err'] is None and x['n'] == 15 for x in edge), [(x['err'], x['n']) for x in edge])
+        check('빈 세트 fallback: 라벨 비어 있지 않음',
+              all(all(l and 'undefined' not in l for l in x['labels']) for x in edge),
+              [x['labels'] for x in edge[:1]])
+
+        # ---------------- 3) 직업·학생 선택 시 회귀 없음 ----------------
+        jobs = pg.evaluate("""() => ({
+            office3: window.__T.run({field:'office', difficulty:3, times:200}),
+            office5: window.__T.run({field:'office', difficulty:5, times:200}),
+            office6: window.__T.run({field:'office', difficulty:6, times:200}),
+            teacher: window.__T.run({field:'teacher', difficulty:3, times:200}),
+            eng: window.__T.run({field:'eng', difficulty:4, times:200}),
+            self: window.__T.run({field:'self', difficulty:3, times:200}),
+            student: window.__T.run({field:'nowork', difficulty:3, times:200, survey:{student:'student'}})
+        })""")
+        for k in ('office3', 'teacher', 'eng', 'self', 'student'):
+            s = jobs[k]['seen']
+            print('     [%s] sv_work %d · sv_work2 %d · sv_teacher %d · sv_self %d · sv_school %d'
+                  % (k, s.get('sv_work', 0), s.get('sv_work2', 0), s.get('sv_teacher', 0),
+                     s.get('sv_self', 0), s.get('sv_school', 0)))
+        o3 = jobs['office3']['seen']
+        check('office 200회: sv_work·sv_work2 정상 출제',
+              o3.get('sv_work', 0) > 0 and o3.get('sv_work2', 0) > 0,
+              (o3.get('sv_work', 0), o3.get('sv_work2', 0)))
+        check('office 200회: md_work(일 · 5년 전과 지금) 출제', o3.get('md_work', 0) > 0, o3.get('md_work', 0))
+        check('office 200회: 롤플레이 직장 세트(rp_dinner/rp_meeting) 출제',
+              o3.get('rp_dinner', 0) + o3.get('rp_meeting', 0) > 0,
+              (o3.get('rp_dinner', 0), o3.get('rp_meeting', 0)))
+        check('office 난이도 5·6: ad_work·ad_remote 출제',
+              jobs['office5']['seen'].get('ad_work', 0) + jobs['office6']['seen'].get('ad_work', 0) > 0
+              and jobs['office5']['seen'].get('ad_remote', 0) + jobs['office6']['seen'].get('ad_remote', 0) > 0,
+              (jobs['office5']['seen'].get('ad_work', 0), jobs['office5']['seen'].get('ad_remote', 0)))
+        check('teacher → sv_teacher', jobs['teacher']['seen'].get('sv_teacher', 0) > 0,
               jobs['teacher']['seen'].get('sv_teacher', 0))
-        check('self → sv_self 출제', jobs['self']['seen'].get('sv_self', 0) > 0,
-              jobs['self']['seen'].get('sv_self', 0))
-        check('직업 선택 시 문항 수·콤보 구성 정상',
-              all(v['badLen'] == 0 and v['badCombo'] == 0 for v in jobs.values()),
-              {k: (v['badLen'], v['badCombo']) for k, v in jobs.items()})
+        check('eng → sv_work', jobs['eng']['seen'].get('sv_work', 0) > 0, jobs['eng']['seen'].get('sv_work', 0))
+        check('self → sv_self', jobs['self']['seen'].get('sv_self', 0) > 0, jobs['self']['seen'].get('sv_self', 0))
+        check('nowork + student → sv_school 출제',
+              jobs['student']['seen'].get('sv_school', 0) > 0, jobs['student']['seen'].get('sv_school', 0))
+        check('직업·학생 선택 시 구성 이상 없음',
+              all(v['badLen'] == 0 and v['badCombo'] == 0 and v['emptyLabel'] == 0 and v['err'] is None
+                  for v in jobs.values()),
+              {k: (v['badLen'], v['badCombo'], v['emptyLabel'], v['err']) for k, v in jobs.items()})
 
-        # ---------------- 3) nowork + student ----------------
-        stu = pg.evaluate("""() => {
-            const a = window.__T.run({field:'nowork', student:'student', difficulty:3, times:200});
-            const b = window.__T.run({field:'nowork', student:'student', course:'degree', difficulty:3, times:200});
-            const c = window.__T.run({field:'nowork', student:'student', difficulty:6, times:200,
-                                      leisure:['movie','park','cafe','beach','shopping','camping'],
-                                      hobby:['music','reading'], exercise:['walking','gym','hiking'],
-                                      vacation:['trip_domestic','trip_overseas','staycation']});
-            return {a:a, b:b, c:c};
+        # ---------------- 4) 집중 연습(drill) 모드 ----------------
+        pg.reload(wait_until='networkidle')
+        pg.add_style_tag(content='.topbar{position:static !important}')
+        pg.click('.mode-card[data-mode="drill"]')
+        pg.wait_for_timeout(250)
+        # '회사·학교'만 남기고 나머지 콤보 해제
+        pg.click('#comboChips [data-combo="work"]')
+        pg.wait_for_timeout(100)
+        others = pg.evaluate("""() => window.__OPIC.state.combos.filter(c => c !== 'work')""")
+        for cid in others:
+            pg.click('#comboChips [data-combo="%s"]' % cid)
+            pg.wait_for_timeout(60)
+        combos_now = pg.evaluate("() => window.__OPIC.state.combos.slice()")
+        check("연습 모드: 콤보를 '회사·학교'(work)만 선택", combos_now == ['work'], combos_now)
+        pg.click('#startBtn')
+        pg.wait_for_selector('#qText:not(:empty)', timeout=10000)
+        pg.wait_for_timeout(400)
+        dq = pg.evaluate("""() => {
+            const S = window.__OPIC.state;
+            return {mode:S.mode, n:S.questions.length, ids:S.questions.map(q => q.id),
+                    cats:S.questions.map(q => q.cat)};
         }""")
-        print('     [nowork+student] sv_school %d · sv_school_recent %d · 직장 %d'
-              % (stu['a']['seen'].get('sv_school', 0), stu['b']['seen'].get('sv_school_recent', 0),
-                 stu['a']['workQ'] + stu['b']['workQ'] + stu['c']['workQ']))
-        check('nowork + student → 학교 콤보 출제', stu['a']['seen'].get('sv_school', 0) > 0,
-              stu['a']['seen'].get('sv_school', 0))
-        check('nowork + student → 직장 세트 0건 (난이도 3·6)',
-              stu['a']['workQ'] + stu['b']['workQ'] + stu['c']['workQ'] == 0,
-              (stu['a']['workQ'], stu['b']['workQ'], stu['c']['workQ']))
-
-        # ---------------- 4) 소스 확인 — 실제로 필터에 걸려 있는지 ----------------
-        src = open(os.path.join(ROOT, 'js', 'app.js'), encoding='utf-8').read()
-        combos_src = open(os.path.join(ROOT, 'js', 'combos.js'), encoding='utf-8').read()
-        check('allowedSet이 운동·직장 규칙을 AND로 결합',
-              '(exerciseOn() || !isExerciseSet(set)) && (workOn() || !isWorkOnlySet(set))' in src, '')
-        check('isWorkOnlySet(null) → false 가드 존재',
-              re.search(r"function isWorkOnlySet\(set\) \{\s*if \(!set\) return false;", src) is not None, '')
-        check('WORK_SET_IDS 상수에 제외 9세트 정의',
-              'const WORK_SET_IDS' in combos_src
-              and all("'%s'" % s in combos_src for s in WORK_SETS),
-              [s for s in WORK_SETS if "'%s'" % s not in combos_src])
+        print('     [연습] mode %s · %d문항 · cat work %d' % (dq['mode'], dq['n'], dq['cats'].count('work')))
+        check('연습 모드: 삭제한 wk01·wk06 이 나오지 않음',
+              'wk01' not in dq['ids'] and 'wk06' not in dq['ids'],
+              [i for i in dq['ids'] if i in ('wk01', 'wk06')])
+        check('연습 모드: 일(cat work) 문항 풀 유지', dq['cats'].count('work') > 0, dq['cats'].count('work'))
 
         # ---------------- 5) 화면 ----------------
         pg.reload(wait_until='networkidle')
         pg.add_style_tag(content='.topbar{position:static !important}')
-        ui = {}
-        ui['nowork'] = pg.evaluate("""() => ({
+        ui = pg.evaluate("""() => ({
             field: window.__OPIC.state.survey.field,
-            hint: document.querySelector('#surveyHint').textContent,
-            note: document.querySelector('section[data-part="p1"] .sv-intro').textContent
-        })""")
-        print('     [화면 nowork] %s' % ui['nowork']['hint'][:140])
-        check('화면: 기본값 nowork → 시작 힌트에 직장 제외 안내',
-              '일 경험 없음을 골라 직장·업무 주제 콤보는 나오지 않습니다' in ui['nowork']['hint'],
-              ui['nowork']['hint'])
-        check('화면: Part 1 안내 문구가 일 경험 없음 기준으로 바뀜',
-              '일 경험 없음을 고르면 직장·업무 주제 질문은 나오지 않습니다' in ui['nowork']['note'],
-              ui['nowork']['note'])
-        check('화면: nowork → 운동은 고른 상태라 운동 안내는 붙지 않음',
-              '운동 주제 콤보는 나오지 않습니다' not in ui['nowork']['hint'], ui['nowork']['hint'])
-        pg.screenshot(path=os.path.join(OUT, '01-survey-nowork-hint.png'), full_page=True)
+            note: document.querySelector('section[data-part="p1"] .sv-intro').textContent,
+            hint: document.querySelector('#surveyHint').textContent})""")
+        print('     [화면] Part1: %s' % ui['note'].strip())
+        check('화면: Part 1 안내가 일 전제 질문 없이 다른 주제로 출제된다는 내용',
+              '일을 전제로 한 질문 없이' in ui['note'] or '다른 주제로 출제' in ui['note'], ui['note'])
+        pg.screenshot(path=os.path.join(OUT, '01-survey-nowork-note.png'), full_page=True)
+        pg.locator('section[data-part="p1"]').screenshot(
+            path=os.path.join(OUT, '02-part1-note-zoom.png'))
 
-        pg.click('section[data-part="p1"] [data-item="office"]')
-        pg.wait_for_timeout(200)
-        ui['office'] = pg.evaluate("""() => ({
-            field: window.__OPIC.state.survey.field,
-            hint: document.querySelector('#surveyHint').textContent
-        })""")
-        print('     [화면 office] %s' % ui['office']['hint'][:140])
-        check('화면: office 선택 → 직장 제외 안내가 사라짐',
-              '직장·업무 주제 콤보는 나오지 않습니다' not in ui['office']['hint'],
-              ui['office']['hint'])
-        pg.screenshot(path=os.path.join(OUT, '02-survey-office-hint.png'), full_page=True)
-
-        pg.click('section[data-part="p1"] [data-item="nowork"]')
-        pg.wait_for_timeout(200)
         pg.click('.diff-btn[data-diff="3"]')
         pg.click('#startBtn')
         pg.wait_for_selector('#qText:not(:empty)', timeout=10000)
-        pg.wait_for_timeout(500)
-        run_ui = pg.evaluate("""() => {
-            const S = window.__OPIC.state;
-            return {n:S.questions.length, labels:S.comboMeta.map(m => m.label)};
-        }""")
-        bad = [l for l in run_ui['labels'] for w in WORK_LABELS if w in l]
-        print('     [화면 진행] %d문항 · 콤보 %s' % (run_ui['n'], run_ui['labels']))
-        check('화면: nowork + 난이도 3으로 시작 → 15문항', run_ui['n'] == 15, run_ui['n'])
-        check('화면: 진행 화면 콤보 라벨에 직장 세트 없음', not bad, bad)
-        pg.screenshot(path=os.path.join(OUT, '03-exam-nowork-labels.png'), full_page=False)
+        pg.wait_for_timeout(600)
+        run_ui = pg.evaluate("""() => { const S = window.__OPIC.state;
+            return {n:S.questions.length, labels:S.comboMeta.map(m => m.label),
+                    q1:S.questions[0].q}; }""")
+        print('     [화면 진행] %d문항 · %s' % (run_ui['n'], ' / '.join(run_ui['labels'])))
+        check('화면: nowork로 시작 → 15문항·콤보 라벨 15개 정상',
+              run_ui['n'] == 15 and len(run_ui['labels']) == 15
+              and all(l and 'undefined' not in l for l in run_ui['labels']), run_ui['labels'][:5])
+        check('화면: 1번은 고정 자기소개', 'about yourself' in run_ui['q1'], run_ui['q1'][:60])
+        pg.screenshot(path=os.path.join(OUT, '03-exam-nowork-q1.png'), full_page=False)
 
         # 모바일
         ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR')
         m = ctx2.new_page()
         m.goto(BASE, wait_until='networkidle')
         m.add_style_tag(content='.topbar{position:static !important}')
-        m.screenshot(path=os.path.join(OUT, '04-mobile-nowork.png'), full_page=False)
-        mhint = m.evaluate("() => document.querySelector('#surveyHint').textContent")
-        check('모바일 390: 직장 제외 안내 표시',
-              '직장·업무 주제 콤보는 나오지 않습니다' in mhint, mhint)
+        m.screenshot(path=os.path.join(OUT, '04-mobile-survey-nowork.png'), full_page=False)
+        mnote = m.evaluate("() => document.querySelector('section[data-part=\"p1\"] .sv-intro').textContent")
+        check('모바일 390: Part 1 안내 표시',
+              '일을 전제로 한 질문' in mnote or '다른 주제로 출제' in mnote, mnote)
 
         check('콘솔 오류 없음', not console, console[:5])
         real_failures = [f for f in failures if 'ERR_ABORTED' not in f]

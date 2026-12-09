@@ -6,17 +6,6 @@
 QDB.push(
 
   /* ---------- 일 경험 없음 ---------- */
-  { id: 'wk06', cat: 'work', topic: 'work', fn: '습관/루틴',
-    q: "You said you are not working at the moment. Walk me through a typical weekday, from the time you get up until the evening.",
-    ko: '지금은 일을 하고 있지 않다고 하셨죠. 평일 하루를 아침에 일어나서 저녁까지 순서대로 말해 주세요.',
-    open: 'My weekdays are pretty regular, and most of my day is about studying and taking care of things at home.',
-    body: ['morning — "I get up around seven, make coffee, and spend an hour on English before breakfast."', 'afternoon — "After lunch I go to the library or meet a friend, and I usually study for three or four hours."', 'evening — "At night I cook something simple, watch a little TV, and plan the next day."'],
-    close: 'It is not a busy life, but keeping the same order every day helps me stay focused.',
-    voc: ['pretty regular', 'spend an hour on', 'at the library', 'something simple', 'stay focused'],
-    il: 'I get up at seven. I study English. I go to the library.',
-    im: 'I usually get up at seven and study English in the morning. In the afternoon I go to the library.',
-    ih: 'What keeps me on track is not a strict plan but the same small order of things every morning.',
-    mis: ['하루 순서 없이 "I am free"만 반복', '시간 표현(around seven, after lunch)을 최소 2개 넣기'] },
   { id: 'wk07', cat: 'work', topic: 'work', fn: '과거경험',
     q: 'Tell me about something you worked on recently, such as a project, a test, or a personal goal. What was it, and how did it turn out?',
     ko: '최근에 준비하거나 진행한 일(프로젝트, 시험, 개인 목표)을 말해 주세요. 무엇이었고, 어떻게 됐나요?',

@@ -24,9 +24,6 @@ TEXT = {
            '업무 중 쉬는 시간에는 보통 무엇을 하나요? 평소의 휴식 시간을 말해 주세요.'),
   'wk04': ('Tell me about a project you worked on with a team. What was your part, and how did it end?',
            '팀으로 진행한 일을 말해 주세요. 본인 역할은 무엇이었고, 어떻게 마무리됐나요?'),
-  'wk01': ('You said you are not working at the moment. Tell me about your daily life and what you are focusing on these days.',
-           '지금은 일을 하고 있지 않다고 하셨죠. 요즘 하루가 어떤지, 무엇에 집중하고 있는지 말해 주세요.'),
-
   # ---- 학교 ----
   'sc01': ('You indicated in the survey that you are a student. Describe your school and your major. What are you studying?',
            '설문에서 학생이라고 하셨습니다. 다니는 학교와 전공을 묘사해 주세요. 무엇을 공부하고 있나요?'),

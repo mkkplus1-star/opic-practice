@@ -202,17 +202,6 @@ QDB.push(
     mis: ['수리 결과만 말함 → 발견·요청 과정', "'leak'와 'leakage' 구분"] },
 
   /* ---------------- 직장 / 학교 ---------------- */
-  { id: 'wk01', cat: 'work', topic: 'work', fn: '묘사',
-    q: 'You said you are not working at the moment. Tell me about your daily life and what you are focusing on these days.',
-    ko: '지금은 일을 하고 있지 않다고 하셨죠. 요즘 하루가 어떤지, 무엇에 집중하고 있는지 말해 주세요.',
-    open: 'I do not have a full-time job yet, so my days are built around studying and preparing for the next step.',
-    body: ['the morning — "I study for about three hours in the morning, when my head is clearest."', 'the afternoon — "I take a class or meet a study group, mostly online."', 'the goal — "I am preparing for a certification exam that I need before I start applying."'],
-    close: 'It is not a glamorous period, but it is the first time I have chosen how to use my own hours.',
-    voc: ['full-time job', 'built around studying', 'study group', 'certification exam', 'my own hours'],
-    il: 'I do not have a job. I study every day. I want to get a job.',
-    im: 'I do not have work experience. I study for an exam every morning. I will apply for jobs next year.',
-    ih: 'Not having a job makes some people nervous, but it has given me time I will probably never have again.',
-    mis: ['목표만 말하고 하루 일과 없음', "'get a job'과 'have a job' 구분"] },
   { id: 'wk02', cat: 'work', topic: 'work', fn: '묘사',
     q: 'You mentioned that you work as a teacher. Describe your work and what a typical day at school is like.',
     ko: '교사로 일한다고 하셨습니다. 하는 일과 학교에서의 하루가 어떤지 묘사해 주세요.',

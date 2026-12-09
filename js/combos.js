@@ -16,10 +16,12 @@
    따라서 한 세트 안의 3문항은 주제와 화법이 반드시 이어진다.
    ============================================================ */
 
-/* 서베이 항목 id → 콤보 세트 id (data.js 의 SURVEY items 와 짝) */
+/* 서베이 항목 id → 콤보 세트 id (data.js 의 SURVEY items 와 짝)
+   nowork(일 경험 없음)는 전용 세트를 두지 않는다 — “일을 하고 있지 않다”를 전제로 한
+   질문이 나오지 않도록, 직업 콤보 대신 거주형태·학생·여가 쪽에서 콤보가 구성된다. */
 const SURVEY_SET = {
   office: 'sv_work', pro: 'sv_work', eng: 'sv_work',
-  teacher: 'sv_teacher', self: 'sv_self', nowork: 'sv_nowork',
+  teacher: 'sv_teacher', self: 'sv_self', nowork: null,
   student: 'sv_school', notstudent: null,
   degree: 'sv_school_recent', lifelong: 'sv_school_recent', language: 'sv_school_recent',
   old: null,
@@ -72,13 +74,6 @@ const EXERCISE_PICK_IDS = ['jogging', 'walking', 'gym', 'swimming', 'cycling', '
 const EXERCISE_TOPICS = ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking',
   'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'];
 
-/* 직장·업무가 주제의 본체인 세트 — 서베이 Part 1에서 “일 경험 없음”(nowork)을 고르면
-   출제 엔진은 이 세트들을 콤보·롤플레이·14~15번 후보에서 전부 뺀다.
-   실제 시험에서도 일한 경험이 없는 응시자에게 회사·업무 상황 질문은 나오지 않는다.
-   topics 에 work 태그가 섞여 있어도 본질이 업무가 아닌 세트(은행 업무·면접·출장 등)는 넣지 않는다. */
-const WORK_SET_IDS = ['sv_work', 'sv_work2', 'sv_teacher', 'sv_self',
-  'rp_dinner', 'rp_meeting', 'md_work', 'ad_work', 'ad_remote'];
-
 const COMBO_SETS = {
 
   /* ---------- 서베이 콤보 (묘사 → 습관 → 경험) ---------- */
@@ -86,7 +81,6 @@ const COMBO_SETS = {
     { id: 'sv_work',          label: '직장·업무',       pick: ['office', 'pro', 'eng'], items: ['wo01', 'wo02', 'wo05'] },
     { id: 'sv_teacher',       label: '교사·교육',       pick: ['teacher'],              items: ['wk02', 'wo07', 'wo04'] },
     { id: 'sv_self',          label: '자영업·사업',     pick: ['self'],                 items: ['wk03', 'wo08', 'wk04'] },
-    { id: 'sv_nowork',        label: '일상·준비 중',    pick: ['nowork'],               items: ['wk01', 'wk06', 'wk07'] },
     { id: 'sv_school',        label: '학교·전공',       pick: ['student'],              items: ['sc01', 'sc04', 'sc03'] },
     { id: 'sv_school_recent', label: '최근 수강',       pick: ['recent'],               items: ['wk05', 'sc04', 'sc03'] },
     { id: 'sv_home',          label: '집·동네',         pick: ['alone'],                items: ['ho01', 'ho07', 'ho06'] },
