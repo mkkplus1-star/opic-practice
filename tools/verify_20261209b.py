@@ -34,7 +34,7 @@ PORT = 8145
 BASE = 'http://127.0.0.1:%d/' % PORT
 
 MID_IDS = ['md%02d' % i for i in range(1, 21)]
-LEVEL6 = {'ad_home', 'ad_transit', 'ad_health', 'ad_education', 'ad_jobs_ai', 'ad_family'}
+LEVEL6 = {'ad_home', 'ad_transit', 'ad_health', 'ad_education', 'ad_jobs_ai', 'ad_family', 'ad_travel'}
 
 GOOD = ("I usually go there on weekends with my friends because it is close to my home. "
         "For example, last Saturday we met at ten and stayed until lunch. "

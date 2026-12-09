@@ -299,7 +299,7 @@ const COMBO_SETS = {
     { id: 'ad_transit',   label: '교통·도시',   level: 6, items: ['trn08', 'trn09'], topics: ['transit', 'traffic', 'drive', 'geography', 'appointment'] },
     { id: 'ad_env',       label: '환경·기후',   level: 5, items: ['cl05', 'cl06'], topics: ['climate', 'airquality', 'environment', 'recycling', 'weather'] },
     { id: 'ad_shopping',  label: '소비·유통',   level: 5, items: ['sh11', 'sh12'], topics: ['shopping', 'fashion', 'appliance', 'subscription', 'furniture'] },
-    { id: 'ad_travel',    label: '여행·관광',   level: 5, items: ['tr13', 'tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'biz', 'biz_overseas', 'staycation'] },
+    { id: 'ad_travel',    label: '여행·관광',   level: 6, items: ['tr13', 'tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas', 'biz', 'biz_overseas', 'staycation'] },
     { id: 'ad_health',    label: '건강·의료',   level: 6, items: ['hl07', 'hl08'], topics: ['health', 'exercise', 'noexercise', 'gym', 'swimming', 'jogging', 'hiking', 'cycling', 'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'walking'] },
     { id: 'ad_education', label: '교육·진로',   level: 6, items: ['is04', 'is11'], topics: ['school'] },
     { id: 'ad_media',     label: '미디어·콘텐츠', level: 5, items: ['mv05', 'mv06'], topics: ['movie', 'music', 'concert', 'performance', 'game', 'reading'] },
