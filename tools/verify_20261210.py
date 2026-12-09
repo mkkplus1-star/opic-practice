@@ -6,7 +6,7 @@
   라이브: LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261210.py
 
 확인 항목
-  1) QDB 389문항 · 콤보 121세트(서베이 53·돌발 29·롤플레이 14·중급 10·어드밴스 15)
+  1) QDB 395문항 · 콤보 123세트(서베이 55·돌발 29·롤플레이 14·중급 10·어드밴스 15)
   2) '기출' 배지 요소·exam 속성·화면 문구가 남아 있지 않음
   3) 세트 문항이 QDB 에 모두 존재하고, 세트 안에 중복 문항이 없음
   4) 난이도 5 모의고사를 3회 끝까지: 15문항 · 콤보 4개 이상 · 문항 id 가 전부 QDB 소속
@@ -25,8 +25,8 @@ OUT = os.environ.get('OUT', os.path.abspath(os.path.join(
     'downloads', 'opic-verify-20261210')))
 os.makedirs(OUT, exist_ok=True)
 
-EXPECT = {'survey': 53, 'drop': 29, 'roleplay': 14, 'mid': 10, 'advanced': 15}
-EXPECT_QDB = 389
+EXPECT = {'survey': 55, 'drop': 29, 'roleplay': 14, 'mid': 10, 'advanced': 15}
+EXPECT_QDB = 395
 
 # 사용자가 엑셀에 쓴 답변 문장 조각 — 새 답변에 남아 있으면 안 된다.
 USER_PHRASES = ['Yeah, that', 'rooftop cafe', 'Dongtan', 'massage chair',

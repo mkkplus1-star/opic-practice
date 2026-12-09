@@ -156,6 +156,36 @@
    "https://mellamokatie.tistory.com/13"
   ]
  },
+ "ck01": {
+  "basis": "요리 서베이의 두 번째 각도 문항은 후기에서 문장을 확인하지 못해 묘사·습관·경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "ck02": {
+  "basis": "요리 서베이의 두 번째 각도 문항은 후기에서 문장을 확인하지 못해 묘사·습관·경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
+ "ck03": {
+  "basis": "요리 서베이의 두 번째 각도 문항은 후기에서 문장을 확인하지 못해 묘사·습관·경험 패턴으로 보충",
+  "names": [
+   "OPIc 출제 패턴 보충 (2026-12-10)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "gap_fill",
+  "tier": "gap",
+  "urls": []
+ },
  "cy01": {
   "names": [
    "S나라라2 · 2024-05-19 IH 후기(자전거 3문항)"
@@ -737,6 +767,40 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/fnhelp/224017092357"
+  ]
+ },
+ "pf01": {
+  "names": [
+   "Babe Seoul · 2020-02-03 2019 하반기 기출 정리(최근 콘서트 경험)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://babeseoul.tistory.com/11"
+  ]
+ },
+ "pf02": {
+  "basis": "공연 준비 질문을 관람 루틴(준비물·도착·좌석)으로 재구성",
+  "names": [
+   "오픽 콤보 주제 · 공연 준비 질문 (문항 재구성)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "supplement",
+  "tier": "C",
+  "urls": [
+   "https://www.opicbank.site/questions/combo"
+  ]
+ },
+ "pf03": {
+  "names": [
+   "jemian · 2022-03-06 음악감상 기출문제(라이브 공연 경험)"
+  ],
+  "source": "research-20261210b",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://jemian.tistory.com/68"
   ]
  },
  "ph01": {

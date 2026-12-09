@@ -466,6 +466,19 @@
    "food"
   ]
  },
+ "sv_cook2": {
+  "items": [
+   "ck01",
+   "ck02",
+   "ck03"
+  ],
+  "kind": "survey",
+  "label": "요리 · 잘하는 음식과 과정",
+  "topics": [
+   "cooking",
+   "food"
+  ]
+ },
  "sv_cycling": {
   "items": [
    "cy01",
@@ -683,6 +696,20 @@
   ],
   "kind": "survey",
   "label": "공연 · 무대와 관객",
+  "topics": [
+   "concert",
+   "performance",
+   "music"
+  ]
+ },
+ "sv_perf2": {
+  "items": [
+   "pf01",
+   "pf02",
+   "pf03"
+  ],
+  "kind": "survey",
+  "label": "공연 · 관람과 기억",
   "topics": [
    "concert",
    "performance",

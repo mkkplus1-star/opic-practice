@@ -45,6 +45,7 @@ SURVEY_EXTRA = {
     'trip_overseas': ['x5s_hotel'],
     'staycation': ['x5s_staycation2'],
     'walking': ['sv_walk120'], 'jogging': ['sv_jog120'], 'hiking': ['sv_hike120'],
+    'cooking': ['sv_cook2'], 'performance': ['sv_perf2'], 'concert': ['sv_perf2'],
 }
 
 S = []   # (id, label, pick, items, topics)
@@ -117,6 +118,8 @@ sset('sv_golf', '골프 · 코스와 라운드', ['golf'], ['gf01', 'gf02', 'gf0
 sset('sv_soccer', '축구 · 팀과 경기', ['soccer'], ['so01', 'so02', 'so03'], ['soccer'])
 sset('sv_badminton', '배드민턴 · 장소와 경기', ['badminton'], ['bd01', 'bd02', 'bd03'], ['badminton'])
 sset('sv_tennis', '테니스 · 코트와 선수', ['tennis'], ['tn01', 'tn02', 'tn03'], ['tennis'])
+sset('sv_cook2', '요리 · 잘하는 음식과 과정', ['cooking'], ['ck01', 'ck02', 'ck03'], ['cooking', 'food'])
+sset('sv_perf2', '공연 · 관람과 기억', ['concert', 'performance'], ['pf01', 'pf02', 'pf03'], ['concert', 'performance', 'music'])
 
 # ---------- 돌발 콤보 (엑셀 135문항) ----------
 D = []

@@ -3,6 +3,12 @@
   "alone": [
    "sv_home120"
   ],
+  "concert": [
+   "sv_perf2"
+  ],
+  "cooking": [
+   "sv_cook2"
+  ],
   "dorm": [
    "sv_home120"
   ],
@@ -23,6 +29,9 @@
   ],
   "park": [
    "x5s_park"
+  ],
+  "performance": [
+   "sv_perf2"
   ],
   "roommate": [
    "sv_home120"

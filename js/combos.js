@@ -104,7 +104,10 @@ const SURVEY_EXTRA = {
   staycation: ['x5s_staycation2'],
   walking: ['sv_walk120'],
   jogging: ['sv_jog120'],
-  hiking: ['sv_hike120']
+  hiking: ['sv_hike120'],
+  cooking: ['sv_cook2'],
+  performance: ['sv_perf2'],
+  concert: ['sv_perf2']
 };
 
 /* 운동 관련 서베이 항목 — 이 중 하나라도 고르지 않았거나 "운동을 전혀 하지 않음"만
@@ -169,7 +172,9 @@ const COMBO_SETS = {
     { id: 'sv_golf', label: '골프 · 코스와 라운드', pick: ['golf'], items: ['gf01', 'gf02', 'gf03'], topics: ['golf'] },
     { id: 'sv_soccer', label: '축구 · 팀과 경기', pick: ['soccer'], items: ['so01', 'so02', 'so03'], topics: ['soccer'] },
     { id: 'sv_badminton', label: '배드민턴 · 장소와 경기', pick: ['badminton'], items: ['bd01', 'bd02', 'bd03'], topics: ['badminton'] },
-    { id: 'sv_tennis', label: '테니스 · 코트와 선수', pick: ['tennis'], items: ['tn01', 'tn02', 'tn03'], topics: ['tennis'] }
+    { id: 'sv_tennis', label: '테니스 · 코트와 선수', pick: ['tennis'], items: ['tn01', 'tn02', 'tn03'], topics: ['tennis'] },
+    { id: 'sv_cook2', label: '요리 · 잘하는 음식과 과정', pick: ['cooking'], items: ['ck01', 'ck02', 'ck03'], topics: ['cooking', 'food'] },
+    { id: 'sv_perf2', label: '공연 · 관람과 기억', pick: ['concert', 'performance'], items: ['pf01', 'pf02', 'pf03'], topics: ['concert', 'performance', 'music'] }
   ],
 
   /* 돌발 : 서베이와 무관하게 나오는 생활 주제 (8~10번) */
