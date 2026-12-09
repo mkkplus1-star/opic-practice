@@ -1756,7 +1756,9 @@
 
   function nextQuestion() {
     const saved = saveAnswer();
-    if (!saved.text) toast('답변이 비어 있습니다. 말하거나 입력한 뒤 넘어가세요.', 2600);
+    if (!saved.text) toast(S.mode === 'exam'
+      ? '답변 없이 넘어갑니다 — 스킵으로 처리됩니다. (1~2문항은 감점 없음)'
+      : '답변이 비어 있습니다. 답변한 문항만 평균에 들어갑니다.', 2600);
     stopRecording(true);
     stopRecog();
     stopSpeech();
