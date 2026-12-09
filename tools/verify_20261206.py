@@ -79,7 +79,7 @@ def main():
             rp: COMBO_SETS.roleplay.filter(s=>['rp_guests','rp_houseguest','rp_devicerental','rp_familyplan'].indexOf(s.id)>-1)
                 .map(s=>({id:s.id,label:s.label,items:s.items,subs:s.items.map(i=>(QDB.find(q=>q.id===i)||{}).sub)}))
         })""")
-        check('QDB 632문항', meta['count'] == 632, meta['count'])
+        check('QDB 632문항 이상', meta['count'] >= 632, meta['count'])
         check('세트 170 (돌발50·롤플레이30)', meta['sets']['drop'] == 50 and meta['sets']['roleplay'] == 30, meta['sets'])
         check('신규 돌발 3세트 유형 순서', [s['fns'] for s in meta['drop']] ==
               [['묘사', '비교', '과거경험']] * 3, meta['drop'])

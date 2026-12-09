@@ -4,7 +4,7 @@
 QDB.push(
   /* ---------------- 집에서 보내는 휴가 ---------------- */
   { id: 'scv01', cat: 'staycation', topic: 'staycation', fn: '묘사',
-    q: 'You chose vacations at home. Describe what you did on the first and the last day of your last vacation at home.',
+    q: 'You indicated in the survey that you prefer to stay at home during your vacations. Describe what you did on the first and the last day of your last vacation at home.',
     ko: '집에서 보내는 휴가를 고르셨죠. 지난번 집휴가의 첫날과 마지막 날에 무엇을 했는지 묘사해 주세요.',
     open: 'My last vacation at home lasted five days, and the first day was mostly about undoing the work week.',
     body: ['the first day — "I slept until nine, made a late breakfast, and did not leave the apartment at all."', 'the middle — "I cleaned one closet, watched two movies, and cooked something that took three hours."', 'the last day — "I did laundry, wrote a short list for Monday, and went to bed early on purpose."'],
@@ -28,7 +28,7 @@ QDB.push(
 
   /* ---------------- 국내 여행 ---------------- */
   { id: 'td01', cat: 'trip', topic: 'trip_domestic', fn: '묘사',
-    q: 'You said you take trips around your country. Tell me about a place you like to visit. Where is it, and what makes it worth the trip?',
+    q: 'You indicated in the survey that you take vacations around your country. Tell me about a place you like to visit. Where is it, and what makes it worth the trip?',
     ko: '국내여행을 한다고 하셨죠. 좋아하는 곳을 말해 주세요. 어디이고, 왜 갈 만한가요?',
     open: 'The place I recommend most often is a small coastal town on the south coast that almost nobody plans to visit.',
     body: ['the location — "It takes about four hours by train, and then a bus that comes every two hours."', 'what is there — "A fishing port, a Saturday market, and a walking trail along the cliffs."', 'why it is worth it — "The food is cheap and fresh, and the town has not been rebuilt for tourists yet."'],

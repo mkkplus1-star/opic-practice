@@ -145,14 +145,24 @@ const SURVEY = [
     ]
   },
   {
-    id: 'p1b', part: 1, block: 'student', step: 2, title: '학생 / 최근 수강 여부',
-    intro: '현재 학생인가요? 아니라면 최근 수강 시기는?', type: 'single',
-    note: '학생을 고르면 전공·수업 주제가 열립니다.',
+    id: 'p1b', part: 1, block: 'student', step: 2, title: '학생 여부',
+    intro: '현재 학교에 다니고 계십니까?', type: 'single',
+    note: '“예”를 고르면 전공·수업 주제가 열립니다.',
     items: [
-      { id: 'student', label: '현재 학생',              icon: '🎓', topics: ['school'] },
-      { id: 'recent',  label: '최근 5년 내 수강',       icon: '📚', topics: ['school'] },
-      { id: 'old',     label: '수강 후 5년 이상 지남',  icon: '🕰️', topics: [] },
-      { id: 'never',   label: '수강 경험 없음',         icon: '🚫', topics: [] }
+      { id: 'student',    label: '예, 학생입니다', icon: '🎓', topics: ['school'] },
+      { id: 'notstudent', label: '아니요',        icon: '🙅', topics: [] }
+    ]
+  },
+  {
+    id: 'p1c', part: 1, block: 'course', step: 3, title: '최근 수강',
+    intro: '최근 어떤 강의를 수강했습니까?', type: 'single',
+    when: { block: 'student', not: 'student' },
+    note: '실제 서베이와 같은 4개 선택지입니다. “수강 후 5년 이상 지남”은 수업 주제를 열지 않습니다.',
+    items: [
+      { id: 'degree',   label: '학위 과정 수업',                icon: '🎓', topics: ['school'] },
+      { id: 'lifelong', label: '전문 기술 향상을 위한 평생 학습', icon: '🔧', topics: ['school'] },
+      { id: 'language', label: '어학 수업',                     icon: '🗣️', topics: ['school'] },
+      { id: 'old',      label: '수강 후 5년 이상 지남',          icon: '🕰️', topics: [] }
     ]
   },
   {
@@ -206,7 +216,7 @@ const SURVEY = [
   },
   {
     id: 'p5', part: 5, block: 'exercise', title: '운동', type: 'multi', min: 1,
-    note: '1개 이상 · “운동을 전혀 하지 않음”도 선택 가능',
+    note: '1개 이상 · “운동을 전혀 하지 않음”을 고르면 운동 주제 콤보는 출제되지 않습니다',
     items: [
       { id: 'jogging',  label: '조깅',          icon: '🏃', topics: ['jogging', 'park'] },
       { id: 'walking',  label: '걷기',          icon: '🚶', topics: ['walking', 'park'] },
@@ -251,7 +261,7 @@ const TOPIC_FALLBACK = {
   gym: ['gym', 'exercise'], swimming: ['swimming', 'exercise'], cycling: ['cycling', 'exercise'],
   hiking: ['hiking', 'exercise'], golf: ['golf', 'exercise'], yoga: ['yoga', 'exercise'],
   soccer: ['soccer', 'exercise'], badminton: ['badminton', 'exercise'], tennis: ['tennis', 'exercise'],
-  noexercise: ['noexercise', 'exercise'],
+  noexercise: ['noexercise'],
   trip_domestic: ['trip_domestic', 'travel'], trip_overseas: ['trip_overseas', 'travel'],
   staycation: ['staycation', 'home'], biz: ['biz', 'work'], biz_overseas: ['biz_overseas', 'biz', 'travel'],
   home: ['home'], family: ['home'], roommate: ['home'], dorm: ['home'],
@@ -932,7 +942,7 @@ const QDB = [
 
   /* ---------------- 여행 / 휴가 ---------------- */
   { id: 'tr01', cat: 'travel', fn: '묘사',
-    q: 'You said you travel overseas. Tell me about a place you have visited that you would go back to. Where is it, and what makes it worth the flight?',
+    q: 'You indicated in the survey that you take vacations abroad. Tell me about a place you have visited that you would go back to. Where is it, and what makes it worth the flight?',
     ko: '해외여행을 다닌다고 하셨죠. 다시 가고 싶은 곳을 말해 주세요. 어디이고, 왜 비행기를 타고 갈 만한가요?',
     open: 'My favorite place to travel is a small coastal town on the east coast that nobody talks about.',
     body: ['the place — "It has one beach, a market, and a road along the water."', 'what you do — "I walk, eat seafood, and do absolutely nothing else for two days."', 'why it stays with you — "There is no schedule there, which is rare in my life."'],
@@ -1237,7 +1247,7 @@ const QDB = [
 
   /* ---------------- 음악 ---------------- */
   { id: 'mu01', cat: 'music', fn: '묘사',
-    q: 'You said you enjoy listening to music. What kind of music do you listen to? Describe it and why you like it.',
+    q: 'You indicated in the survey that you like to listen to music. What kind of music do you listen to, and why do you like it? Give me as many details as possible.',
     ko: '음악 감상을 좋아한다고 하셨죠. 어떤 음악을 듣나요? 어떤 음악인지, 왜 좋아하는지 말해 주세요.',
     open: 'My taste is fairly narrow: mostly old rock and acoustic music, with almost no pop.',
     body: ['genre — "I listen to guitar-based music from the nineties and early two thousands."', 'when — "I listen while commuting and when I am cleaning."', 'why — "The songs are familiar, so they do not demand attention."'],

@@ -106,7 +106,8 @@
     /* 실제 서베이 6파트 구조: 단일 선택 3개 + 복수 선택 4개(합계 12개 이상) */
     survey: {
       field: 'nowork',
-      student: 'old',
+      student: 'notstudent',
+      course: 'old',
       housing: 'alone',
       leisure: ['movie', 'performance', 'park', 'cafe', 'beach'],
       hobby: ['music'],
@@ -169,6 +170,12 @@
   }
 
   /* ---------------- 서베이 (6파트) ---------------- */
+  /* 실제 서베이처럼 앞 문항의 답에 따라 다음 문항이 나타난다.
+     ("학생입니까?" → 예 면 "최근 어떤 강의를 수강했습니까?"는 묻지 않는다) */
+  function isPartShown(part) {
+    if (!part.when) return true;
+    return S.survey[part.when.block] !== part.when.not;
+  }
   function isPicked(part, item) {
     const v = S.survey[part.block];
     return part.type === 'single' ? v === item.id : (v || []).indexOf(item.id) !== -1;
@@ -180,6 +187,7 @@
   function surveyTopics(onlyBlocks) {
     const out = [];
     SURVEY.forEach(part => {
+      if (!isPartShown(part)) return;
       if (onlyBlocks && onlyBlocks.indexOf(part.block) === -1) return;
       part.items.forEach(it => {
         if (!isPicked(part, it)) return;
@@ -196,7 +204,7 @@
 
   function renderSurvey() {
     const box = $('#surveyChips');
-    box.innerHTML = SURVEY.map(part => {
+    box.innerHTML = SURVEY.filter(isPartShown).map(part => {
       const picked = part.type === 'single' ? [S.survey[part.block]] : (S.survey[part.block] || []);
       const count = picked.filter(Boolean).length;
       const badge = part.type === 'single' ? '1개 선택' : `${part.min}개 이상 · ${count}개`;
@@ -263,7 +271,8 @@
         } else if (shortParts.length) {
           h.textContent = `선택 ${total}개 · Part ${shortParts.map(p => p.part).join('·')}은(는) 최소 ${shortParts.map(p => p.min).join('·')}개씩 골라야 합니다.`;
         } else {
-          h.textContent = `선택 ${total}개 · 이 서베이로 ${n}문항 콤보가 구성됩니다.`;
+          h.textContent = `선택 ${total}개 · 이 서베이로 ${n}문항 콤보가 구성됩니다.`
+            + (exerciseOn() ? '' : ' 운동을 고르지 않아 운동 주제 콤보는 나오지 않습니다.');
         }
       } else {
         h.textContent = '집중 연습에서는 서베이 대신 콤보를 고릅니다.';
@@ -420,6 +429,7 @@
   function pickedSetIds(blocks) {
     const out = [];
     SURVEY.forEach(part => {
+      if (!isPartShown(part)) return;
       if (blocks && blocks.indexOf(part.block) === -1) return;
       part.items.forEach(it => {
         if (!isPicked(part, it)) return;
@@ -436,11 +446,30 @@
   /* 서베이에서 고른 항목의 주제 태그 (롤플레이·어드밴스 세트 연결용) */
   function pickedSurveyTopics() {
     const out = [];
-    SURVEY.forEach(part => part.items.forEach(it => {
-      if (!isPicked(part, it)) return;
-      (it.topics || []).forEach(t => { if (out.indexOf(t) === -1) out.push(t); });
-    }));
+    SURVEY.forEach(part => {
+      if (!isPartShown(part)) return;
+      part.items.forEach(it => {
+        if (!isPicked(part, it)) return;
+        (it.topics || []).forEach(t => { if (out.indexOf(t) === -1) out.push(t); });
+      });
+    });
     return out;
+  }
+
+  /* 운동 서베이를 고르지 않았거나 “운동을 전혀 하지 않음”만 골랐는가 */
+  function exerciseOn() {
+    return (S.survey.exercise || []).some(id => id !== 'noexercise');
+  }
+
+  /* 운동 콤보·운동 롤플레이·운동 어드밴스인가 (실제 시험처럼 운동 미선택 시 전부 제외) */
+  function isExerciseSet(set) {
+    if (!set) return false;
+    if ((set.pick || []).some(p => EXERCISE_PICK_IDS.indexOf(p) !== -1)) return true;
+    return topicsOfSet(set).some(t => EXERCISE_TOPICS.indexOf(t) !== -1);
+  }
+
+  function allowedSet(set) {
+    return exerciseOn() || !isExerciseSet(set);
   }
 
   /* 주제가 겹치는 세트를 우선하고, 없으면 같은 목록에서 아무거나 */
@@ -454,10 +483,11 @@
   }
 
   /* 돌발은 이미 다룬 주제를 피한다 (콤보 1·2와 같은 주제가 또 나오지 않게) */
-  function pickDropSet(topics, used) {
-    const pool = COMBO_SETS.drop.filter(s => used.indexOf(s.id) === -1);
+  function pickDropSet(topics, used, list) {
+    const source = list || COMBO_SETS.drop;
+    const pool = source.filter(s => used.indexOf(s.id) === -1);
     const fresh = pool.filter(s => !topicsOfSet(s).some(t => topics.indexOf(t) !== -1));
-    const chosen = rnd(fresh.length ? fresh : (pool.length ? pool : COMBO_SETS.drop));
+    const chosen = rnd(fresh.length ? fresh : (pool.length ? pool : source));
     used.push(chosen.id);
     return chosen;
   }
@@ -479,14 +509,22 @@
     /* 1번: 실제 시험과 같은 고정 자기소개(워밍업) */
     pushCombo(0, '자기소개 · 워밍업', [INTRO_WARMUP]);
 
-    const primary = pickedSetIds(['leisure', 'hobby', 'exercise', 'vacation']);
-    const secondary = pickedSetIds(['field', 'student', 'housing']);
+    /* 운동을 고르지 않은 응시자는 운동 콤보·운동 롤플레이·운동 어드밴스를 후보에서 전부 뺀다 */
+    const surveyPool = COMBO_SETS.survey.filter(allowedSet);
+    const dropPool = COMBO_SETS.drop.filter(allowedSet);
+    const rolePool = COMBO_SETS.roleplay.filter(allowedSet);
+    const advPool = COMBO_SETS.advanced.filter(allowedSet);
+
+    const primary = pickedSetIds(['leisure', 'hobby', 'exercise', 'vacation'])
+      .filter(id => allowedSet(comboSetById(id)));
+    const secondary = pickedSetIds(['field', 'student', 'course', 'housing'])
+      .filter(id => allowedSet(comboSetById(id)));
 
     /* 콤보 1: 여가·취미·운동·휴가에서 한 세트 */
     const sidA = primary.length ? rnd(primary) : (secondary.length ? rnd(secondary) : 'sv_home');
     usedSets.push(sidA);
     let setA = comboSetById(sidA);
-    if (!setQuestions(setA).length) setA = COMBO_SETS.survey[0];
+    if (!setQuestions(setA).length) setA = surveyPool[0];
     pushCombo(1, setA.label, setQuestions(setA));
 
     /* 콤보 2: 직업·학생·거주 형태에서 한 세트 (없으면 다른 서베이 주제)
@@ -499,28 +537,28 @@
       return !topicsOfSet(s).some(t => topicsA.indexOf(t) !== -1);
     };
     const candB = secondary.concat(primary).filter(noOverlap);
-    const fallbackB = COMBO_SETS.survey.filter(s => noOverlap(s.id));
+    const fallbackB = surveyPool.filter(s => noOverlap(s.id));
     const sidB = candB.length ? rnd(candB)
-      : rnd((fallbackB.length ? fallbackB : COMBO_SETS.survey.filter(s => s.id !== setA.id)).map(s => s.id));
+      : rnd((fallbackB.length ? fallbackB : surveyPool.filter(s => s.id !== setA.id)).map(s => s.id));
     usedSets.push(sidB);
     let setB = comboSetById(sidB);
-    if (!setQuestions(setB).length) setB = COMBO_SETS.survey.filter(s => s.id !== setA.id)[0];
+    if (!setQuestions(setB).length) setB = surveyPool.filter(s => s.id !== setA.id)[0];
     pushCombo(2, setB.label, setQuestions(setB));
 
     /* 콤보 3: 돌발 — 현황 → 변화 → 경험 */
     const examTopics = pickedSurveyTopics();
-    const setD = pickDropSet(examTopics, usedSets);
+    const setD = pickDropSet(examTopics, usedSets, dropPool);
     pushCombo(3, '돌발 · ' + setD.label, setQuestions(setD));
 
     /* 콤보 4: 롤플레이 — 서베이·돌발 주제와 이어지는 상황을 우선 */
     const rpTopics = examTopics.concat(topicsOfSet(setD));
-    const setR = pickSetByTopic(COMBO_SETS.roleplay, rpTopics, usedSets);
+    const setR = pickSetByTopic(rolePool, rpTopics, usedSets);
     pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, full ? 3 : 2));
 
     /* 콤보 5: 어드밴스 — 비교·분석 → 사회 이슈 (15문항일 때) */
     if (full) {
       const advTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
-      const setE = pickSetByTopic(COMBO_SETS.advanced, advTopics, usedSets);
+      const setE = pickSetByTopic(advPool, advTopics, usedSets);
       pushCombo(5, setE.label + ' · 심화', setQuestions(setE));
     }
 

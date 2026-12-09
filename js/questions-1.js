@@ -6,7 +6,7 @@
 QDB.push(
   /* ---------------- 공원 ---------------- */
   { id: 'pk01', cat: 'park', topic: 'park', fn: '묘사',
-    q: 'You said you like going to parks. Describe a park you visit often. Where is it, and what is it like?',
+    q: 'You indicated in the survey that you like to go to parks. Tell me about a park you visit often. Where is it, and what is it like? Give me as many details as you can.',
     ko: '공원에 가는 것을 좋아한다고 하셨죠. 자주 가는 공원을 묘사해 주세요. 어디에 있고, 어떤 곳인가요?',
     open: 'The park I go to most often is a large lakeside park about fifteen minutes from my apartment.',
     body: ['location and size — "It sits between a residential area and a small river, so it is surprisingly quiet."', 'what is inside — "There is a walking path around the lake, a playground, and a few small cafes at the entrance."', 'why you like it — "The water reflects the sky in the evening, and that view is the reason I keep going back."'],

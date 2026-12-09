@@ -596,7 +596,7 @@ QDB.push(
 
   /* ---------- 조깅 ---------- */
   { id: 'jg01', cat: 'jogging', topic: 'jogging', fn: '묘사',
-    q: 'You said you go jogging. Describe where you run and what the course is like.',
+    q: 'You indicated in the survey that you like to go jogging. Describe where you run and what the course is like.',
     ko: '조깅을 한다고 하셨죠. 어디서 달리는지, 코스가 어떤지 묘사해 주세요.',
     open: 'I run along a stream near my apartment, on a path that goes about five kilometers in one direction.',
     body: ['the course — "It is a flat dirt path beside the water, with trees on both sides."', 'the landmarks — "There are two small bridges, and I turn around at the second one."', 'the time — "I go at six in the morning, when there are only a few older people walking."'],
@@ -631,7 +631,7 @@ QDB.push(
 
   /* ---------- 걷기 ---------- */
   { id: 'wl01', cat: 'walking', topic: 'walking', fn: '묘사',
-    q: 'You said you like walking. Describe the place where you usually walk and what you see there.',
+    q: 'You indicated in the survey that you like to walk. Describe the place where you usually walk and what you see there.',
     ko: '걷기를 좋아한다고 하셨죠. 보통 걷는 장소와 그곳에서 보이는 것을 묘사해 주세요.',
     open: 'I walk in a park near my apartment, on a loop that takes about forty minutes.',
     body: ['the place — "It has a small lake in the middle, a running track around it, and a lot of old trees."', 'what I see — "In the morning there are dogs, strollers, and a group of women doing exercise to music."', 'the mood — "It is quiet in the middle but busy at the entrance, so I start from the far gate."'],

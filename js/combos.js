@@ -20,8 +20,9 @@
 const SURVEY_SET = {
   office: 'sv_work', pro: 'sv_work', eng: 'sv_work',
   teacher: 'sv_teacher', self: 'sv_self', nowork: 'sv_nowork',
-  student: 'sv_school', recent: 'sv_school_recent',
-  old: null, never: null,
+  student: 'sv_school', notstudent: null,
+  degree: 'sv_school_recent', lifelong: 'sv_school_recent', language: 'sv_school_recent',
+  old: null,
   alone: 'sv_home', family: 'sv_family', roommate: 'sv_roommate', dorm: 'sv_dorm',
 
   movie: 'sv_movie', performance: 'sv_performance', concert: 'sv_concert',
@@ -38,7 +39,7 @@ const SURVEY_SET = {
   jogging: 'sv_jogging', walking: 'sv_walking', gym: 'sv_gym',
   swimming: 'sv_swimming', cycling: 'sv_cycling', hiking: 'sv_hiking',
   golf: 'sv_golf', yoga: 'sv_yoga', soccer: 'sv_soccer',
-  badminton: 'sv_badminton', tennis: 'sv_tennis', noexercise: 'sv_noexercise',
+  badminton: 'sv_badminton', tennis: 'sv_tennis', noexercise: null,
 
   trip_domestic: 'sv_trip_domestic', trip_overseas: 'sv_trip_overseas',
   staycation: 'sv_staycation', biz_domestic: 'sv_biz', biz_overseas: 'sv_biz_overseas'
@@ -54,8 +55,22 @@ const SURVEY_EXTRA = {
   office: ['sv_work2'], pro: ['sv_work2'], eng: ['sv_work2'], self: ['sv_work2'],
   gym: ['sv_gym2'], jogging: ['sv_jogging2'], walking: ['sv_walking2'], reading: ['sv_reading2'],
   game: ['sv_game2'], concert: ['sv_concert2'], performance: ['sv_performance2'],
-  pet: ['sv_pet2'], hiking: ['sv_hiking2'], staycation: ['sv_staycation2']
+  pet: ['sv_pet2'], hiking: ['sv_hiking2'], staycation: ['sv_staycation2', 'sv_staycation3', 'sv_staycation4'],
+  music: ['sv_music2', 'sv_music3', 'sv_music4'],
+  park: ['sv_park2', 'sv_park3', 'sv_park4'],
+  jogging: ['sv_jogging2', 'sv_jogging3', 'sv_jogging4'],
+  walking: ['sv_walking2', 'sv_walking3', 'sv_walking4'],
+  trip_domestic: ['sv_trip_domestic2', 'sv_trip_domestic3', 'sv_trip_domestic4'],
+  trip_overseas: ['sv_trip_overseas2', 'sv_trip_overseas3', 'sv_trip_overseas4']
 };
+
+/* 운동 관련 서베이 항목 — 이 중 하나라도 고르지 않았거나 “운동을 전혀 하지 않음”만
+   골랐다면 출제 엔진은 운동 콤보·운동 롤플레이·운동 어드밴스를 후보에서 전부 뺀다.
+   실제 시험에서도 운동을 고르지 않으면 운동 질문이 나오지 않는다. */
+const EXERCISE_PICK_IDS = ['jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking',
+  'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'];
+const EXERCISE_TOPICS = ['exercise', 'jogging', 'walking', 'gym', 'swimming', 'cycling', 'hiking',
+  'golf', 'yoga', 'soccer', 'badminton', 'tennis', 'noexercise'];
 
 const COMBO_SETS = {
 
@@ -139,7 +154,26 @@ const COMBO_SETS = {
     { id: 'sv_performance2',  label: '공연 · 뮤지컬과 연극',    pick: ['performance'],  items: ['sv249', 'sv250', 'sv251'] },
     { id: 'sv_pet2',          label: '반려동물 · 산책과 돌봄',  pick: ['pet'],          items: ['sv252', 'sv253', 'sv254'] },
     { id: 'sv_hiking2',       label: '등산 · 코스와 난이도',    pick: ['hiking'],       items: ['sv255', 'sv256', 'sv257'] },
-    { id: 'sv_staycation2',   label: '집휴가 · 계획과 하루',    pick: ['staycation'],   items: ['sv258', 'sv259', 'sv260'] }
+    { id: 'sv_staycation2',   label: '집휴가 · 계획과 하루',    pick: ['staycation'],   items: ['sv258', 'sv259', 'sv260'] },
+
+    /* ---------- 3차: 실전 빈출 7주제 추가 각도 (2026-12) ----------
+       음악 감상 · 공원 · 조깅 · 걷기 · 국내 여행 · 해외 여행 · 집에서 보내는 휴가.
+       실제 시험에서 같은 주제로 다시 응시했을 때 나오는 다른 콤보를 그대로 살렸다.
+       구성은 기존과 같다: 묘사 → 습관·루틴/선호 → 과거 경험(계기·변화 포함). */
+    { id: 'sv_music3',        label: '음악 · 가수와 취향 변화', pick: ['music'],         items: ['sv261', 'sv262', 'sv263'] },
+    { id: 'sv_music4',        label: '음악 · 공연장과 라이브',  pick: ['music'],         items: ['sv264', 'sv265', 'sv266'] },
+    { id: 'sv_park3',         label: '공원 · 자주 가는 곳',     pick: ['park'],          items: ['sv267', 'sv268', 'sv269'] },
+    { id: 'sv_park4',         label: '공원 · 어린 시절과 지금', pick: ['park'],          items: ['sv270', 'sv271', 'sv272'] },
+    { id: 'sv_jogging3',      label: '조깅 · 코스와 시작',      pick: ['jogging'],       items: ['sv273', 'sv274', 'sv275'] },
+    { id: 'sv_jogging4',      label: '조깅 · 함께 뛰기와 기억', pick: ['jogging'],       items: ['sv276', 'sv277', 'sv278'] },
+    { id: 'sv_walking3',      label: '걷기 · 장소와 계기',      pick: ['walking'],       items: ['sv279', 'sv280', 'sv281'] },
+    { id: 'sv_walking4',      label: '걷기 · 선택과 동네 변화', pick: ['walking'],       items: ['sv282', 'sv283', 'sv284'] },
+    { id: 'sv_trip_domestic3',label: '국내여행 · 기억과 이동',  pick: ['trip_domestic'], items: ['sv285', 'sv286', 'sv287'] },
+    { id: 'sv_trip_domestic4',label: '국내여행 · 어릴 적과 요즘', pick: ['trip_domestic'], items: ['sv288', 'sv289', 'sv290'] },
+    { id: 'sv_trip_overseas3',label: '해외여행 · 도시와 첫 여행', pick: ['trip_overseas'], items: ['sv291', 'sv292', 'sv293'] },
+    { id: 'sv_trip_overseas4',label: '해외여행 · 현지 하루와 문제', pick: ['trip_overseas'], items: ['sv294', 'sv295', 'sv296'] },
+    { id: 'sv_staycation3',   label: '집휴가 · 이유와 사람들',  pick: ['staycation'],    items: ['sv297', 'sv298', 'sv299'] },
+    { id: 'sv_staycation4',   label: '집휴가 · 준비와 변화',    pick: ['staycation'],    items: ['sv300', 'sv301', 'sv302'] }
   ],
 
   /* ---------- 돌발 콤보 (현황 → 변화 → 경험) ---------- */
