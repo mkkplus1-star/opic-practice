@@ -57,7 +57,13 @@
     geography: '지형·자연', gathering: '모임·파티', rent: '부동산·주거',
     climate: '기후·이상기후', airquality: '미세먼지·대기질', mobile: '휴대폰·모바일',
     internet: '인터넷·온라인', subscription: '구독 서비스', ai: 'AI·자동화',
-    hiking: '등산·트레킹'
+    hiking: '등산·트레킹',
+    tv: 'TV 시청', reality: '리얼리티쇼', news: '뉴스', bar: '술집·바',
+    baseball: '야구', neighborcountry: '이웃나라', dentist: '치과',
+    leisuretech: '여가×기술', language: '외국어 수업', city: '도시·시골',
+    anniversary: '기념일', vacation: '휴가', phone: '전화 통화', hotel: '호텔',
+    walking: '걷기', jogging: '조깅', camping: '캠핑', study: '공부 장소',
+    houseguest: '집에 손님', season: '계절'
   });
 
   /* 주제 id → 화면에 보여 줄 콤보 이름 (블록 이름을 우선, 세부 항목은 그 다음) */
@@ -747,8 +753,6 @@
       comboEl.hidden = !comboEl.textContent;
     }
     $('#qLevel').textContent = warm ? '채점 미반영' : '목표 ' + S.target;
-    const examEl = $('#qExam');
-    if (examEl) examEl.hidden = !(q.exam && !warm);
     $('#warmupNote').hidden = !warm;
     $('#qText').textContent = q.q;
     $('#qKo').textContent = q.ko;
@@ -1879,7 +1883,7 @@
       return `<details class="qi${warm ? ' is-warm' : ''}">
         <summary>
           <span class="num">${i + 1}</span>
-          <span class="qt">${q.exam ? '<span class="qi-exam">기출</span>' : ''}${escapeHtml(q.q)}</span>
+          <span class="qt">${escapeHtml(q.q)}</span>
           <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? (S.mode === 'exam' ? '미응답 · 스킵' : '미응답') : an.total + '점')}</span>
         </summary>
         <div class="qbody">

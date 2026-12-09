@@ -13,12 +13,8 @@ import esprima
 import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js', 'js/questions-3.js',
-       'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js',
-       'js/questions-7.js', 'js/questions-8.js', 'js/questions-9.js',
-       'js/roleplay.js', 'js/roleplay-2.js', 'js/questions-10.js', 'js/roleplay-3.js',
-       'js/questions-11.js', 'js/questions-12.js', 'js/questions-13.js',
-       'js/roleplay-4.js', 'js/combos.js']
+SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js',
+       'js/roleplay-4.js', 'js/roleplay-5.js', 'js/combos.js']
 
 JS = r'''
 var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {})};
@@ -33,12 +29,9 @@ QDB.forEach(function (q) {
 JSON.stringify(out);
 '''
 
-FN_SEQ = {
-    'survey': [['묘사'], ['습관/루틴', '선호'], ['과거경험']],
-    'drop': [['묘사'], ['비교', '습관/루틴', '이슈'], ['과거경험']],
-    'mid': [['비교', '묘사', '선호'], ['롤플레이']],
-    'advanced': [['비교', '이슈'], ['이슈', '비교']],
-}
+# 세트 길이. 문항 유형 순서는 검사하지 않는다 — 질문은 실제 기출 문장이라
+# 순서를 바꾸면 다른 질문이 되기 때문이다. 대신 같은 주제인지, 중복이 없는지만 본다.
+FN_SEQ = {'survey': 3, 'drop': 3, 'mid': 2, 'advanced': 2}
 
 
 def main():
@@ -93,13 +86,11 @@ def main():
                     fns.append(q['fn'])
             print('  %-18s %-20s %s' % (s['id'], s['label'], ' / '.join(fns)))
             if kind in FN_SEQ:
-                want = FN_SEQ[kind]
-                if len(s['items']) != len(want):
-                    problems.append('%s 문항 수 %d' % (s['id'], len(s['items'])))
-                else:
-                    for i, allowed in enumerate(want):
-                        if fns[i] not in allowed:
-                            problems.append('%s %d번 유형 %s (기대 %s)' % (s['id'], i + 1, fns[i], '/'.join(allowed)))
+                if len(s['items']) != FN_SEQ[kind]:
+                    problems.append('%s 문항 수 %d (기대 %d)' % (s['id'], len(s['items']), FN_SEQ[kind]))
+                topics = [by_id[i]['topic'] for i in s['items'] if i in by_id]
+                if len(set(topics)) > 2:
+                    problems.append('%s 주제가 흩어짐: %s' % (s['id'], ','.join(topics)))
             else:
                 subs = [by_id[i]['sub'] if i in by_id else '?' for i in s['items']]
                 if kind == 'roleplay':

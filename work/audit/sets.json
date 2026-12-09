@@ -1,0 +1,1168 @@
+{
+ "ad_city120": {
+  "items": [
+   "v115",
+   "v116"
+  ],
+  "kind": "advanced",
+  "label": "도시 · 시골과 일자리",
+  "topics": [
+   "city"
+  ]
+ },
+ "ad_env120": {
+  "items": [
+   "v107",
+   "v108"
+  ],
+  "kind": "advanced",
+  "label": "환경 · 가장 큰 문제와 실천",
+  "topics": [
+   "environment"
+  ]
+ },
+ "ad_hiking": {
+  "items": [
+   "hk21",
+   "hk22"
+  ],
+  "kind": "advanced",
+  "label": "하이킹 · 안전과 동행",
+  "topics": [
+   "hiking",
+   "exercise"
+  ]
+ },
+ "ad_leisuretech": {
+  "items": [
+   "lt01",
+   "lt02"
+  ],
+  "kind": "advanced",
+  "label": "여가 · 기술이 바꾼 시간",
+  "topics": [
+   "leisuretech",
+   "hobby"
+  ]
+ },
+ "ad_shop120": {
+  "items": [
+   "v046",
+   "v047"
+  ],
+  "kind": "advanced",
+  "label": "쇼핑 · 과거와 매장 전략",
+  "topics": [
+   "shopping"
+  ]
+ },
+ "ad_vacation120": {
+  "items": [
+   "v103",
+   "v104"
+  ],
+  "kind": "advanced",
+  "label": "휴가 · 트렌드와 효용",
+  "topics": [
+   "vacation",
+   "travel"
+  ]
+ },
+ "dr_anniv120": {
+  "items": [
+   "v085",
+   "v086",
+   "v087"
+  ],
+  "kind": "drop",
+  "label": "기념일 · 지키는 방식",
+  "topics": [
+   "anniversary",
+   "holiday"
+  ]
+ },
+ "dr_appt120": {
+  "items": [
+   "v090",
+   "v091",
+   "v092"
+  ],
+  "kind": "drop",
+  "label": "약속·예약 · 잡고 지키기",
+  "topics": [
+   "appointment"
+  ]
+ },
+ "dr_community120": {
+  "items": [
+   "v109",
+   "v110",
+   "v111"
+  ],
+  "kind": "drop",
+  "label": "지역 행사 · 장소와 변화",
+  "topics": [
+   "community"
+  ]
+ },
+ "dr_dentist": {
+  "items": [
+   "dn01",
+   "dn02",
+   "dn03"
+  ],
+  "kind": "drop",
+  "label": "치과 · 정기 검진",
+  "topics": [
+   "dentist",
+   "health"
+  ]
+ },
+ "dr_holiday120": {
+  "items": [
+   "v081",
+   "v082",
+   "v083"
+  ],
+  "kind": "drop",
+  "label": "명절 · 설명과 경험",
+  "topics": [
+   "holiday"
+  ]
+ },
+ "dr_internet120": {
+  "items": [
+   "v068",
+   "v069",
+   "v070"
+  ],
+  "kind": "drop",
+  "label": "인터넷 · 쓰는 일과 처음",
+  "topics": [
+   "internet"
+  ]
+ },
+ "dr_neighborcountry": {
+  "items": [
+   "nc01",
+   "nc02",
+   "nc03"
+  ],
+  "kind": "drop",
+  "label": "이웃나라 · 가까운 나라",
+  "topics": [
+   "neighborcountry"
+  ]
+ },
+ "dr_tech120": {
+  "items": [
+   "v072",
+   "v073",
+   "v074"
+  ],
+  "kind": "drop",
+  "label": "기술 · 기기와 고장",
+  "topics": [
+   "tech",
+   "appliance"
+  ]
+ },
+ "rp_abroadgeo": {
+  "items": [
+   "rp319",
+   "rp320",
+   "rp321"
+  ],
+  "kind": "roleplay",
+  "label": "해외 친구·여행 취소",
+  "topics": [
+   "travel",
+   "trip_overseas",
+   "geography"
+  ]
+ },
+ "rp_bikegears": {
+  "items": [
+   "rp313",
+   "rp314",
+   "rp315"
+  ],
+  "kind": "roleplay",
+  "label": "자전거 구매·기어",
+  "topics": [
+   "cycling",
+   "shopping",
+   "exercise"
+  ]
+ },
+ "rp_bizhotel": {
+  "items": [
+   "rp322",
+   "rp323",
+   "rp324"
+  ],
+  "kind": "roleplay",
+  "label": "출장 호텔·취소",
+  "topics": [
+   "travel",
+   "biz",
+   "hotel"
+  ]
+ },
+ "rp_delivery": {
+  "items": [
+   "rp325",
+   "rp326",
+   "rp327"
+  ],
+  "kind": "roleplay",
+  "label": "배달 주문·오배송",
+  "topics": [
+   "food",
+   "restaurant"
+  ]
+ },
+ "rp_dentistpain": {
+  "items": [
+   "rp328",
+   "rp329",
+   "rp330"
+  ],
+  "kind": "roleplay",
+  "label": "치과 예약·급성 통증",
+  "topics": [
+   "dentist",
+   "health"
+  ]
+ },
+ "rp_directions": {
+  "items": [
+   "rp307",
+   "rp308",
+   "rp309"
+  ],
+  "kind": "roleplay",
+  "label": "길 안내·공사",
+  "topics": [
+   "drive",
+   "transit",
+   "park"
+  ]
+ },
+ "rp_hike120": {
+  "items": [
+   "v028",
+   "v029",
+   "v030"
+  ],
+  "kind": "roleplay",
+  "label": "하이킹 날씨·취소",
+  "topics": [
+   "hiking",
+   "exercise"
+  ]
+ },
+ "rp_hiketrail": {
+  "items": [
+   "rp316",
+   "rp317",
+   "rp318"
+  ],
+  "kind": "roleplay",
+  "label": "등산 코스·분실",
+  "topics": [
+   "hiking",
+   "park",
+   "exercise"
+  ]
+ },
+ "rp_houseguest120": {
+  "items": [
+   "v099",
+   "v100",
+   "v101"
+  ],
+  "kind": "roleplay",
+  "label": "집에 손님·저녁",
+  "topics": [
+   "houseguest",
+   "gathering",
+   "home"
+  ]
+ },
+ "rp_lockeddoor": {
+  "items": [
+   "rp310",
+   "rp311",
+   "rp312"
+  ],
+  "kind": "roleplay",
+  "label": "늦은 도착·문 잠김",
+  "topics": [
+   "travel",
+   "trip_domestic",
+   "trip_overseas"
+  ]
+ },
+ "rp_mp3": {
+  "items": [
+   "rp301",
+   "rp302",
+   "rp303"
+  ],
+  "kind": "roleplay",
+  "label": "음악 기기 구매·고장",
+  "topics": [
+   "music",
+   "tech",
+   "device"
+  ]
+ },
+ "rp_museum120": {
+  "items": [
+   "v093",
+   "v094",
+   "v095"
+  ],
+  "kind": "roleplay",
+  "label": "박물관 약속",
+  "topics": [
+   "museum",
+   "appointment"
+  ]
+ },
+ "rp_parkclose": {
+  "items": [
+   "rp304",
+   "rp305",
+   "rp306"
+  ],
+  "kind": "roleplay",
+  "label": "공원 약속·휴장",
+  "topics": [
+   "park"
+  ]
+ },
+ "rp_study120": {
+  "items": [
+   "v096",
+   "v097",
+   "v098"
+  ],
+  "kind": "roleplay",
+  "label": "공부 장소·함께 공부",
+  "topics": [
+   "study",
+   "appointment"
+  ]
+ },
+ "sv_bar": {
+  "items": [
+   "br01",
+   "br02",
+   "br03"
+  ],
+  "kind": "survey",
+  "label": "술집 · 동네 단골",
+  "topics": [
+   "bar"
+  ]
+ },
+ "sv_baseball": {
+  "items": [
+   "bb01",
+   "bb02",
+   "bb03"
+  ],
+  "kind": "survey",
+  "label": "야구 · 배우고 즐기기",
+  "topics": [
+   "baseball",
+   "exercise"
+  ]
+ },
+ "sv_beach120": {
+  "items": [
+   "v035",
+   "v036",
+   "v037"
+  ],
+  "kind": "survey",
+  "label": "해변 · 좋아하는 바닷가",
+  "topics": [
+   "beach"
+  ]
+ },
+ "sv_camp120": {
+  "items": [
+   "v039",
+   "v040",
+   "v041"
+  ],
+  "kind": "survey",
+  "label": "캠핑 · 장소와 준비물",
+  "topics": [
+   "camping"
+  ]
+ },
+ "sv_cook120": {
+  "items": [
+   "v048",
+   "v049",
+   "v050"
+  ],
+  "kind": "survey",
+  "label": "요리 · 잘하는 음식",
+  "topics": [
+   "cooking",
+   "food"
+  ]
+ },
+ "sv_gym120": {
+  "items": [
+   "v010",
+   "v011",
+   "v012"
+  ],
+  "kind": "survey",
+  "label": "헬스 · 시설과 루틴",
+  "topics": [
+   "gym",
+   "exercise"
+  ]
+ },
+ "sv_hike120": {
+  "items": [
+   "v024",
+   "v025",
+   "v026"
+  ],
+  "kind": "survey",
+  "label": "하이킹 · 준비와 기억",
+  "topics": [
+   "hiking",
+   "exercise"
+  ]
+ },
+ "sv_home120": {
+  "items": [
+   "v063",
+   "v064",
+   "v065"
+  ],
+  "kind": "survey",
+  "label": "집 · 이사와 문제",
+  "topics": [
+   "home",
+   "rent"
+  ]
+ },
+ "sv_jog120": {
+  "items": [
+   "v006",
+   "v007",
+   "v008"
+  ],
+  "kind": "survey",
+  "label": "조깅 · 시작과 고려할 점",
+  "topics": [
+   "jogging",
+   "exercise"
+  ]
+ },
+ "sv_lang120": {
+  "items": [
+   "v112",
+   "v113",
+   "v114"
+  ],
+  "kind": "survey",
+  "label": "외국어 · 수업과 첫인상",
+  "topics": [
+   "language",
+   "school"
+  ]
+ },
+ "sv_movie120": {
+  "items": [
+   "v052",
+   "v053",
+   "v054"
+  ],
+  "kind": "survey",
+  "label": "영화 · 함께 보는 사람",
+  "topics": [
+   "movie"
+  ]
+ },
+ "sv_music120": {
+  "items": [
+   "v060",
+   "v061",
+   "v062"
+  ],
+  "kind": "survey",
+  "label": "음악 · 취향과 듣는 방식",
+  "topics": [
+   "music"
+  ]
+ },
+ "sv_news": {
+  "items": [
+   "nw01",
+   "nw02",
+   "nw03"
+  ],
+  "kind": "survey",
+  "label": "뉴스 · 어디서 듣나",
+  "topics": [
+   "news"
+  ]
+ },
+ "sv_perf120": {
+  "items": [
+   "v057",
+   "v058",
+   "v059"
+  ],
+  "kind": "survey",
+  "label": "공연 · 무대와 관객",
+  "topics": [
+   "concert",
+   "performance",
+   "music"
+  ]
+ },
+ "sv_reality": {
+  "items": [
+   "rl01",
+   "rl02",
+   "rl03"
+  ],
+  "kind": "survey",
+  "label": "리얼리티쇼 · 보는 이유",
+  "topics": [
+   "reality"
+  ]
+ },
+ "sv_shop120": {
+  "items": [
+   "v042",
+   "v043",
+   "v044"
+  ],
+  "kind": "survey",
+  "label": "쇼핑 · 습관과 문제",
+  "topics": [
+   "shopping"
+  ]
+ },
+ "sv_sports120": {
+  "items": [
+   "v032",
+   "v033",
+   "v034"
+  ],
+  "kind": "survey",
+  "label": "스포츠 관람 · 야구",
+  "topics": [
+   "sportsview",
+   "exercise"
+  ]
+ },
+ "sv_swim120": {
+  "items": [
+   "v016",
+   "v017",
+   "v018"
+  ],
+  "kind": "survey",
+  "label": "수영 · 풀과 루틴",
+  "topics": [
+   "swimming",
+   "exercise"
+  ]
+ },
+ "sv_tv": {
+  "items": [
+   "tv01",
+   "tv02",
+   "tv03"
+  ],
+  "kind": "survey",
+  "label": "TV · 저녁과 채널",
+  "topics": [
+   "tv"
+  ]
+ },
+ "sv_walk120": {
+  "items": [
+   "v001",
+   "v002",
+   "v003"
+  ],
+  "kind": "survey",
+  "label": "걷기 · 동네 산책로",
+  "topics": [
+   "walking",
+   "park"
+  ]
+ },
+ "sv_yoga120": {
+  "items": [
+   "v019",
+   "v020",
+   "v021"
+  ],
+  "kind": "survey",
+  "label": "요가 · 옷과 시작",
+  "topics": [
+   "yoga",
+   "exercise"
+  ]
+ },
+ "x5a_home": {
+  "items": [
+   "x5hm08",
+   "x5hm09"
+  ],
+  "kind": "advanced",
+  "label": "주거 · 구조 변화와 임대료",
+  "topics": [
+   "home",
+   "rent"
+  ]
+ },
+ "x5a_industry": {
+  "items": [
+   "x5tc06",
+   "x5tc08"
+  ],
+  "kind": "advanced",
+  "label": "산업 · 이슈와 성장",
+  "topics": [
+   "industry",
+   "tech"
+  ]
+ },
+ "x5a_movie": {
+  "items": [
+   "x5mv05",
+   "x5mv06"
+  ],
+  "kind": "advanced",
+  "label": "영화 · 관람 변화와 산업",
+  "topics": [
+   "movie"
+  ]
+ },
+ "x5a_park": {
+  "items": [
+   "x5pk04",
+   "x5pk05"
+  ],
+  "kind": "advanced",
+  "label": "공원 · 이용자와 문제",
+  "topics": [
+   "park"
+  ]
+ },
+ "x5a_phone": {
+  "items": [
+   "x5tc07",
+   "x5tc12"
+  ],
+  "kind": "advanced",
+  "label": "스마트폰 · 변화와 이슈",
+  "topics": [
+   "tech",
+   "mobile"
+  ]
+ },
+ "x5a_recycle": {
+  "items": [
+   "x5rc04",
+   "x5rc05"
+  ],
+  "kind": "advanced",
+  "label": "재활용 · 변화와 뉴스 이슈",
+  "topics": [
+   "recycling",
+   "environment"
+  ]
+ },
+ "x5a_travel": {
+  "items": [
+   "x5tr07",
+   "x5tr08"
+  ],
+  "kind": "advanced",
+  "label": "여행 · 변화와 비용 문제",
+  "topics": [
+   "travel"
+  ]
+ },
+ "x5d_appliance": {
+  "items": [
+   "x5tc03",
+   "x5tc11",
+   "x5tc13"
+  ],
+  "kind": "drop",
+  "label": "생활 가전 · 편리함과 고장",
+  "topics": [
+   "appliance",
+   "tech"
+  ]
+ },
+ "x5d_bank": {
+  "items": [
+   "x5bk01",
+   "x5bk03",
+   "x5bk04"
+  ],
+  "kind": "drop",
+  "label": "은행 · 계좌와 업무",
+  "topics": [
+   "bank"
+  ]
+ },
+ "x5d_bank2": {
+  "items": [
+   "x5bk01",
+   "x5bk02",
+   "x5bk04"
+  ],
+  "kind": "drop",
+  "label": "은행 · 방문 업무와 사건",
+  "topics": [
+   "bank"
+  ]
+ },
+ "x5d_cafe": {
+  "items": [
+   "x5cf03",
+   "x5cf08",
+   "x5cf06"
+  ],
+  "kind": "drop",
+  "label": "동네 카페 · 처음 간 카페",
+  "topics": [
+   "cafe"
+  ]
+ },
+ "x5d_cafe2": {
+  "items": [
+   "x5cf07",
+   "x5cf08",
+   "x5cf06"
+  ],
+  "kind": "drop",
+  "label": "카페 · 테이크아웃과 사건",
+  "topics": [
+   "cafe"
+  ]
+ },
+ "x5d_food": {
+  "items": [
+   "x5fd01",
+   "x5fd04",
+   "x5fd03"
+  ],
+  "kind": "drop",
+  "label": "음식 · 대표 음식과 에피소드",
+  "topics": [
+   "food"
+  ]
+ },
+ "x5d_geo": {
+  "items": [
+   "x5ge01",
+   "x5wt02",
+   "x5ge02"
+  ],
+  "kind": "drop",
+  "label": "지형 · 자연과 기억",
+  "topics": [
+   "geography",
+   "weather"
+  ]
+ },
+ "x5d_health": {
+  "items": [
+   "x5hl01",
+   "x5hl02",
+   "x5hl06"
+  ],
+  "kind": "drop",
+  "label": "건강 · 사람과 습관",
+  "topics": [
+   "health"
+  ]
+ },
+ "x5d_health2": {
+  "items": [
+   "x5hl05",
+   "x5hl02",
+   "x5hl07"
+  ],
+  "kind": "drop",
+  "label": "건강 · 건강식과 마지막 한 끼",
+  "topics": [
+   "health"
+  ]
+ },
+ "x5d_health3": {
+  "items": [
+   "x5hl03",
+   "x5hl02",
+   "x5hl06"
+  ],
+  "kind": "drop",
+  "label": "건강 · 효과 있었던 방법",
+  "topics": [
+   "health"
+  ]
+ },
+ "x5d_housework": {
+  "items": [
+   "x5hw01",
+   "x5hw02",
+   "x5hw03"
+  ],
+  "kind": "drop",
+  "label": "집안일 · 분담과 루틴",
+  "topics": [
+   "housework"
+  ]
+ },
+ "x5d_housework2": {
+  "items": [
+   "x5hw01",
+   "x5hw02",
+   "x5hw04"
+  ],
+  "kind": "drop",
+  "label": "집안일 · 실수와 어릴 적",
+  "topics": [
+   "housework"
+  ]
+ },
+ "x5d_music": {
+  "items": [
+   "x5mu07",
+   "x5mu06",
+   "x5mu09"
+  ],
+  "kind": "drop",
+  "label": "음악 · 장르와 공연 기기",
+  "topics": [
+   "music",
+   "concert"
+  ]
+ },
+ "x5d_recycling": {
+  "items": [
+   "x5rc01",
+   "x5rc02",
+   "x5rc03"
+  ],
+  "kind": "drop",
+  "label": "재활용 · 제도와 내 습관",
+  "topics": [
+   "recycling",
+   "environment"
+  ]
+ },
+ "x5d_restaurant": {
+  "items": [
+   "x5fd06",
+   "x5fd02",
+   "x5fd07"
+  ],
+  "kind": "drop",
+  "label": "식당 · 단골과 그날의 일",
+  "topics": [
+   "restaurant",
+   "food"
+  ]
+ },
+ "x5d_salon": {
+  "items": [
+   "x5sa01",
+   "x5sa02",
+   "x5sa04"
+  ],
+  "kind": "drop",
+  "label": "헤어살롱 · 단골과 사건",
+  "topics": [
+   "salon"
+  ]
+ },
+ "x5d_tech": {
+  "items": [
+   "x5tc01",
+   "x5tc02",
+   "x5tc10"
+  ],
+  "kind": "drop",
+  "label": "휴대폰 · 기능과 변화",
+  "topics": [
+   "tech",
+   "mobile"
+  ]
+ },
+ "x5d_transit": {
+  "items": [
+   "x5tn01",
+   "x5tn02",
+   "x5tn03"
+  ],
+  "kind": "drop",
+  "label": "대중교통 · 변화와 경험",
+  "topics": [
+   "transit"
+  ]
+ },
+ "x5d_weather": {
+  "items": [
+   "x5wt01",
+   "x5wt02",
+   "x5wt03"
+  ],
+  "kind": "drop",
+  "label": "날씨 · 계절과 극한 날씨",
+  "topics": [
+   "weather",
+   "season"
+  ]
+ },
+ "x5d_weather2": {
+  "items": [
+   "x5wt04",
+   "x5wt02",
+   "x5wt03"
+  ],
+  "kind": "drop",
+  "label": "날씨 · 오늘과 지난 일",
+  "topics": [
+   "weather",
+   "season"
+  ]
+ },
+ "x5m_bank": {
+  "items": [
+   "x5bk03",
+   "x5rp11"
+  ],
+  "kind": "mid",
+  "label": "은행 · 업무 변화와 계좌",
+  "topics": [
+   "bank"
+  ]
+ },
+ "x5m_movie": {
+  "items": [
+   "x5mv04",
+   "x5rp05"
+  ],
+  "kind": "mid",
+  "label": "영화 · 취향 변화와 예매",
+  "topics": [
+   "movie",
+   "concert",
+   "performance"
+  ]
+ },
+ "x5m_park": {
+  "items": [
+   "x5pk04",
+   "x5rp09"
+  ],
+  "kind": "mid",
+  "label": "공원 · 아이와 어른",
+  "topics": [
+   "park"
+  ]
+ },
+ "x5m_tech": {
+  "items": [
+   "x5tc02",
+   "x5rp07"
+  ],
+  "kind": "mid",
+  "label": "가전 · 첫 기기와 구매 문의",
+  "topics": [
+   "tech",
+   "mobile",
+   "appliance"
+  ]
+ },
+ "x5m_transit": {
+  "items": [
+   "x5tn02",
+   "x5rp03"
+  ],
+  "kind": "mid",
+  "label": "교통 · 변화와 기차표",
+  "topics": [
+   "transit",
+   "travel"
+  ]
+ },
+ "x5m_travel": {
+  "items": [
+   "x5tr07",
+   "x5rp01"
+  ],
+  "kind": "mid",
+  "label": "여행 · 과거와 지금",
+  "topics": [
+   "travel",
+   "trip_domestic",
+   "trip_overseas"
+  ]
+ },
+ "x5s_cafe": {
+  "items": [
+   "x5cf01",
+   "x5cf02",
+   "x5cf04"
+  ],
+  "kind": "survey",
+  "label": "카페 · 단골 카페",
+  "topics": [
+   "cafe",
+   "food"
+  ]
+ },
+ "x5s_home": {
+  "items": [
+   "x5hm02",
+   "x5hm03",
+   "x5hm07"
+  ],
+  "kind": "survey",
+  "label": "집 · 지금 사는 집",
+  "topics": [
+   "home",
+   "family"
+  ]
+ },
+ "x5s_hotel": {
+  "items": [
+   "x5tr13",
+   "x5tr15",
+   "x5tr14"
+  ],
+  "kind": "survey",
+  "label": "호텔 · 시설과 도착 루틴",
+  "topics": [
+   "travel",
+   "hotel",
+   "biz"
+  ]
+ },
+ "x5s_interior": {
+  "items": [
+   "x5fu01",
+   "x5fu02",
+   "x5fu04"
+  ],
+  "kind": "survey",
+  "label": "집 꾸미기 · 가구",
+  "topics": [
+   "interior",
+   "furniture",
+   "home"
+  ]
+ },
+ "x5s_movie": {
+  "items": [
+   "x5mv01",
+   "x5mv07",
+   "x5mv03"
+  ],
+  "kind": "survey",
+  "label": "영화 · 장르와 극장",
+  "topics": [
+   "movie"
+  ]
+ },
+ "x5s_music": {
+  "items": [
+   "x5mu01",
+   "x5mu05",
+   "x5mu02"
+  ],
+  "kind": "survey",
+  "label": "음악 · 장르와 계기",
+  "topics": [
+   "music"
+  ]
+ },
+ "x5s_park": {
+  "items": [
+   "x5pk01",
+   "x5pk02",
+   "x5pk03"
+  ],
+  "kind": "survey",
+  "label": "공원 · 좋아하는 공원",
+  "topics": [
+   "park"
+  ]
+ },
+ "x5s_staycation": {
+  "items": [
+   "x5hm02",
+   "x5hm12",
+   "x5hm01"
+  ],
+  "kind": "survey",
+  "label": "집휴가 · 집에서 하는 일",
+  "topics": [
+   "staycation",
+   "home"
+  ]
+ },
+ "x5s_staycation2": {
+  "items": [
+   "x5hm02",
+   "x5hm11",
+   "x5hm01"
+  ],
+  "kind": "survey",
+  "label": "집휴가 · 집에서 쉬는 이유",
+  "topics": [
+   "staycation",
+   "home"
+  ]
+ },
+ "x5s_trip_domestic": {
+  "items": [
+   "x5tr01",
+   "x5tr06",
+   "x5tr02"
+  ],
+  "kind": "survey",
+  "label": "국내여행 · 좋아하는 곳",
+  "topics": [
+   "trip_domestic",
+   "travel"
+  ]
+ },
+ "x5s_trip_overseas": {
+  "items": [
+   "x5tr09",
+   "x5tr05",
+   "x5tr10"
+  ],
+  "kind": "survey",
+  "label": "해외여행 · 인기 여행지",
+  "topics": [
+   "trip_overseas",
+   "travel"
+  ]
+ }
+}

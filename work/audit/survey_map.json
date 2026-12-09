@@ -1,0 +1,109 @@
+{
+ "SURVEY_EXTRA": {
+  "alone": [
+   "sv_home120"
+  ],
+  "dorm": [
+   "sv_home120"
+  ],
+  "family": [
+   "sv_home120"
+  ],
+  "hiking": [
+   "sv_hike120"
+  ],
+  "jogging": [
+   "sv_jog120"
+  ],
+  "movie": [
+   "sv_movie120"
+  ],
+  "music": [
+   "sv_music120"
+  ],
+  "park": [
+   "x5s_park"
+  ],
+  "roommate": [
+   "sv_home120"
+  ],
+  "staycation": [
+   "x5s_staycation2"
+  ],
+  "trip_domestic": [
+   "x5s_hotel",
+   "x5s_staycation"
+  ],
+  "trip_overseas": [
+   "x5s_hotel"
+  ],
+  "walking": [
+   "sv_walk120"
+  ]
+ },
+ "SURVEY_SET": {
+  "alone": "x5s_home",
+  "badminton": null,
+  "bar": "sv_bar",
+  "baseball": "sv_baseball",
+  "beach": "sv_beach120",
+  "biz_domestic": "x5s_hotel",
+  "biz_overseas": "x5s_hotel",
+  "cafe": "x5s_cafe",
+  "camping": "sv_camp120",
+  "concert": "sv_perf120",
+  "cooking": "sv_cook120",
+  "cycling": null,
+  "dance": null,
+  "degree": null,
+  "dorm": "x5s_home",
+  "drawing": null,
+  "drive": null,
+  "eng": null,
+  "family": "x5s_home",
+  "game": null,
+  "gardening": null,
+  "golf": null,
+  "gym": "sv_gym120",
+  "hiking": "sv_hike120",
+  "instrument": null,
+  "interior": "x5s_interior",
+  "jogging": "sv_jog120",
+  "language": "sv_lang120",
+  "lifelong": null,
+  "movie": "x5s_movie",
+  "museum": null,
+  "music": "x5s_music",
+  "news": "sv_news",
+  "noexercise": null,
+  "notstudent": null,
+  "nowork": null,
+  "office": null,
+  "park": "x5s_park",
+  "performance": "sv_perf120",
+  "pet": null,
+  "photography": null,
+  "pro": null,
+  "reading": null,
+  "reality": "sv_reality",
+  "roommate": "x5s_home",
+  "self": null,
+  "shopping": "sv_shop120",
+  "singing": null,
+  "soccer": null,
+  "sportsview": "sv_sports120",
+  "staycation": "x5s_staycation",
+  "stock": null,
+  "student": null,
+  "swimming": "sv_swim120",
+  "teacher": null,
+  "tennis": null,
+  "trip_domestic": "x5s_trip_domestic",
+  "trip_overseas": "x5s_trip_overseas",
+  "tv": "sv_tv",
+  "volunteer": null,
+  "walking": "sv_walk120",
+  "writing": null,
+  "yoga": "sv_yoga120"
+ }
+}
