@@ -217,8 +217,10 @@ def main():
             S.difficulty = 3;
         }""")
         # 화면을 실제로 다시 그리면서 '운동을 전혀 하지 않음'만 남긴다
-        # 2026-12-09 2차: '운동 안 함'은 배타 선택 — 클릭 한 번에 다른 운동이 해제된다
+        # 2026-12-09 3차: '운동 안 함'도 다른 운동과 함께 선택된다 → 운동을 모두 해제하고
+        # '전혀 하지 않음'만 남긴 뒤 안내 문구를 확인한다.
         pg.click('[data-part="p5"][data-item="noexercise"]')
+        pg.click('[data-part="p5"][data-item="walking"]')
         hint = pg.inner_text('#surveyHint')
         check('운동 미선택 안내 문구 표시', '운동 주제 콤보는 나오지 않습니다' in hint, hint)
         pg.screenshot(path=os.path.join(OUT, '01-survey.png'), full_page=True)

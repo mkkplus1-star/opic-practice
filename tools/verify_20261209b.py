@@ -151,7 +151,7 @@ def main():
         check('난이도 6 → level 6 세트도 등장', band['b6']['lv6'] > 0, band['b6']['lv6'])
         check('난이도 5 → 중급 세트 0건', band['b5']['mid'] == 0, band['b5']['mid'])
 
-        # ---------------- 3) 운동 배타 선택 ----------------
+        # ---------------- 3) 운동 동시 선택 (2026-12-09 사용자 지시로 배타 해제) ----------------
         # 초기 서베이: 걷기·조깅·등산 선택 상태
         pg.evaluate("""() => { const S = window.__OPIC.state;
             S.survey.exercise = ['walking', 'jogging', 'hiking']; }""")
@@ -159,8 +159,10 @@ def main():
         ex1 = pg.evaluate("() => window.__OPIC.state.survey.exercise.slice()")
         pg.click('[data-part="p5"][data-item="jogging"]')
         ex2 = pg.evaluate("() => window.__OPIC.state.survey.exercise.slice()")
-        check("'운동을 전혀 하지 않음' 클릭 → 다른 운동 자동 해제", ex1 == ['noexercise'], ex1)
-        check("'조깅' 클릭 → '전혀 하지 않음' 해제", ex2 == ['jogging'], ex2)
+        check("'운동을 전혀 하지 않음' 클릭 → 기존 운동 유지(동시 선택)",
+              sorted(ex1) == sorted(['walking', 'jogging', 'hiking', 'noexercise']), ex1)
+        check("'조깅' 해제 → '전혀 하지 않음'은 그대로",
+              sorted(ex2) == sorted(['walking', 'hiking', 'noexercise']), ex2)
 
         # 두 값이 동시에 들어와도(구 상태·수동 조작) 조깅은 정상 출제 → 예전 질문에 대한 답
         jog = pg.evaluate("""() => {
@@ -213,8 +215,8 @@ def main():
                 return {skips:R.unanswered, base:R.autoTotal, final:R.finalTotal, band:R.band,
                         penalty:R.rule.penalty, ceiling:R.rule.ceiling, rp:R.rule.rpSkip};
             }
-            const nonRp = S.questions.map((q,i)=>(i>0 && q.cat!=='roleplay')?i:-1).filter(i=>i>=0);
-            const spread = [1, 4, 7, 9, 13];   // 콤보1·2·3 문항 + 14번 (콤보 통째 누락 없이)
+            /* 같은 유형이 전부 비워지지 않도록 콤보 1~3에서 서로 다른 유형을 하나씩 고른다 */
+            const spread = [1, 2, 3, 4, 5];
             const rpAsk = S.questions.map((q,i)=>(q.cat==='roleplay'&&q.sub==='ask')?i:-1).filter(i=>i>=0)[0];
             const comboIdx = [];
             S.comboMeta.forEach((m,i)=>{ if (m.no===2) comboIdx.push(i); });
@@ -230,20 +232,17 @@ def main():
               sim['one']['penalty'] == 0 and sim['one']['final'] == sim['one']['base'], sim['one'])
         check('스킵 2 → 소폭 감점 2점',
               sim['two']['penalty'] == 2 and sim['two']['final'] == sim['two']['base'] - 2, sim['two'])
-        check('스킵 3 → 감점 5점 · IH 상한',
-              sim['three']['penalty'] == 5 and sim['three']['ceiling'] == 87
-              and sim['three']['final'] <= 87, sim['three'])
-        check('스킵 4 → 감점 9점 · IM3 상한',
-              sim['four']['penalty'] == 9 and sim['four']['ceiling'] == 79
-              and sim['four']['final'] <= 79, sim['four'])
-        check('스킵 5 → 감점 14점 · IM2 상한',
-              sim['five']['penalty'] == 14 and sim['five']['ceiling'] == 65
-              and sim['five']['final'] <= 65, sim['five'])
-        check('롤플레이 스킵 1 → 감점 5점 추가 · IH 상한',
+        check('스킵 3 → 감점 4점 · 상한 94(AL 직전)',
+              sim['three']['penalty'] == 4 and sim['three']['ceiling'] == 94, sim['three'])
+        check('스킵 4 → 감점 8점 · 상한 94',
+              sim['four']['penalty'] == 8 and sim['four']['ceiling'] == 94, sim['four'])
+        check('스킵 5 → 감점 13점 · IH 상한',
+              sim['five']['penalty'] == 13 and sim['five']['ceiling'] == 88, sim['five'])
+        check('롤플레이 11번 스킵 → 감점 5점 · IH 상한',
               sim['rpOne']['rp'] == 1 and sim['rpOne']['penalty'] == 5
-              and sim['rpOne']['ceiling'] == 87, sim['rpOne'])
-        check('콤보 통째 누락 → 감점 8점 추가 · IM3 상한',
-              sim['combo']['penalty'] >= 8 and sim['combo']['ceiling'] <= 79
+              and sim['rpOne']['ceiling'] == 88, sim['rpOne'])
+        check('콤보 통째 누락(3문항) → 개수 규칙대로 감점 4 · 상한 94',
+              sim['combo']['penalty'] == 4 and sim['combo']['ceiling'] == 94
               and len(sim['comboIdx']) == 3, (sim['combo'], sim['comboIdx']))
 
         # ---------------- 5) 음원 ----------------
@@ -325,9 +324,8 @@ def main():
         check('화면: 스킵 2문항 감점 2점', res['penalty'] == 2 and res['final'] == res['base'] - 2, res)
         check('화면: 결과 eyebrow에 스킵 표시', '스킵 2문항' in res['eyebrow'], res['eyebrow'])
         check('화면: 채점 기준에 총체 평가 안내', '총체적으로' in res['basis'], res['basis'])
-        check('화면: 스킵 안내 문구(1~2문항/3문항/롤플레이)',
-              '1~2문항' in res['gaps'] and '3문항 이상' in res['gaps'] and '롤플레이' in res['gaps'],
-              res['gaps'][:200])
+        check('화면: 스킵 안내 문구(1~2개/3문항 점진)',
+              '1~2개' in res['gaps'] and '3문항부터' in res['gaps'], res['gaps'][:200])
         pg.screenshot(path=os.path.join(OUT, '03-result-skip2.png'), full_page=True)
 
         # 모바일 화면 (390px)

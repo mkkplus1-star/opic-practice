@@ -240,13 +240,10 @@
         } else {
           list.push(id);
         }
-        /* 실제 서베이처럼 '운동을 전혀 하지 않음'은 개별 운동과 함께 고를 수 없다.
-           운동을 전혀 하지 않음을 고르면 다른 운동은 해제되고, 운동을 고르면
-           '전혀 하지 않음'이 해제된다. */
-        if (part.block === 'exercise') {
-          if (id === 'noexercise') list = ['noexercise'];
-          else list = list.filter(x => x !== 'noexercise');
-        }
+        /* 실제 서베이처럼 '운동을 전혀 하지 않음'도 다른 운동과 함께 고를 수 있다.
+           (여러 개 선택 가능한 문항이므로 상호 해제하지 않는다.)
+           운동 주제 출제 여부는 exerciseOn()이 정한다 — '전혀 하지 않음'만 골랐거나
+           아무것도 안 골랐을 때만 운동 콤보가 빠지고, 다른 운동을 하나라도 골랐으면 나온다. */
         S.survey[part.block] = list;
       }
       renderSurvey();
@@ -749,8 +746,11 @@
     $('#warmupNote').hidden = !warm;
     $('#qText').textContent = q.q;
     $('#qKo').textContent = q.ko;
+    const advCard = !warm && cm && cm.no === 5 && bandOfDifficulty(S.difficulty) === 'adv';
     $('#qTip').textContent = warm
       ? '실제 시험과 똑같은 고정 1번 문항입니다. 인사 → 하는 일 → 사는 곳·취미 → 마무리 순서로 30~45초(3~4문장)면 충분하고, 이 답변은 총점·등급 산정에 들어가지 않습니다.'
+      : advCard
+      ? '어드밴스 14~15번 — AL을 가르는 변별 문항입니다. 목표 IH라면 과감히 스킵해도 되지만(상한 IH), AL이면 반드시 답하세요. 14번은 비교 기준 → 과거·현재 2쌍 → 평가, 15번은 문제 한 문장 → 사례 → 내 의견 순서로 60~90초 분량이면 충분합니다.'
       : q.fn === '롤플레이'
       ? ((q.sub || RP_SUB[q.id]) === 'ask'
         ? `11번 유형입니다. 최소 ${q.asks || 3}개의 완전한 의문문을 만들어 물어보세요. (Who/What/When/How much/Is there …)`
@@ -1398,7 +1398,15 @@
     { id: 'NH', min: 0 }, { id: 'IL', min: 26 }, { id: 'IM1', min: 52 },
     { id: 'IM2', min: 66 }, { id: 'IM3', min: 80 }, { id: 'IH', min: 88 }, { id: 'AL', min: 95 }
   ];
-  function bandOf(score) {
+  function gradeAt(score) {
+    let id = LEVELS[0].id;
+    for (let k = 0; k < LEVELS.length; k++) if (score >= LEVELS[k].min) id = LEVELS[k].id;
+    return id;
+  }
+  /* cap을 주면 상한에 걸린 점수를 그 상한 등급으로 그대로 표시한다.
+     (예: 상한 IH=88 → "IM3~IH"가 아니라 "IH") */
+  function bandOf(score, cap) {
+    if (cap != null && cap < 100 && score >= cap) return gradeAt(cap);
     let i = 0;
     for (let k = 0; k < LEVELS.length; k++) if (score >= LEVELS[k].min) i = k;
     const cur = LEVELS[i].id;
@@ -1409,46 +1417,114 @@
 
   /* ---------------- 스킵(미응답) 처리 — 실제 OPIc 채점 관행 ----------------
      실제 OPIc은 문항별 점수를 더하는 시험이 아니라 녹음된 전체 답변을 ACTFL 기준으로
-     총체적으로(Holistic) 평가한다. 그래서 1~2문항을 넘겨도 나머지 답변의 수준이
-     일관되면 등급이 크게 떨어지지 않고, 같은 유형을 다른 문항에서 잘했으면 감점이
-     희석된다. 반면 3문항부터는 발화 표본이 줄어 등급에 상한이 걸리고, 롤플레이(11~13)와
-     한 콤보를 통째로 비우면 감점이 크다. */
-  const SKIP_FREE = 2;
+     총체적으로(Holistic) 평가한다. 스킵 “개수”가 등급을 정하는 공식은 없다
+     (강지완오픽TV 스킵전략 2.0 — IH 후기 343건 분석에서 2·3·4·6문항을 비우고 IH를 받은
+     사례가 확인된다. 반대로 한 문항도 안 비우고 IM2를 받은 사례도 있다).
+     그래서 이 앱은 개수만 보지 않고 다음 네 가지를 함께 본다.
+
+       ① 개수 — 1~2문항은 총체 평가에서 거의 영향이 없고, 3문항부터 발화 표본이 줄어
+          점진적으로 불리해진다.
+       ② 대체 불가 문항 — 롤플레이 11(질문하기)·12(문제해결)는 시험 전체에 한 번씩만
+          나온다. 비우면 그 능력을 보여 줄 기회 자체가 사라진다. 13번은 경험 문제라
+          다른 과거 경험 문항이 대신할 수 있다.
+       ③ 어드밴스 14·15(난이도 5~6) — AL을 가르는 변별 문항. IH 목표라면 비워도 손해가
+          아니고(상한 IH), AL 목표라면 두 문항을 비우는 순간 AL 근거가 남지 않는다.
+       ④ 같은 유형 반복 회피 — 가장 위험한 스킵. 한 유형이 두 문항 이상 나왔는데 전부
+          비우면 “어려워서”가 아니라 “이 능력은 없다”로 읽힌다. */
+
+  /* 문항이 요구하는 능력 유형 — “같은 유형만 반복해서 피했는지” 판정용 */
+  function abilityType(q) {
+    if (q.cat === 'roleplay') {
+      const sub = q.sub || RP_SUB[q.id];
+      return sub === 'ask' ? 'ask' : (sub === 'solve' || sub === 'alt') ? 'solve' : 'exp';
+    }
+    if (q.fn === '과거경험') return 'exp';
+    if (q.fn === '비교') return 'compare';
+    if (q.fn === '이슈') return 'issue';
+    if (q.fn === '습관/루틴') return 'habit';
+    if (q.fn === '선호') return 'pref';
+    return 'desc';
+  }
+  const TYPE_KO = { desc: '묘사', habit: '습관·루틴', exp: '과거 경험', compare: '비교',
+    issue: '의견·이슈', pref: '선호', ask: '질문하기', solve: '문제해결' };
 
   function skipRule(graded) {
+    const band = bandOfDifficulty(S.difficulty);
+    const meta = S.comboMeta || [];
+    const noOf = r => { const m = meta[r.i]; return m ? m.no : 0; };
+    const subOf = r => r.q.sub || RP_SUB[r.q.id];
+
     const skips = graded.filter(r => r.an.empty);
-    const n = skips.length;
-    const rpSkip = skips.filter(r => r.q.cat === 'roleplay').length;
-    /* 콤보 하나를 통째로 비웠는지 (comboMeta는 문항 순서와 1:1) */
+    /* ③ 난이도 5~6의 14~15(어드밴스)는 개수 계산에서 빼고 따로 다룬다 */
+    const advSkip = skips.filter(r => band === 'adv' && noOf(r) === 5);
+    const rest = skips.filter(r => advSkip.indexOf(r) === -1);
+    /* ② 롤플레이 세트(11~13) 안의 스킵만 대체 불가 문항으로 센다.
+       (난이도 3~4의 15번은 롤플레이 콤보가 아니라 일반 콤보의 질문하기 문항) */
+    const rpAsk = rest.filter(r => noOf(r) === 4 && subOf(r) === 'ask');
+    const rpSolve = rest.filter(r => noOf(r) === 4 && (subOf(r) === 'solve' || subOf(r) === 'alt'));
+    const rpExp = rest.filter(r => noOf(r) === 4 && ['ask', 'solve', 'alt'].indexOf(subOf(r)) === -1);
+    const core = rest.filter(r => noOf(r) !== 4);
+    /* 13번은 과거 경험 문제라 일반 스킵과 같은 무게로 센다 */
+    const n = core.length + rpExp.length;
+
+    let penalty = 0, ceiling = 100;
+    /* ① 개수 — 1~2문항은 감점 없음, 3문항부터 점진 감점 */
+    if (n === 2) penalty += 2;
+    else if (n === 3) { penalty += 4; ceiling = Math.min(ceiling, 94); }
+    else if (n === 4) { penalty += 8; ceiling = Math.min(ceiling, 94); }
+    else if (n === 5) { penalty += 13; ceiling = Math.min(ceiling, 88); }
+    else if (n > 5) {
+      penalty += 13 + 6 * (n - 5);
+      ceiling = Math.min(ceiling, n >= 8 ? 80 : 88);
+    }
+    /* ② 대체 불가 롤플레이 11·12 — AL 근거가 사라지므로 IH 상한 */
+    if (rpAsk.length) { penalty += 5; ceiling = Math.min(ceiling, 88); }
+    if (rpSolve.length) { penalty += 7; ceiling = Math.min(ceiling, 88); }
+    if (rpAsk.length && rpSolve.length) { penalty += 3; ceiling = Math.min(ceiling, 80); }
+    if (rpExp.length) penalty += 2;
+    /* ③ 어드밴스 14·15 — IH 목표에는 감점 없음. 두 문항을 다 비웠을 때만 IH 상한,
+       한 문항을 남기면 AL까지 이론상 열어 둔다. */
+    if (advSkip.length >= 2) ceiling = Math.min(ceiling, 88);
+    else if (advSkip.length === 1) ceiling = Math.min(ceiling, 94);
+
+    /* ④ 같은 유형 반복 회피 */
+    const seen = {}, missed = {};
+    graded.forEach(r => {
+      const t = abilityType(r.q);
+      seen[t] = (seen[t] || 0) + 1;
+      if (r.an.empty) missed[t] = (missed[t] || 0) + 1;
+    });
+    const avoided = Object.keys(seen).filter(t => seen[t] >= 2 && missed[t] === seen[t]);
+    let avoidPenalty = 0;
+    avoided.forEach(t => {
+      const isAdvType = (t === 'compare' || t === 'issue');
+      avoidPenalty += isAdvType ? 3 : 5;
+      ceiling = Math.min(ceiling, isAdvType ? 94 : 88);
+    });
+    if (avoided.length >= 2) { avoidPenalty += 3; ceiling = Math.min(ceiling, 80); }
+    penalty += avoidPenalty;
+
+    /* 한 콤보를 통째로 비운 경우 — 감점은 위 유형 회피가 이미 잡으므로 문구용으로만 남긴다 */
     const byCombo = {};
     graded.forEach(r => {
-      const cm = (S.comboMeta || [])[r.i];
+      const cm = meta[r.i];
       if (!cm || !cm.no) return;
       if (!byCombo[cm.no]) byCombo[cm.no] = { size: cm.size, empty: 0, label: cm.label };
       if (r.an.empty) byCombo[cm.no].empty++;
     });
     const comboMiss = Object.keys(byCombo)
       .filter(k => byCombo[k].size >= 2 && byCombo[k].empty === byCombo[k].size)
+      /* 14~15번을 전략적으로 비운 것은 “콤보 누락”으로 보지 않는다 */
+      .filter(k => !(band === 'adv' && k === '5'))
       .map(k => byCombo[k].label);
 
-    let penalty = 0, ceiling = 100;
-    if (n === 0 || n === 1) penalty = 0;
-    else if (n === 2) penalty = 2;
-    else if (n === 3) { penalty = 5; ceiling = 87; }        /* IH 상한 */
-    else if (n === 4) { penalty = 9; ceiling = 79; }        /* IM3 상한 */
-    else {
-      penalty = 14 + (n - 5) * 6;                           /* 5문항부터는 발화량 부족을 크게 */
-      ceiling = n >= 11 ? 25 : (n >= 8 ? 51 : 65);            /* IL · IM1 · IM2 상한 */
-    }
-    if (rpSkip) {
-      penalty += 5 * rpSkip;
-      ceiling = Math.min(ceiling, rpSkip >= 2 ? 79 : 87);
-    }
-    if (comboMiss.length) {
-      penalty += 8;
-      ceiling = Math.min(ceiling, 79);
-    }
-    return { skips: n, free: SKIP_FREE, penalty: penalty, ceiling: ceiling, rpSkip: rpSkip, comboMiss: comboMiss };
+    return {
+      skips: skips.length, count: n, penalty: penalty, ceiling: ceiling,
+      rpSkip: rpAsk.length + rpSolve.length + rpExp.length,
+      rpAsk: rpAsk.length, rpSolve: rpSolve.length, rpExp: rpExp.length,
+      advSkip: advSkip.length, avoided: avoided, typeKo: avoided.map(t => TYPE_KO[t]),
+      comboMiss: comboMiss
+    };
   }
 
   /* ---------------- 결과 계산 ---------------- */
@@ -1478,7 +1554,7 @@
 
     return {
       rows: rows, graded: graded, auto: auto, autoTotal: autoTotal, rule: rule,
-      finalTotal: finalTotal, band: bandOf(finalTotal), answered: valid.length,
+      finalTotal: finalTotal, band: bandOf(finalTotal, rule ? rule.ceiling : null), answered: valid.length,
       unanswered: graded.length - valid.length, denom: denom, mode: S.mode,
       gradedTotal: graded.length, warmupRows: rows.length - graded.length
     };
@@ -1498,13 +1574,14 @@
       : `집중 연습 · 답변한 ${R.answered}문항 기준`;
     $('#resultTitle').textContent = '예상 등급 구간';
     $('#bandText').textContent = R.band;
-    $('#bandSub').textContent = `목표 ${S.target} · ${R.finalTotal}점 · 4대 영역 가중 합산${R.warmupRows ? ' · 1번 워밍업 제외' : ''}`;
+    const capNote = (R.rule && R.rule.ceiling < 100) ? ` · 등급 상한 ${gradeAt(R.rule.ceiling)}` : '';
+    $('#bandSub').textContent = `목표 ${S.target} · ${R.finalTotal}점 · 4대 영역 가중 합산${R.warmupRows ? ' · 1번 워밍업 제외' : ''}${capNote}`;
     const basis = $('#scoreBasis');
     if (basis) {
       basis.textContent = S.mode === 'exam'
         ? (R.answered === 0
-          ? '채점 기준: 답변한 문항이 없어 점수를 계산하지 않았습니다. 1~2문항 스킵은 괜찮지만, 발화가 있어야 등급을 낼 수 있습니다.'
-          : `채점 기준: 실제 OPIc처럼 답변한 ${R.answered}문항 전체를 총체적으로 평가하고, 1~2문항 스킵은 감점 없이 넘어갑니다. 3문항부터는 등급 상한이 걸립니다. 1번 자기소개는 워밍업으로 제외합니다.`)
+          ? '채점 기준: 답변한 문항이 없어 점수를 계산하지 않았습니다. 발화가 있어야 등급을 낼 수 있습니다.'
+          : `채점 기준: 실제 OPIc처럼 답변한 ${R.answered}문항 전체를 총체적으로 평가합니다. 스킵은 개수가 아니라 무엇을 비웠는지로 봅니다 — 2~13번 1~2문항은 거의 영향이 없고, 롤플레이 11·12와 같은 유형 반복 회피가 등급을 가릅니다. 어드밴스 14·15번은 AL 변별 문항입니다. 1번 자기소개는 워밍업으로 제외합니다.`)
         : `채점 기준: 집중 연습 — 답변한 ${R.answered}문항 기준 평균(미응답 문항 제외)`;
     }
     $('#targetText').textContent = g.label;
@@ -1512,7 +1589,9 @@
     const targetScore = Math.round(th.fn * 0.30 + th.ctx * 0.25 + th.acc * 0.20 + th.fl * 0.25);
     $('#targetGap').textContent = reached
       ? '목표 구간에 도달했습니다'
-      : (R.finalTotal >= targetScore * 0.9 ? '거의 도달했습니다' : '핵심 영역 보완이 필요합니다');
+      : (R.rule && R.rule.advSkip && S.target === 'AL'
+        ? 'AL은 14·15번 답변이 필요합니다'
+        : (R.finalTotal >= targetScore * 0.9 ? '거의 도달했습니다' : '핵심 영역 보완이 필요합니다'));
 
     /* 4대 영역 */
     $('#domainList').innerHTML = DOMAINS.map(d => {
@@ -1547,12 +1626,27 @@
     const unanswered = R.unanswered;
     if (unanswered) {
       if (S.mode === 'exam') {
-        const rule = R.rule || { penalty: 0, ceiling: 100, rpSkip: 0, comboMiss: [] };
+        const rule = R.rule || { penalty: 0, ceiling: 100, rpSkip: 0, comboMiss: [], avoided: [], typeKo: [] };
         const detail = [`스킵 ${unanswered}문항 — 감점 ${rule.penalty}점`];
-        if (rule.ceiling < 100) detail.push(`등급 상한 ${bandOf(rule.ceiling)}`);
-        if (rule.rpSkip) detail.push(`롤플레이 스킵 ${rule.rpSkip}문항`);
-        if (rule.comboMiss.length) detail.push(`콤보 전체 누락: ${rule.comboMiss.join(', ')}`);
-        gaps.push(`<li>${detail.join(' · ')}. 실제 오픽은 1~2문항 스킵은 크게 감점하지 않지만(ACTFL 총체적 평가), 3문항 이상 비우면 발화 표본이 줄어 등급에 불리합니다. 롤플레이(11~13번)는 스킵 금지입니다.</li>`);
+        if (rule.ceiling < 100) detail.push(`등급 상한 ${gradeAt(rule.ceiling)}`);
+        gaps.push(`<li>${detail.join(' · ')}</li>`);
+        if (rule.advSkip) {
+          gaps.push(`<li>어드밴스 ${rule.advSkip}문항(14~15번)을 비웠습니다. 이 두 문항은 AL을 가르는 문항이라 <b>IH 목표라면 건너뛰어도 됩니다</b> — 실제로 14·15번을 비우고 IH를 받은 사례가 많습니다. 다만 <b>목표가 AL이면 반드시 답해야</b> 합니다. 14번은 비교 기준 → 과거·현재 2쌍 → 평가, 15번은 문제 한 문장 → 사례 → 내 의견 순서면 됩니다.</li>`);
+        }
+        if (rule.rpAsk || rule.rpSolve) {
+          const parts = [];
+          if (rule.rpAsk) parts.push('11번(질문하기)');
+          if (rule.rpSolve) parts.push('12번(문제해결)');
+          gaps.push(`<li>${parts.join('·')} 롤플레이를 비웠습니다. 11·12번은 세트에 한 번씩만 나오는 <b>대체 불가 문항</b>이라 비우면 그 능력을 보여 줄 기회가 사라집니다. 어색해도 질문 3~4개와 대안 2개는 말하고 넘어가세요.</li>`);
+        }
+        if (rule.rpExp) gaps.push('<li>13번(비슷한 경험)은 다른 과거 경험 문항이 대신할 수 있어 상대적으로 손해가 작습니다.</li>');
+        if (rule.avoided && rule.avoided.length) {
+          gaps.push(`<li>같은 유형 반복 회피: ${rule.typeKo.join('·')} 문항을 전부 비웠습니다. 실제 채점에서 가장 불리하게 읽히는 패턴입니다 — “어려워서”가 아니라 “이 능력은 없다”로 보입니다.</li>`);
+        }
+        if (rule.comboMiss.length) gaps.push(`<li>콤보 전체 누락: ${rule.comboMiss.join(', ')} — 한 세트를 통째로 비우면 그 주제의 발화 표본이 사라집니다.</li>`);
+        if (!rule.advSkip && !rule.rpAsk && !rule.rpSolve && !(rule.avoided && rule.avoided.length)) {
+          gaps.push('<li>2~13번에서 비운 문항은 1~2개까지는 총체 평가에서 거의 영향이 없습니다. 3문항부터 점진적으로 불리해집니다.</li>');
+        }
       } else {
         gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
       }
@@ -1757,7 +1851,7 @@
   function nextQuestion() {
     const saved = saveAnswer();
     if (!saved.text) toast(S.mode === 'exam'
-      ? '답변 없이 넘어갑니다 — 스킵으로 처리됩니다. (1~2문항은 감점 없음)'
+      ? '답변 없이 넘어갑니다 — 스킵으로 처리됩니다. (14·15번은 IH 목표면 괜찮고, 11·12번은 반드시 답하세요)'
       : '답변이 비어 있습니다. 답변한 문항만 평균에 들어갑니다.', 2600);
     stopRecording(true);
     stopRecog();
@@ -1949,5 +2043,7 @@
   document.addEventListener('DOMContentLoaded', init);
 
   /* 테스트·디버깅용 읽기 핸들 (UI에는 영향 없음) */
-  window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf, buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };
+  window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf,
+    gradeAt: gradeAt, skipRule: skipRule, abilityType: abilityType, bandOfDifficulty: bandOfDifficulty,
+    buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };
 })();
