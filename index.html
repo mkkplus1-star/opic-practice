@@ -47,14 +47,14 @@
       "featureList": [
         "실전 모의고사 15문항 · 40분 타이머",
         "실제 시험과 동일한 6파트 Background Survey(합계 12개 선택)",
-        "서베이 항목마다 따로 만든 전용 콤보 세트 73개(인기 주제는 두 가지 각도)",
+        "서베이 항목마다 따로 만든 전용 콤보 세트(인기 주제는 두 가지 이상 각도)",
         "같은 주제 3문항 콤보(2~4·5~7·8~10)와 심화 2문항(14~15)",
         "롤플레이 3연속(11 질문하기 → 12 문제해결 → 13 비슷한 과거 경험)",
         "Ava 여성 음성으로 미리 생성한 질문 오디오와 Replay 1회 제한",
         "마이크 녹음과 내 답변 다시 듣기",
         "음성인식 자동 받아쓰기와 텍스트 입력 폴백",
         "오픽 4대 영역 자동 채점 및 NH~AL 목표 등급 진단",
-        "100% 자체 제작 오리지널 질문 632문항 · 콤보 세트 170개"
+        "자체 제작·기출 정리 질문 827문항 · 콤보 세트 238개"
       ],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
       "publisher": {
@@ -140,7 +140,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
           <b>NH부터 AL까지 7단계</b> 목표 등급 대비 무엇이 부족한지 한 화면에 정리합니다.
         </p>
         <ul class="hero-facts">
-          <li><b>632</b> 자체 제작 질문 · 콤보 세트 170</li>
+          <li><b>827</b> 질문 · 콤보 세트 238</li>
           <li><b>6</b>파트 실제 서베이</li>
           <li><b>40</b>분 타이머</li>
           <li><b>4</b>대 영역 채점</li>
@@ -288,7 +288,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
           </details>
           <details>
             <summary>질문은 어디서 가져왔나요?</summary>
-            <p>특정 학원이나 ACTFL의 유료 문항을 복제하지 않고, 오픽 출제 유형(묘사·과거경험·습관·비교·롤플레이·돌발·의견)과 최근 빈출 주제를 참고해 <b>직접 제작한 오리지널 632문항</b>입니다. 실제 시험처럼 <b>콤보 세트 단위</b>로 출제합니다 — 서베이 항목별 73세트(묘사 → 습관 → 경험, 인기 주제는 다른 각도로 한 번 더), 돌발 50세트(현황 → 변화 → 경험), 롤플레이 30세트(질문 → 문제·대안 → 비슷한 경험), 어드밴스 17세트(비교·분석 → 사회 이슈). 롤플레이 발문은 실제 진행 멘트(`I'd like to give you a situation and ask you to act it out`, `Unfortunately, there is a problem`)에 맞췄습니다. 실제 기출과 문장이 같지 않으며, 사용자의 개인 답변 스크립트도 사용하지 않습니다.</p>
+            <p>특정 학원이나 ACTFL의 유료 문항을 복제하지 않고, 오픽 출제 유형(묘사·과거경험·습관·비교·롤플레이·돌발·의견)과 최근 빈출 주제를 참고해 직접 제작한 질문에 <b>사용자가 직접 정리한 난이도 5 기출 노트 135문항</b>을 더해 <b>827문항</b>을 갖췄습니다. 실제 시험처럼 <b>콤보 세트 단위</b>로 출제합니다 — 서베이 96세트(묘사 → 습관 → 경험, 인기 주제는 다른 각도로 한 번 더), 돌발 66세트(현황 → 변화 → 경험), 롤플레이 37세트(질문 → 문제·대안 → 비슷한 경험), 중급 15세트(비교 → 질문하기), 어드밴스 24세트(비교·분석 → 사회 이슈). 롤플레이 발문은 실제 진행 멘트(<code>I'd like to give you a situation and ask you to act it out</code>, <code>Unfortunately, there is a problem</code>)에 맞췄습니다. 기출 노트의 답변은 말투를 살리되 거주 지역·가족 관계·직장·이름 같은 개인 식별 정보를 일반 표현으로 바꿔 넣었습니다.</p>
           </details>
           <details>
             <summary>모바일에서도 되나요?</summary>
@@ -318,6 +318,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
             <span class="tag" id="qCat">거주지</span>
             <span class="tag tag-ghost" id="qFn">묘사</span>
             <span class="tag tag-ghost" id="qLevel">목표 IM3</span>
+            <span class="tag tag-exam" id="qExam" hidden>기출</span>
           </div>
           <p class="q-combo" id="qCombo" hidden></p>
           <p class="warmup-note" id="warmupNote" hidden>
@@ -459,7 +460,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
     </nav>
   </div>
   <div class="wrap footer-fine">
-    <p>본 앱의 질문과 모범 답변 구조는 100% 자체 제작물이며, ACTFL·특정 학원의 유료 문항을 사용하지 않습니다. OPIc은 ACTFL의 등록 상표입니다.</p>
+    <p>본 앱의 질문과 모범 답변 구조는 자체 제작물과 사용자가 직접 정리한 기출 노트(개인정보 일반화)로 만들었으며, ACTFL·특정 학원의 유료 문항을 사용하지 않습니다. OPIc은 ACTFL의 등록 상표입니다.</p>
     <p>© 2026 케미테크 노트 · 무료 배포</p>
   </div>
 </footer>
@@ -482,6 +483,8 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
 <script src="js/questions-11.js"></script>
 <script src="js/questions-12.js"></script>
 <script src="js/roleplay-3.js"></script>
+<script src="js/questions-13.js"></script>
+<script src="js/roleplay-4.js"></script>
 <script src="js/combos.js"></script>
 <script src="js/app.js"></script>
 </body>

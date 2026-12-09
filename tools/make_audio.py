@@ -24,7 +24,7 @@ SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js',
        'js/questions-6.js', 'js/roleplay.js',
        'js/questions-7.js', 'js/questions-8.js', 'js/questions-9.js', 'js/roleplay-2.js',
        'js/questions-10.js', 'js/roleplay-3.js', 'js/questions-11.js',
-       'js/questions-12.js']
+       'js/questions-12.js', 'js/questions-13.js', 'js/roleplay-4.js']
 OUT = os.path.join(ROOT, 'audio')
 VOICE = 'en-US-AvaMultilingualNeural'
 RATE = '-5%'          # 실제 OPIc 화자와 비슷한 속도 (살짝 천천히)

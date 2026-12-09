@@ -17,7 +17,8 @@ SRC = ['js/data.js', 'js/questions-1.js', 'js/questions-2.js', 'js/questions-3.j
        'js/questions-4.js', 'js/questions-5.js', 'js/questions-6.js',
        'js/questions-7.js', 'js/questions-8.js', 'js/questions-9.js',
        'js/roleplay.js', 'js/roleplay-2.js', 'js/questions-10.js', 'js/roleplay-3.js',
-       'js/questions-11.js', 'js/questions-12.js', 'js/combos.js']
+       'js/questions-11.js', 'js/questions-12.js', 'js/questions-13.js',
+       'js/roleplay-4.js', 'js/combos.js']
 
 JS = r'''
 var out = {count: QDB.length, objs: [], sets: {}, surveyMap: SURVEY_SET, extraMap: (typeof SURVEY_EXTRA !== 'undefined' ? SURVEY_EXTRA : {})};

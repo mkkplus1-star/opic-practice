@@ -51,20 +51,25 @@ const SURVEY_SET = {
    한 항목에 세트가 하나뿐이면 모의고사를 반복해도 같은 질문이 나오므로,
    인기 항목에는 각도를 바꾼 세트를 하나 더 붙인다. */
 const SURVEY_EXTRA = {
-  movie: ['sv_movie2'], music: ['sv_music2'], cafe: ['sv_cafe2'], shopping: ['sv_shopping2'],
-  park: ['sv_park2'], alone: ['sv_home2'], family: ['sv_home2'], roommate: ['sv_home2'], dorm: ['sv_home2'],
-  cooking: ['sv_cooking2'], trip_domestic: ['sv_trip_domestic2'], trip_overseas: ['sv_trip_overseas2'],
+  movie: ['sv_movie2', 'x5s_movie'], music: ['sv_music2', 'sv_music3', 'sv_music4', 'x5s_music'],
+  cafe: ['sv_cafe2', 'x5s_cafe'], shopping: ['sv_shopping2'],
+  alone: ['sv_home2', 'x5s_home'], family: ['sv_home2', 'x5s_home'],
+  roommate: ['sv_home2', 'x5s_home'], dorm: ['sv_home2', 'x5s_home'],
+  cooking: ['sv_cooking2'], trip_domestic: ['sv_trip_domestic2', 'sv_trip_domestic3', 'sv_trip_domestic4', 'x5s_trip_domestic'],
+  trip_overseas: ['sv_trip_overseas2', 'sv_trip_overseas3', 'sv_trip_overseas4', 'x5s_trip_overseas'],
   office: ['sv_work2'], pro: ['sv_work2'], eng: ['sv_work2'], self: ['sv_work2'],
-  gym: ['sv_gym2'], jogging: ['sv_jogging2'], walking: ['sv_walking2'], reading: ['sv_reading2'],
+  gym: ['sv_gym2'], jogging: ['sv_jogging2', 'sv_jogging3', 'sv_jogging4'],
+  walking: ['sv_walking2', 'sv_walking3', 'sv_walking4'], reading: ['sv_reading2'],
   game: ['sv_game2'], concert: ['sv_concert2'], performance: ['sv_performance2'],
-  pet: ['sv_pet2'], hiking: ['sv_hiking2'], staycation: ['sv_staycation2', 'sv_staycation3', 'sv_staycation4'],
-  music: ['sv_music2', 'sv_music3', 'sv_music4'],
-  park: ['sv_park2', 'sv_park3', 'sv_park4'],
-  jogging: ['sv_jogging2', 'sv_jogging3', 'sv_jogging4'],
-  walking: ['sv_walking2', 'sv_walking3', 'sv_walking4'],
-  trip_domestic: ['sv_trip_domestic2', 'sv_trip_domestic3', 'sv_trip_domestic4'],
-  trip_overseas: ['sv_trip_overseas2', 'sv_trip_overseas3', 'sv_trip_overseas4']
+  pet: ['sv_pet2'], hiking: ['sv_hiking2'],
+  staycation: ['sv_staycation2', 'sv_staycation3', 'sv_staycation4', 'x5s_staycation'],
+  park: ['sv_park2', 'sv_park3', 'sv_park4', 'x5s_park'],
+  interior: ['x5s_interior']
 };
+
+/* 난이도 5 기출 정리에서 옮긴 호텔 세트 — 국내·해외 여행 어느 쪽을 골라도 후보에 들어간다 */
+SURVEY_EXTRA.trip_domestic.push('x5s_hotel');
+SURVEY_EXTRA.trip_overseas.push('x5s_hotel');
 
 /* 운동 관련 서베이 항목 — 이 중 하나라도 고르지 않았거나 “운동을 전혀 하지 않음”만
    골랐다면 출제 엔진은 운동 콤보·운동 롤플레이·운동 어드밴스를 후보에서 전부 뺀다.
@@ -174,7 +179,22 @@ const COMBO_SETS = {
     { id: 'sv_trip_overseas3',label: '해외여행 · 도시와 첫 여행', pick: ['trip_overseas'], items: ['sv291', 'sv292', 'sv293'] },
     { id: 'sv_trip_overseas4',label: '해외여행 · 현지 하루와 문제', pick: ['trip_overseas'], items: ['sv294', 'sv295', 'sv296'] },
     { id: 'sv_staycation3',   label: '집휴가 · 이유와 사람들',  pick: ['staycation'],    items: ['sv297', 'sv298', 'sv299'] },
-    { id: 'sv_staycation4',   label: '집휴가 · 준비와 변화',    pick: ['staycation'],    items: ['sv300', 'sv301', 'sv302'] }
+    { id: 'sv_staycation4',   label: '집휴가 · 준비와 변화',    pick: ['staycation'],    items: ['sv300', 'sv301', 'sv302'] },
+
+    /* ---------- 난이도 5 기출 정리 반영 세트 (2026-12) ----------
+       사용자가 정리한 기출·예상 문항을 실제 시험처럼 묘사 → 습관/선호 → 과거 경험
+       순서로 묶었다. 같은 서베이 항목을 골라도 이 세트가 후보에 들어가므로
+       난이도 5 모의고사에서 실제로 출제된다. */
+    { id: 'x5s_park',          label: '공원 · 좋아하는 공원',     pick: ['park'],           items: ['x5pk01', 'x5pk02', 'x5pk03'], topics: ['park'] },
+    { id: 'x5s_cafe',          label: '카페 · 단골 카페',        pick: ['cafe'],           items: ['x5cf01', 'x5cf02', 'x5cf04'], topics: ['cafe', 'food'] },
+    { id: 'x5s_movie',         label: '영화 · 장르와 극장',      pick: ['movie'],          items: ['x5mv01', 'x5mv07', 'x5mv03'], topics: ['movie'] },
+    { id: 'x5s_music',         label: '음악 · 장르와 계기',      pick: ['music'],          items: ['x5mu01', 'x5mu05', 'x5mu02'], topics: ['music'] },
+    { id: 'x5s_trip_domestic', label: '국내여행 · 좋아하는 곳',   pick: ['trip_domestic'],  items: ['x5tr01', 'x5tr06', 'x5tr02'], topics: ['trip_domestic', 'travel'] },
+    { id: 'x5s_trip_overseas', label: '해외여행 · 인기 여행지',   pick: ['trip_overseas'],  items: ['x5tr09', 'x5tr05', 'x5tr10'], topics: ['trip_overseas', 'travel'] },
+    { id: 'x5s_hotel',         label: '호텔 · 시설과 도착 루틴',  pick: ['trip_domestic', 'trip_overseas'], items: ['x5tr13', 'x5tr15', 'x5tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas'] },
+    { id: 'x5s_home',          label: '집 · 지금 사는 집',       pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hm02', 'x5hm03', 'x5hm07'], topics: ['home', 'family', 'roommate', 'dorm'] },
+    { id: 'x5s_staycation',    label: '집휴가 · 집에서 하는 일',  pick: ['staycation'],     items: ['x5hm02', 'x5hm12', 'x5hm01'], topics: ['staycation', 'home'] },
+    { id: 'x5s_interior',      label: '집 꾸미기 · 가구',        pick: ['interior'],       items: ['x5fu01', 'x5fu02', 'x5fu04'], topics: ['interior', 'home', 'furniture'] }
   ],
 
   /* ---------- 돌발 콤보 (현황 → 변화 → 경험) ---------- */
@@ -232,7 +252,26 @@ const COMBO_SETS = {
     /* ---------- 3차: 손님 초대 · 전자기기 대여 · 미용실 두 번째 각도 ---------- */
     { id: 'dr_guests',      label: '손님 초대·집들이', items: ['gu01', 'gu02', 'gu03'], topics: ['guests', 'gathering'] },
     { id: 'dr_device',      label: '기기 대여·고장',  items: ['de01', 'de02', 'de03'], topics: ['device', 'tech', 'mobile', 'appliance'] },
-    { id: 'dr_salon2',      label: '미용실·스타일과 가격', items: ['sa201', 'sa202', 'sa203'], topics: ['salon', 'fashion'] }
+    { id: 'dr_salon2',      label: '미용실·스타일과 가격', items: ['sa201', 'sa202', 'sa203'], topics: ['salon', 'fashion'] },
+
+    /* ---------- 난이도 5 기출 정리 반영 돌발 세트 (2026-12) ----------
+       돌발 콤보 형식(현황·묘사 → 변화·습관·이슈 → 과거 경험)에 맞춰 묶었다. */
+    { id: 'x5d_bank',        label: '은행 · 계좌와 업무',      items: ['x5bk01', 'x5bk03', 'x5bk04'], topics: ['bank'] },
+    { id: 'x5d_salon',       label: '헤어살롱 · 단골과 사건',   items: ['x5sa01', 'x5sa02', 'x5sa04'], topics: ['salon'] },
+    { id: 'x5d_housework',   label: '집안일 · 분담과 루틴',     items: ['x5hw01', 'x5hw02', 'x5hw03'], topics: ['housework'] },
+    { id: 'x5d_housework2',  label: '집안일 · 실수와 어릴 적',  items: ['x5hw01', 'x5hw02', 'x5hw04'], topics: ['housework'] },
+    { id: 'x5d_health',      label: '건강 · 사람과 습관',      items: ['x5hl01', 'x5hl02', 'x5hl06'], topics: ['health'] },
+    { id: 'x5d_health2',     label: '건강 · 건강식과 마지막 한 끼', items: ['x5hl05', 'x5hl02', 'x5hl07'], topics: ['health'] },
+    { id: 'x5d_transit',     label: '대중교통 · 변화와 경험',   items: ['x5tn01', 'x5tn02', 'x5tn03'], topics: ['transit'] },
+    { id: 'x5d_geo',         label: '지형 · 자연과 기억',      items: ['x5ge01', 'x5wt02', 'x5ge02'], topics: ['geography', 'weather'] },
+    { id: 'x5d_weather',     label: '날씨 · 계절과 극한 날씨',  items: ['x5wt01', 'x5wt02', 'x5wt03'], topics: ['weather', 'season'] },
+    { id: 'x5d_weather2',    label: '날씨 · 오늘과 지난 일',    items: ['x5wt04', 'x5wt02', 'x5wt03'], topics: ['weather', 'season'] },
+    { id: 'x5d_food',        label: '음식 · 대표 음식과 에피소드', items: ['x5fd01', 'x5fd04', 'x5fd03'], topics: ['food'] },
+    { id: 'x5d_restaurant',  label: '식당 · 단골과 그날의 일',  items: ['x5fd06', 'x5fd02', 'x5fd07'], topics: ['restaurant', 'food'] },
+    { id: 'x5d_recycling',   label: '재활용 · 제도와 내 습관',  items: ['x5rc01', 'x5rc02', 'x5rc03'], topics: ['recycling', 'environment'] },
+    { id: 'x5d_tech',        label: '휴대폰 · 기능과 변화',    items: ['x5tc01', 'x5tc02', 'x5tc10'], topics: ['tech', 'mobile'] },
+    { id: 'x5d_appliance',   label: '생활 가전 · 편리함과 고장', items: ['x5tc03', 'x5tc11', 'x5tc13'], topics: ['appliance', 'tech'] },
+    { id: 'x5d_cafe',        label: '동네 카페 · 처음 간 카페', items: ['x5cf03', 'x5cf08', 'x5cf06'], topics: ['cafe'] }
   ],
 
   /* ---------- 롤플레이 (질문 → 문제·대안 → 경험) ---------- */
@@ -270,7 +309,18 @@ const COMBO_SETS = {
     { id: 'rp_guests',      label: '집들이 준비·손님 맞이', items: ['rp231', 'rp232', 'rp233'], topics: ['guests', 'gathering', 'home', 'cooking'] },
     { id: 'rp_houseguest',  label: '집들이 초대받기',      items: ['rp234', 'rp235', 'rp236'], topics: ['guests', 'gathering', 'home', 'neighbor'] },
     { id: 'rp_devicerental',label: '기기 대여·반납 문제',  items: ['rp237', 'rp238', 'rp239'], topics: ['device', 'tech', 'mobile', 'appliance', 'work'] },
-    { id: 'rp_familyplan',  label: '가족 사정으로 약속 취소', items: ['rp240', 'rp241', 'rp242'], topics: ['familyplan', 'appointment', 'family', 'health', 'gathering', 'food'] }
+    { id: 'rp_familyplan',  label: '가족 사정으로 약속 취소', items: ['rp240', 'rp241', 'rp242'], topics: ['familyplan', 'appointment', 'family', 'health', 'gathering', 'food'] },
+
+    /* ---------- 난이도 5 기출 정리 롤플레이 (2026-12) ----------
+       11번 질문하기 → 12번 문제·대안 → 13번은 이어지는 기존 '비슷한 경험' 문항.
+       질문·대안은 새 문항(x5rp…), 13번은 주제가 맞는 기존 exp 문항을 붙였다. */
+    { id: 'x5r_travel',     label: '여행사 패키지 문의·취소', items: ['x5rp01', 'x5rp02', 'rp06'], topics: ['trip_overseas', 'trip_domestic', 'travel'] },
+    { id: 'x5r_train',      label: '기차표 예매·기차 놓침',   items: ['x5rp03', 'x5rp04', 'rp203'], topics: ['trip_domestic', 'travel', 'transit'] },
+    { id: 'x5r_ticket',     label: '영화표 문의·당일 취소',   items: ['x5rp05', 'x5rp06', 'rp212'], topics: ['movie', 'concert', 'performance'] },
+    { id: 'x5r_appliance',  label: '가전 구매·초기 불량',     items: ['x5rp07', 'x5rp08', 'rp221'], topics: ['appliance', 'home', 'shopping'] },
+    { id: 'x5r_park',       label: '공원 약속 질문·픽업 지연', items: ['x5rp09', 'x5rp10', 'rp21'], topics: ['park', 'appointment', 'gathering'] },
+    { id: 'x5r_bank',       label: '계좌 개설·카드 분실',     items: ['x5rp11', 'x5rp12', 'rp39'], topics: ['bank', 'work'] },
+    { id: 'x5r_newjob',     label: '새 직장 첫날 질문',      items: ['x5rp13', 'rp26', 'rp27'], topics: ['work', 'school'] }
   ],
 
   /* ---------- 난이도 3~4의 14~15번 (일반 주제 2문항 콤보) ----------
@@ -286,7 +336,15 @@ const COMBO_SETS = {
     { id: 'md_music',    label: '음악 · 혼자와 공연',  items: ['md13', 'md14'], topics: ['music', 'concert', 'performance', 'instrument', 'singing'] },
     { id: 'md_shopping', label: '쇼핑 · 매장과 온라인', items: ['md15', 'md16'], topics: ['shopping', 'fashion', 'appliance', 'furniture', 'subscription'] },
     { id: 'md_food',     label: '음식 · 집밥과 외식',  items: ['md17', 'md18'], topics: ['food', 'cooking', 'restaurant', 'cafe'] },
-    { id: 'md_park',     label: '공원 · 지금과 어릴 적', items: ['md19', 'md20'], topics: ['park', 'walking', 'jogging', 'hiking', 'travel'] }
+    { id: 'md_park',     label: '공원 · 지금과 어릴 적', items: ['md19', 'md20'], topics: ['park', 'walking', 'jogging', 'hiking', 'travel'] },
+
+    /* ---------- 난이도 5 기출 정리 — 난이도 3~4의 14~15번 2문항 세트 ----------
+       14번: 새 비교 문항 · 15번: 같은 주제로 상대에게 질문하기(기존엔 새 ask 문항). */
+    { id: 'x5m_movie',    label: '영화 · 관람 방식과 예매',  items: ['x5mv05', 'md02'], topics: ['movie', 'concert', 'performance'] },
+    { id: 'x5m_travel',   label: '여행 · 과거와 지금',       items: ['x5tr07', 'md08'], topics: ['travel', 'trip_domestic', 'trip_overseas'] },
+    { id: 'x5m_home',     label: '집 · 구조 변화와 이사',    items: ['x5hm04', 'md10'], topics: ['home', 'rent', 'family'] },
+    { id: 'x5m_park',     label: '공원 · 아이와 어른',       items: ['x5pk07', 'md20'], topics: ['park'] },
+    { id: 'x5m_cafe',     label: '카페 · 과거와 지금',       items: ['x5cf05', 'md04'], topics: ['cafe', 'food'] }
   ],
 
   /* ---------- 어드밴스 (비교·분석 → 사회 이슈, 난이도 5~6 전용) ----------
@@ -312,7 +370,17 @@ const COMBO_SETS = {
     { id: 'ad_remote',    label: '원격근무',      level: 5, items: ['ad207', 'ad208'], topics: ['remote', 'work', 'tech'] },
     { id: 'ad_content',   label: '콘텐츠 소비',   level: 5, items: ['ad209', 'ad210'], topics: ['content', 'movie', 'mobile', 'internet'] },
     { id: 'ad_family',    label: '가족 형태',     level: 6, items: ['ad211', 'ad212'], topics: ['family', 'holiday', 'home'] },
-    { id: 'ad_edu_ai',    label: 'AI 시대 교육',  level: 5, items: ['ad213', 'ad214'], topics: ['eduai', 'school', 'ai'] }
+    { id: 'ad_edu_ai',    label: 'AI 시대 교육',  level: 5, items: ['ad213', 'ad214'], topics: ['eduai', 'school', 'ai'] },
+
+    /* ---------- 난이도 5 기출 정리 — 14~15번 어드밴스(level 5) ----------
+       난이도 5에서 실제로 출제되는 세트. 비교·분석 → 사회 이슈·의견 구조. */
+    { id: 'x5a_phone',    label: '스마트폰 · 변화와 이슈', level: 5, items: ['x5tc07', 'x5tc12'], topics: ['tech', 'mobile'] },
+    { id: 'x5a_industry', label: '산업 · 이슈와 성장', level: 5, items: ['x5tc06', 'x5tc08'], topics: ['industry', 'tech'] },
+    { id: 'x5a_movie',    label: '영화 · 관람 변화와 산업', level: 5, items: ['x5mv05', 'x5mv06'], topics: ['movie'] },
+    { id: 'x5a_travel',   label: '여행 · 변화와 비용 문제', level: 5, items: ['x5tr07', 'x5tr08'], topics: ['travel'] },
+    { id: 'x5a_recycle',  label: '재활용 · 변화와 뉴스 이슈', level: 5, items: ['x5rc04', 'x5rc05'], topics: ['recycling', 'environment'] },
+    { id: 'x5a_home',     label: '주거 · 구조 변화와 임대료', level: 5, items: ['x5hm08', 'x5hm09'], topics: ['home', 'rent'] },
+    { id: 'x5a_park',     label: '공원 · 이용자와 문제', level: 5, items: ['x5pk04', 'x5pk05'], topics: ['park'] }
   ]
 };
 

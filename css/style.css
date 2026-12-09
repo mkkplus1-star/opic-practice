@@ -358,3 +358,7 @@ a:hover{text-decoration:underline}
 
 /* hidden 속성이 display 규칙에 덮이지 않도록 */
 .switch[hidden],.opt-note[hidden],.timer-cap[hidden]{display:none}
+
+/* 실제 기출 문항 배지 — 진행 화면·결과 목록 공통 */
+.tag-exam{background:rgba(255,206,84,.14);border:1px solid rgba(255,206,84,.55);color:#ffd76a}
+.qi-exam{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;border:1px solid rgba(255,206,84,.55);background:rgba(255,206,84,.12);color:#ffd76a;font-size:.66rem;font-weight:700;vertical-align:1px}

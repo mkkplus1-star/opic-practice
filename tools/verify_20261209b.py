@@ -5,7 +5,7 @@
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209b.py
 
 확인 항목
-  1) 데이터: QDB 692 · 콤보 193(서베이 86·돌발 50·롤플레이 30·중급 10·어드밴스 17)
+  1) 데이터: QDB 827 · 콤보 238(서베이 96·돌발 66·롤플레이 37·중급 15·어드밴스 24)
      · 중급 세트 = 비교 + 질문하기(ask 3~4) · 어드밴스 level 5/6 태그
   2) 난이도 1~2: 100회 모두 12문항, 14~15번(중급·어드밴스) 없음
      난이도 3~4: 100회 모두 15문항, 14번 비교 + 15번 질문하기(중급 세트)
@@ -15,7 +15,7 @@
      '운동 안 함'만 고르면 조깅 질문 0건, 조깅을 고르면 조깅 콤보 출제
   4) 스킵 채점: 0/1/2/3/4/5문항 · 롤플레이 스킵 · 콤보 통째 누락 시
      감점·등급 상한이 설계대로 적용되는지 (실제 OPIc 총체 평가 관행)
-  5) 신규 20문항 음원 존재·용량, manifest 692
+  5) 신규 20문항 음원 존재·용량, manifest 827
   6) 실제 화면: 난이도 3 모의고사 15문항 · 14~15번 중급 세트 표시 · 2문항 스킵 후 결과 안내
 """
 import json
@@ -82,12 +82,12 @@ def main():
             return {qdb: QDB.length, counts: counts, lens: lens, mid: mid, adv: adv,
                     midIds: COMBO_SETS.mid.reduce((a,s)=>a.concat(s.items),[])};
         }""")
-        check('QDB 692문항', meta['qdb'] == 692, meta['qdb'])
-        check('콤보 193세트', sum(meta['counts'].values()) == 193, meta['counts'])
-        check('세트 구성 (서베이 86·돌발 50·롤플레이 30·중급 10·어드밴스 17)',
-              meta['counts'] == {'survey': 86, 'drop': 50, 'roleplay': 30, 'mid': 10, 'advanced': 17},
+        check('QDB 827문항', meta['qdb'] == 827, meta['qdb'])
+        check('콤보 238세트', sum(meta['counts'].values()) == 238, meta['counts'])
+        check('세트 구성 (서베이 96·돌발 66·롤플레이 37·중급 15·어드밴스 24)',
+              meta['counts'] == {'survey': 96, 'drop': 66, 'roleplay': 37, 'mid': 15, 'advanced': 24},
               meta['counts'])
-        check('중급 10세트 모두 2문항', meta['lens']['mid'] == [2] * 10, meta['lens']['mid'])
+        check('중급 15세트 모두 2문항', meta['lens']['mid'] == [2] * 15, meta['lens']['mid'])
         check('중급 세트 구성 (14번 비교 → 15번 질문하기)',
               all(s['fns'][0] == '비교' and s['fns'][1] == '롤플레이' and s['subs'][1] == 'ask'
                   and 3 <= s['asks'][1] <= 4 for s in meta['mid']),
@@ -100,9 +100,8 @@ def main():
         # ---------------- 2) 난이도 구간별 출제 ----------------
         band = pg.evaluate("""() => {
             const S = window.__OPIC.state, O = window.__OPIC;
-            const midIds = COMBO_SETS.mid.reduce((a,s)=>a.concat(s.items),[]);
-            const advIds = COMBO_SETS.advanced.reduce((a,s)=>a.concat(s.items),[]);
-            const lv6 = COMBO_SETS.advanced.filter(s=>s.level===6).reduce((a,s)=>a.concat(s.items),[]);
+            /* 14~15번에 어떤 '세트'가 뽑혔는지로 센다 — 같은 문항이 중급·어드밴스
+               세트에 함께 쓰일 수 있어 문항 id 로 세면 밴드를 잘못 가른다. */
             function run(diff, n){
                 S.difficulty = diff;
                 S.survey = {field:'nowork', student:'notstudent', course:'old', housing:'alone',
@@ -118,11 +117,12 @@ def main():
                     out.last[k2] = (out.last[k2]||0)+1;
                     const rp = qs.filter(q=>q.cat==='roleplay');
                     out.rp[rp.length] = (out.rp[rp.length]||0)+1;
-                    qs.forEach(q=>{
-                        if (midIds.indexOf(q.id)!==-1) out.mid++;
-                        if (advIds.indexOf(q.id)!==-1) out.adv++;
-                        if (lv6.indexOf(q.id)!==-1) out.lv6++;
-                    });
+                    const meta = S.comboMeta || [];
+                    const s5 = (meta.filter(m=>m.no===5)[0]||{}).set;
+                    const mSet = COMBO_SETS.mid.find(s=>s.id===s5);
+                    const aSet = COMBO_SETS.advanced.find(s=>s.id===s5);
+                    if (mSet) out.mid += mSet.items.length;
+                    if (aSet) { out.adv += aSet.items.length; if (aSet.level === 6) out.lv6 += aSet.items.length; }
                 }
                 return out;
             }
@@ -259,7 +259,7 @@ def main():
         }""", MID_IDS)
         bad = {k: v for k, v in audio['files'].items() if v['status'] != 200 or v['bytes'] < 5000}
         check('신규 20문항 음원 200 + 5KB 이상', not bad, bad)
-        check('manifest 692개', audio['manCount'] == 692, audio['manCount'])
+        check('manifest 827개', audio['manCount'] == 827, audio['manCount'])
         dur = pg.evaluate("""async (id) => {
             const a = new Audio('audio/' + id + '.mp3');
             await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = rej; setTimeout(res, 4000); });

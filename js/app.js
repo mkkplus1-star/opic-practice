@@ -525,9 +525,9 @@
     const band = bandOfDifficulty(S.difficulty);
     const need = band === 'basic' ? 12 : 15;
     const usedSets = [];
-    const pushCombo = (no, label, items) => {
+    const pushCombo = (no, label, items, setId) => {
       const qs = items.filter(Boolean);
-      qs.forEach((q, i) => rows.push({ q, no, label, pos: i + 1, size: qs.length }));
+      qs.forEach((q, i) => rows.push({ q, no, label, pos: i + 1, size: qs.length, set: setId || '' }));
     };
 
     /* 1번: 실제 시험과 같은 고정 자기소개(워밍업) */
@@ -551,7 +551,7 @@
     usedSets.push(sidA);
     let setA = comboSetById(sidA);
     if (!setQuestions(setA).length) setA = surveyPool[0];
-    pushCombo(1, setA.label, setQuestions(setA));
+    pushCombo(1, setA.label, setQuestions(setA), setA.id);
 
     /* 콤보 2: 직업·학생·거주 형태에서 한 세트 (없으면 다른 서베이 주제)
        콤보 1과 같은 주제가 또 나오지 않도록 주제가 겹치는 세트는 후보에서 뺸다. */
@@ -569,31 +569,31 @@
     usedSets.push(sidB);
     let setB = comboSetById(sidB);
     if (!setQuestions(setB).length) setB = surveyPool.filter(s => s.id !== setA.id)[0];
-    pushCombo(2, setB.label, setQuestions(setB));
+    pushCombo(2, setB.label, setQuestions(setB), setB.id);
 
     /* 콤보 3: 돌발 — 현황 → 변화 → 경험 */
     const examTopics = pickedSurveyTopics();
     const setD = pickDropSet(examTopics, usedSets, dropPool);
-    pushCombo(3, '돌발 · ' + setD.label, setQuestions(setD));
+    pushCombo(3, '돌발 · ' + setD.label, setQuestions(setD), setD.id);
 
     /* 콤보 4: 롤플레이 — 서베이·돌발 주제와 이어지는 상황을 우선 (12문항 구간은 2문항) */
     const rpTopics = examTopics.concat(topicsOfSet(setD));
     const setR = pickSetByTopic(rolePool, rpTopics, usedSets);
-    pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, band === 'basic' ? 2 : 3));
+    pushCombo(4, '롤플레이 · ' + setR.label, setQuestions(setR, band === 'basic' ? 2 : 3), setR.id);
 
     /* 콤보 5: 14~15 — 난이도 구간에 따라 유형이 갈린다 */
     if (band === 'mid') {
       const midTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
       const setE = pickSetByTopic(midPool, midTopics, usedSets);
-      pushCombo(5, '일반 · ' + setE.label, setQuestions(setE));
+      pushCombo(5, '일반 · ' + setE.label, setQuestions(setE), setE.id);
     } else if (band === 'adv') {
       const advTopics = examTopics.concat(topicsOfSet(setD), topicsOfSet(setR));
       const setE = pickSetByTopic(advPool, advTopics, usedSets);
-      pushCombo(5, '어드밴스 · ' + setE.label, setQuestions(setE));
+      pushCombo(5, '어드밴스 · ' + setE.label, setQuestions(setE), setE.id);
     }
 
     const out = rows.slice(0, need);
-    S.comboMeta = out.map(x => ({ no: x.no, label: x.label, pos: x.pos, size: x.size }));
+    S.comboMeta = out.map(x => ({ no: x.no, label: x.label, pos: x.pos, size: x.size, set: x.set }));
     return out.map(x => x.q);
   }
 
@@ -747,6 +747,8 @@
       comboEl.hidden = !comboEl.textContent;
     }
     $('#qLevel').textContent = warm ? '채점 미반영' : '목표 ' + S.target;
+    const examEl = $('#qExam');
+    if (examEl) examEl.hidden = !(q.exam && !warm);
     $('#warmupNote').hidden = !warm;
     $('#qText').textContent = q.q;
     $('#qKo').textContent = q.ko;
@@ -1877,7 +1879,7 @@
       return `<details class="qi${warm ? ' is-warm' : ''}">
         <summary>
           <span class="num">${i + 1}</span>
-          <span class="qt">${escapeHtml(q.q)}</span>
+          <span class="qt">${q.exam ? '<span class="qi-exam">기출</span>' : ''}${escapeHtml(q.q)}</span>
           <span class="qv">${warm ? '🔥 워밍업 · 채점 미반영' : FN_LABEL[q.fn] + ' · ' + (an.empty ? (S.mode === 'exam' ? '미응답 · 스킵' : '미응답') : an.total + '점')}</span>
         </summary>
         <div class="qbody">
