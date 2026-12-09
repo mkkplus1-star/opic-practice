@@ -5,7 +5,7 @@
   LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261209b.py
 
 확인 항목
-  1) 데이터: QDB 827 · 콤보 238(서베이 96·돌발 66·롤플레이 37·중급 15·어드밴스 24)
+  1) 데이터: QDB 827 · 콤보 243(서베이 97·돌발 70·롤플레이 37·중급 15·어드밴스 24)
      · 중급 세트 = 비교 + 질문하기(ask 3~4) · 어드밴스 level 5/6 태그
   2) 난이도 1~2: 100회 모두 12문항, 14~15번(중급·어드밴스) 없음
      난이도 3~4: 100회 모두 15문항, 14번 비교 + 15번 질문하기(중급 세트)
@@ -83,9 +83,9 @@ def main():
                     midIds: COMBO_SETS.mid.reduce((a,s)=>a.concat(s.items),[])};
         }""")
         check('QDB 827문항', meta['qdb'] == 827, meta['qdb'])
-        check('콤보 238세트', sum(meta['counts'].values()) == 238, meta['counts'])
-        check('세트 구성 (서베이 96·돌발 66·롤플레이 37·중급 15·어드밴스 24)',
-              meta['counts'] == {'survey': 96, 'drop': 66, 'roleplay': 37, 'mid': 15, 'advanced': 24},
+        check('콤보 243세트', sum(meta['counts'].values()) == 243, meta['counts'])
+        check('세트 구성 (서베이 97·돌발 70·롤플레이 37·중급 15·어드밴스 24)',
+              meta['counts'] == {'survey': 97, 'drop': 70, 'roleplay': 37, 'mid': 15, 'advanced': 24},
               meta['counts'])
         check('중급 15세트 모두 2문항', meta['lens']['mid'] == [2] * 15, meta['lens']['mid'])
         check('중급 세트 구성 (14번 비교 → 15번 질문하기)',

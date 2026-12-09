@@ -50,6 +50,15 @@ def main():
         except Exception as e:  # noqa: BLE001
             print('실행 실패 %s: %s' % (rel, e))
             return 1
+    # 문법 오류가 조용히 넘어가는 경우를 막는다 — combos.js 가 실제로 정의됐는지 확인
+    try:
+        ok = ctx.eval('typeof COMBO_SETS') == 'object' and ctx.eval('typeof QDB') == 'object'
+    except Exception as e:  # noqa: BLE001
+        print('로드 확인 실패: %s' % e)
+        return 1
+    if not ok:
+        print('로드 실패: QDB/COMBO_SETS 가 정의되지 않았습니다 (문법 오류 의심)')
+        return 1
     data = json.loads(ctx.eval(JS))
 
     # app.js 문법

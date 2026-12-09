@@ -194,7 +194,8 @@ const COMBO_SETS = {
     { id: 'x5s_hotel',         label: '호텔 · 시설과 도착 루틴',  pick: ['trip_domestic', 'trip_overseas'], items: ['x5tr13', 'x5tr15', 'x5tr14'], topics: ['travel', 'trip_domestic', 'trip_overseas'] },
     { id: 'x5s_home',          label: '집 · 지금 사는 집',       pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hm02', 'x5hm03', 'x5hm07'], topics: ['home', 'family', 'roommate', 'dorm'] },
     { id: 'x5s_staycation',    label: '집휴가 · 집에서 하는 일',  pick: ['staycation'],     items: ['x5hm02', 'x5hm12', 'x5hm01'], topics: ['staycation', 'home'] },
-    { id: 'x5s_interior',      label: '집 꾸미기 · 가구',        pick: ['interior'],       items: ['x5fu01', 'x5fu02', 'x5fu04'], topics: ['interior', 'home', 'furniture'] }
+    { id: 'x5s_interior',      label: '집 꾸미기 · 가구',        pick: ['interior'],       items: ['x5fu01', 'x5fu02', 'x5fu04'], topics: ['interior', 'home', 'furniture'] },
+    { id: 'x5s_staycation2',   label: '집휴가 · 집에서 쉬는 이유', pick: ['staycation'],     items: ['x5hm02', 'x5hm11', 'x5hm01'], topics: ['staycation', 'home'] }
   ],
 
   /* ---------- 돌발 콤보 (현황 → 변화 → 경험) ---------- */
@@ -271,7 +272,11 @@ const COMBO_SETS = {
     { id: 'x5d_recycling',   label: '재활용 · 제도와 내 습관',  items: ['x5rc01', 'x5rc02', 'x5rc03'], topics: ['recycling', 'environment'] },
     { id: 'x5d_tech',        label: '휴대폰 · 기능과 변화',    items: ['x5tc01', 'x5tc02', 'x5tc10'], topics: ['tech', 'mobile'] },
     { id: 'x5d_appliance',   label: '생활 가전 · 편리함과 고장', items: ['x5tc03', 'x5tc11', 'x5tc13'], topics: ['appliance', 'tech'] },
-    { id: 'x5d_cafe',        label: '동네 카페 · 처음 간 카페', items: ['x5cf03', 'x5cf08', 'x5cf06'], topics: ['cafe'] }
+    { id: 'x5d_cafe',        label: '동네 카페 · 처음 간 카페', items: ['x5cf03', 'x5cf08', 'x5cf06'], topics: ['cafe'] },
+    { id: 'x5d_cafe2',       label: '카페 · 테이크아웃과 사건', items: ['x5cf07', 'x5cf08', 'x5cf06'], topics: ['cafe'] },
+    { id: 'x5d_music',       label: '음악 · 장르와 공연 기기',  items: ['x5mu07', 'x5mu06', 'x5mu09'], topics: ['music', 'concert'] },
+    { id: 'x5d_bank2',       label: '은행 · 방문 업무와 사건',  items: ['x5bk01', 'x5bk02', 'x5bk04'], topics: ['bank'] },
+    { id: 'x5d_health3',     label: '건강 · 효과 있었던 방법',  items: ['x5hl03', 'x5hl02', 'x5hl06'], topics: ['health'] }
   ],
 
   /* ---------- 롤플레이 (질문 → 문제·대안 → 경험) ---------- */

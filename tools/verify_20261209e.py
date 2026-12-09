@@ -41,11 +41,11 @@ EXAM_IDS = ['x5bk01', 'x5bk04', 'x5cf03', 'x5cf04', 'x5hm01', 'x5hm02', 'x5hm03'
 
 # 신규 세트 id (난이도 5에서 실제 출제되는지 세트별로 센다)
 NEW_SETS = ['x5s_park', 'x5s_cafe', 'x5s_movie', 'x5s_music', 'x5s_trip_domestic',
-            'x5s_trip_overseas', 'x5s_hotel', 'x5s_home', 'x5s_staycation', 'x5s_interior',
+            'x5s_trip_overseas', 'x5s_hotel', 'x5s_home', 'x5s_staycation', 'x5s_interior', 'x5s_staycation2',
             'x5d_bank', 'x5d_salon', 'x5d_housework', 'x5d_housework2', 'x5d_health',
             'x5d_health2', 'x5d_transit', 'x5d_geo', 'x5d_weather', 'x5d_weather2',
             'x5d_food', 'x5d_restaurant', 'x5d_recycling', 'x5d_tech', 'x5d_appliance',
-            'x5d_cafe', 'x5r_travel', 'x5r_train', 'x5r_ticket', 'x5r_appliance', 'x5r_park',
+            'x5d_cafe', 'x5d_cafe2', 'x5d_music', 'x5d_bank2', 'x5d_health3', 'x5r_travel', 'x5r_train', 'x5r_ticket', 'x5r_appliance', 'x5r_park',
             'x5r_bank', 'x5r_newjob', 'x5m_movie', 'x5m_travel', 'x5m_home', 'x5m_park',
             'x5m_cafe', 'x5a_phone', 'x5a_industry', 'x5a_movie', 'x5a_travel',
             'x5a_recycle', 'x5a_home', 'x5a_park']
@@ -120,8 +120,8 @@ def main():
         check('모든 세트 items 참조 유효', not sets['bad'], sets['bad'][:5])
         check('세트 안 문항 중복 0', not sets['dupIn'], sets['dupIn'])
         check('세트 id 중복 0', not sets['dupId'], sets['dupId'])
-        check('신규 45세트 (서베이10·돌발16·롤플레이7·중급5·어드밴스7)',
-              len(sets['newOnes']) == 45, len(sets['newOnes']))
+        check('신규 50세트 (서베이11·돌발20·롤플레이7·중급5·어드밴스7)',
+              len(sets['newOnes']) == 50, len(sets['newOnes']))
         check('신규 세트 문항 수 3(서베이·돌발·롤플레이) / 2(중급·어드밴스)',
               all((n == 2) == (i.split(':')[0] in ('mid', 'advanced'))
                   for i, n in zip(sets['newOnes'], sets['sizes'])),
