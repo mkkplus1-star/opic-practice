@@ -129,7 +129,7 @@ QDB.push(
     ih: 'The day went wrong from the battery to the closed restaurant, but sitting on the sand at midnight was better than any plan we had made.',
     mis: ['사건 → 해결 → 왜 기억나는지 순서', '사건을 과거 시제로 끝까지 유지하기'] },
 
-  { id: 'x5tr04', cat: 'travel', topic: 'trip_domestic', fn: '과거경험',
+  { id: 'x5tr04', cat: 'travel', topic: 'trip_domestic', fn: '과거경험', sub: 'exp',
     q: 'Unexpected things can happen on trips. Talk about an unforgettable incident that happened on a trip. Why was the experience so memorable? Give me all the details.',
     ko: '여행 중 예상치 못한 일이 생깁니다. 여행 중 잊을 수 없는 사건을 말해 주세요. 왜 그렇게 기억에 남나요?',
     open: 'Another trip I cannot forget is a trip to an island that got longer because of a typhoon.',
@@ -333,7 +333,7 @@ QDB.push(
     ih: 'Everything I could point at has changed, yet the market street and the people sitting outside it make the place still recognizable, which is a strange feeling.',
     mis: ['과거·현재를 나눠 묘사하고 비슷한 점도 답하기', '"예전엔"만 길게 말하고 현재를 빼지 않기'] },
 
-  { id: 'x5hm06', cat: 'home', topic: 'home', fn: '과거경험',
+  { id: 'x5hm06', cat: 'home', topic: 'home', fn: '과거경험', sub: 'exp',
     q: 'Pick one of the problems you had at home and tell me in detail about what happened and how you solved it.',
     ko: '집에서 겪은 문제 하나를 골라 무슨 일이 있었고 어떻게 해결했는지 자세히 말해 주세요.',
     open: 'The problem I remember best is water appearing under the kitchen sink on a Sunday night, when everything was closed.',
@@ -837,7 +837,7 @@ QDB.push(
     ih: 'The rules always arrive after the product, so the real regulation happens in each household, one screen time setting at a time.',
     mis: ['문제 두세 가지와 대응을 짝지어 답하기', '뉴스 내용을 지어내지 말고 본 것만 말하기'] },
 
-  { id: 'x5tc13', cat: 'appliance', topic: 'appliance', fn: '과거경험',
+  { id: 'x5tc13', cat: 'appliance', topic: 'appliance', fn: '과거경험', sub: 'exp',
     q: 'Have you ever experienced a problem after buying a product, such as finding a defect, a broken appliance, or having to ask for a refund? Tell me about that experience in detail. What was the situation, and how did you resolve it?',
     ko: '제품을 산 뒤 하자·고장·환불 같은 문제를 겪은 적이 있나요? 그 경험을 자세히 말해 주세요. 어떤 상황이었고 어떻게 해결했나요?',
     open: 'The worst product problem I have had was a washing machine that broke three weeks after the warranty ended.',
@@ -1401,7 +1401,7 @@ QDB.push(
     ih: 'My meals are the same every week by design, because a boring lunch is one less decision in a day that is full of them.',
     mis: ['세 끼를 각각 나눠 무엇을 먹는지 답하기', '메뉴만 나열하고 상황·동행을 빼지 않기'] },
 
-  { id: 'x5fd03', cat: 'food', topic: 'restaurant', fn: '과거경험',
+  { id: 'x5fd03', cat: 'food', topic: 'restaurant', fn: '과거경험', sub: 'exp',
     q: 'Now, tell me about a memorable experience you had related to food. Where were you, who were you with, and what happened?',
     ko: '음식과 관련해 기억에 남는 경험을 말해 주세요. 어디에 있었고, 누구와 있었고, 무슨 일이 있었나요?',
     open: 'The food memory I keep is a bowl of soup at a mountain restaurant, eaten in wet clothes after a long hike.',

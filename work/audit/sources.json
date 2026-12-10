@@ -43,6 +43,83 @@
    "https://hasummer.com/entry/%EC%98%A4%ED%94%BD-2024-%EC%84%9C%EB%B2%A0%EC%9D%B4-%EC%84%A0%ED%83%9D%ED%95%9C%EA%B2%83-5-5-%EB%82%9C%EC%9D%B4%EB%8F%84-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C"
   ]
  },
+ "ag01": {
+  "names": [
+   "찬임 · 2024-06-07 OPIc AL 복기(15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://chanim.tistory.com/53"
+  ]
+ },
+ "ag02": {
+  "names": [
+   "찬임 · 2024-06-07 OPIc AL 복기(15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://chanim.tistory.com/53"
+  ]
+ },
+ "an01": {
+  "names": [
+   "핑크데이지 · 2025-12-26 IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/vidahappy/224123522982"
+  ]
+ },
+ "an02": {
+  "names": [
+   "해커스금융 · 2025-09-22 최신 돌발주제 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "C",
+  "urls": [
+   "https://m.blog.naver.com/fnhelp/224017092357"
+  ]
+ },
+ "ap01": {
+  "names": [
+   "김형훈 · 2025-06-21 돌발 script 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://cryscham123.github.io/posts/03_archives/completed_project/opic/notes/04.html"
+  ]
+ },
+ "ap02": {
+  "names": [
+   "식빵영어 · 2025-08-01 2025년 3분기(7월) 기출 복기(5-5, 15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://sikbang-eng.stibee.com/p/48"
+  ]
+ },
+ "ap03": {
+  "names": [
+   "여우오픽 · 모의고사 질문 정리(난이도 5~6, 2024)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://m.blog.naver.com/mint1680/223319790176"
+  ]
+ },
  "bb01": {
   "codes": [
    "T10"
@@ -156,6 +233,28 @@
    "https://mellamokatie.tistory.com/13"
   ]
  },
+ "br11": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "br12": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
+  ]
+ },
  "ck01": {
   "basis": "요리 서베이의 두 번째 각도 문항은 후기에서 문장을 확인하지 못해 묘사·습관·경험 패턴으로 보충",
   "names": [
@@ -185,6 +284,39 @@
   "source_type": "gap_fill",
   "tier": "gap",
   "urls": []
+ },
+ "cm01": {
+  "names": [
+   "현블리 · 오픽 AL 유형별 기출 질문 정리 14. 교통수단"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://hyunvely619.tistory.com/entry/OPIC-%EC%98%A4%ED%94%BD-AL-%EC%9C%A0%ED%98%95%EB%B3%84-%EA%B8%B0%EC%B6%9C-%EC%A7%88%EB%AC%B8-%EC%A0%95%EB%A6%AC-14-%EA%B5%90%ED%86%B5%EC%88%98%EB%8B%A8"
+  ]
+ },
+ "cm02": {
+  "names": [
+   "현블리 · 오픽 AL 유형별 기출 질문 정리 14. 교통수단"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://hyunvely619.tistory.com/entry/OPIC-%EC%98%A4%ED%94%BD-AL-%EC%9C%A0%ED%98%95%EB%B3%84-%EA%B8%B0%EC%B6%9C-%EC%A7%88%EB%AC%B8-%EC%A0%95%EB%A6%AC-14-%EA%B5%90%ED%86%B5%EC%88%98%EB%8B%A8"
+  ]
+ },
+ "cm03": {
+  "names": [
+   "오픽만수르 · 5-5 기출문제 PDF(2023) 교통수단 세트"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://mansour.tistory.com/entry/%EC%98%A4%ED%94%BD-5-5-%EA%B8%B0%EC%B6%9C%EB%AC%B8%EC%A0%9C-PDF-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-2%ED%9A%8C"
+  ]
  },
  "cy01": {
   "names": [
@@ -297,6 +429,41 @@
   "urls": [
    "https://sikbang-eng.stibee.com/p/47/",
    "https://mansour.tistory.com/entry/%EC%98%A4%ED%94%BD-%ED%86%B5%EA%B3%84-%EC%9E%90%EC%A3%BC-%EB%82%98%EC%98%A4%EB%8A%94-%EC%A3%BC%EC%A0%9C-5-6"
+  ]
+ },
+ "dq01": {
+  "names": [
+   "여우오픽 · 모의고사 질문 정리(난이도 5~6, 2024)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://m.blog.naver.com/mint1680/223319790176"
+  ]
+ },
+ "dq02": {
+  "names": [
+   "여우오픽 · 모의고사 질문 정리(난이도 5~6, 2024)",
+   "프랩 워리어 · 2026-11-04 응시 후기 249건 집계"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/mint1680/223319790176",
+   "https://www.prepwarrior.ai/ko/blog/opic-topic-ranking-2026"
+  ]
+ },
+ "dq03": {
+  "names": [
+   "여우오픽 · 모의고사 질문 정리(난이도 5~6, 2024)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://m.blog.naver.com/mint1680/223319790176"
   ]
  },
  "dr01": {
@@ -455,6 +622,39 @@
    "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EA%B2%8C%EC%9E%84-%EC%BD%A4%EB%B3%B4Game-Combo"
   ]
  },
+ "hd01": {
+  "names": [
+   "우운 · 2025-11-28 돌발 4대장 정리(명절·집안일·식당·인터넷)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://wo00on.tistory.com/30"
+  ]
+ },
+ "hd02": {
+  "names": [
+   "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://kora1492.tistory.com/325"
+  ]
+ },
+ "hd03": {
+  "names": [
+   "아마추어 · 2025-09-03 AL 후기·돌발 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/amator_to_pro/223994066467"
+  ]
+ },
  "hk21": {
   "codes": [
    "T3",
@@ -485,6 +685,52 @@
   "urls": [
    "https://www.prepwarrior.ai/ko/blog/opic-topic-ranking-2026",
    "https://kixxf.tistory.com/447"
+  ]
+ },
+ "hm03": {
+  "names": [
+   "이니오픽 · 2025-03-30 housing 기출 문제 모음",
+   "내옹 · 2025-11-26 서베이 주제별 질문 리스트"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://innieworld.tistory.com/4",
+   "https://m.blog.naver.com/lunna0303/224084385624"
+  ]
+ },
+ "hp01": {
+  "names": [
+   "식빵영어 · 2025-07-09 2025년 2분기 기출 복기(5-5, 15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://sikbang-eng.stibee.com/p/47/"
+  ]
+ },
+ "hp02": {
+  "names": [
+   "식빵영어 · 2025-07-09 2025년 2분기 기출 복기(5-5, 15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://sikbang-eng.stibee.com/p/47/"
+  ]
+ },
+ "hp03": {
+  "names": [
+   "식빵영어 · 2025-07-09 2025년 2분기 기출 복기(5-5, 15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://sikbang-eng.stibee.com/p/47/"
   ]
  },
  "in00": {
@@ -643,6 +889,41 @@
    "https://opicmanager.tistory.com/entry/OPIc-Actually-103-%EC%98%A4%ED%94%BD-%EB%B9%88%EC%B6%9C%EB%AC%B8%EC%A0%9C-%EB%8C%80%EB%B0%A9%EC%B6%9C-3%ED%83%84%EC%A7%81%EC%9E%A5%EC%9D%B8%ED%8E%B8"
   ]
  },
+ "mh01": {
+  "names": [
+   "찬임 · 2024-06-07 OPIc AL 복기(15문항)",
+   "모아앙 · 2026-02-09 IH 후기(15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://chanim.tistory.com/53",
+   "https://m.blog.naver.com/success_fail_story/224177165026"
+  ]
+ },
+ "mh02": {
+  "names": [
+   "김형훈 · 2025-06-21 돌발 script 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://cryscham123.github.io/posts/03_archives/completed_project/opic/notes/04.html"
+  ]
+ },
+ "mp01": {
+  "names": [
+   "바르시카 · 2026-04-24 오픽 최신 기출 문제 취합"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://varsika.tistory.com/928"
+  ]
+ },
  "ms01": {
   "names": [
    "opicmanager · 박물관 3콤보"
@@ -674,6 +955,17 @@
   "tier": "B",
   "urls": [
    "https://opicmanager.tistory.com/entry/%EC%98%A4%ED%94%BDOPIc-3%EC%BD%A4%EB%B3%B4%EB%AC%B8%EC%A0%9C-%EB%B0%95%EB%AC%BC%EA%B4%80-3%EC%BD%A4%EB%B3%B4Museum-Combo"
+  ]
+ },
+ "mw01": {
+  "names": [
+   "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://kora1492.tistory.com/325"
   ]
  },
  "nc01": {
@@ -767,6 +1059,61 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/fnhelp/224017092357"
+  ]
+ },
+ "on01": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-01-12 AL 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=46866"
+  ]
+ },
+ "on02": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "on03": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "pb01": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기(펍 롤플레이)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "pb02": {
+  "names": [
+   "platypus137 · 2025-05-07 IH 후기(펍 롤플레이)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://velog.io/@platypus137/OPIc-%EC%9D%BC%EC%A3%BC%EC%9D%BC-IH-%ED%9B%84%EA%B8%B0"
   ]
  },
  "pf01": {
@@ -901,6 +1248,61 @@
    "https://www.koreatimes.co.kr/learningenglish/hackerstoeic/20210521/hackers-opic-lets-get-ihal-2021-may"
   ]
  },
+ "pt11": {
+  "names": [
+   "채옹이 · 2026-09-02 OPIc AL 후기(8/22 응시)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jce03rs/224398363797"
+  ]
+ },
+ "pt12": {
+  "names": [
+   "채옹이 · 2026-09-02 OPIc AL 후기(8/22 응시)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jce03rs/224398363797"
+  ]
+ },
+ "pt13": {
+  "names": [
+   "채옹이 · 2026-09-02 OPIc AL 후기(8/22 응시)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jce03rs/224398363797"
+  ]
+ },
+ "rc01": {
+  "names": [
+   "김형훈 · 2025-06-21 돌발 script 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://cryscham123.github.io/posts/03_archives/completed_project/opic/notes/04.html"
+  ]
+ },
+ "rc02": {
+  "names": [
+   "sun_young · 2026-02-14 IM2→IH 후기"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://sunyoung-00.tistory.com/67"
+  ]
+ },
  "rd01": {
   "names": [
    "opicmanager · OPIc Actually #7 설문조사 콤보 유형"
@@ -932,6 +1334,28 @@
   "tier": "B",
   "urls": [
    "https://hiprock.tistory.com/229"
+  ]
+ },
+ "rf01": {
+  "names": [
+   "김형훈 · 2025-06-21 돌발 script 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://cryscham123.github.io/posts/03_archives/completed_project/opic/notes/04.html"
+  ]
+ },
+ "rf02": {
+  "names": [
+   "김형훈 · 2025-06-21 돌발 script 정리"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "B",
+  "urls": [
+   "https://cryscham123.github.io/posts/03_archives/completed_project/opic/notes/04.html"
   ]
  },
  "rl01": {
@@ -1396,6 +1820,61 @@
    "https://mansour.tistory.com/entry/%EC%98%A4%ED%94%BD-%ED%86%B5%EA%B3%84-%EC%9E%90%EC%A3%BC-%EB%82%98%EC%98%A4%EB%8A%94-%EC%A3%BC%EC%A0%9C-5-6"
   ]
  },
+ "rq01": {
+  "names": [
+   "바르시카 · 2026-04-24 오픽 최신 기출 문제 취합"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://varsika.tistory.com/928"
+  ]
+ },
+ "rq02": {
+  "names": [
+   "바르시카 · 2026-04-24 오픽 최신 기출 문제 취합"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://varsika.tistory.com/928"
+  ]
+ },
+ "rs01": {
+  "names": [
+   "채옹이 · 2026-09-02 OPIc AL 후기(8/22 응시)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jce03rs/224398363797"
+  ]
+ },
+ "sa11": {
+  "names": [
+   "jack · 2025-11-15 OPIc 후기(IH 유지)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jack9978/224076438003"
+  ]
+ },
+ "sa12": {
+  "names": [
+   "jack · 2025-11-15 OPIc 후기(IH 유지)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://m.blog.naver.com/jack9978/224076438003"
+  ]
+ },
  "sc01": {
   "names": [
    "dadomee · 2023-08-23 IH 후기(학생 콤보)"
@@ -1463,6 +1942,39 @@
    "https://m.blog.naver.com/asdfg2600/223362012902"
   ]
  },
+ "sn01": {
+  "names": [
+   "오픽만수르 · 날씨·계절·지형 돌발 기출문제(2021-12)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://mansour.tistory.com/entry/weather-season-geography"
+  ]
+ },
+ "sn02": {
+  "names": [
+   "오픽만수르 · 날씨·계절·지형 돌발 기출문제(2021-12)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://mansour.tistory.com/entry/weather-season-geography"
+  ]
+ },
+ "sn03": {
+  "names": [
+   "오픽만수르 · 날씨·계절·지형 돌발 기출문제(2021-12)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review",
+  "tier": "C",
+  "urls": [
+   "https://mansour.tistory.com/entry/weather-season-geography"
+  ]
+ },
  "so01": {
   "basis": "축구 서베이 질문 문장을 후기에서 확인하지 못해 패턴 보충",
   "names": [
@@ -1522,6 +2034,39 @@
   "source_type": "gap_fill",
   "tier": "gap",
   "urls": []
+ },
+ "tc21": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-14 AL 복기(대학연합)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51647"
+  ]
+ },
+ "tc22": {
+  "names": [
+   "찬임 · 2024-06-07 OPIc AL 복기(15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://chanim.tistory.com/53"
+  ]
+ },
+ "tc23": {
+  "names": [
+   "찬임 · 2024-06-07 OPIc AL 복기(15문항)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://chanim.tistory.com/53"
+  ]
  },
  "tn01": {
   "names": [
@@ -2590,6 +3135,17 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/blog_hyun/222608952788"
+  ]
+ },
+ "wf01": {
+  "names": [
+   "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
+  ],
+  "source": "research-20261210c",
+  "source_type": "review_ko",
+  "tier": "B",
+  "urls": [
+   "https://kora1492.tistory.com/325"
   ]
  },
  "wk01": {

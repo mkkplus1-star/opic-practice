@@ -21,7 +21,7 @@ import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIT = os.path.join(ROOT, 'work', 'audit')
-SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js',
+SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js', 'js/questions-16.js',
        'js/roleplay-4.js', 'js/roleplay-5.js']
 
 
@@ -36,6 +36,8 @@ def main():
     sources.update(json.load(open(os.path.join(AUDIT, 'new_sources.json'), encoding='utf-8')))
     gap = json.load(open(os.path.join(AUDIT, 'gap_sources.json'), encoding='utf-8'))
     sources.update(gap)
+    b = json.load(open(os.path.join(AUDIT, 'b_sources.json'), encoding='utf-8'))
+    sources.update(b)
     for q in qdb:
         if q['warm']:
             sources[q['id']] = {'source': 'fixed-intro', 'note': '실제 OPIc 1번 고정 문항(자기소개)'}

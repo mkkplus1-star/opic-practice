@@ -95,13 +95,15 @@ const SURVEY_EXTRA = {
   movie: ['sv_movie120'],
   music: ['sv_music120'],
   park: ['x5s_park'],
-  alone: ['sv_home120'],
-  family: ['sv_home120'],
-  roommate: ['sv_home120'],
-  dorm: ['sv_home120'],
+  alone: ['sv_home120', 'sv_home_role'],
+  family: ['sv_home120', 'sv_home_role'],
+  roommate: ['sv_home120', 'sv_home_role'],
+  dorm: ['sv_home120', 'sv_home_role'],
   trip_domestic: ['x5s_hotel', 'x5s_staycation'],
   trip_overseas: ['x5s_hotel'],
   staycation: ['x5s_staycation2'],
+  shopping: ['sv_fashion'],
+  pet: ['sv_pet2'],
   walking: ['sv_walk120'],
   jogging: ['sv_jog120'],
   hiking: ['sv_hike120'],
@@ -154,7 +156,7 @@ const COMBO_SETS = {
     { id: 'sv_sports120', label: '스포츠 관람 · 야구', pick: ['sportsview'], items: ['v032', 'v033', 'v034'], topics: ['sportsview', 'exercise'] },
     { id: 'sv_work', label: '직업 · 일과 프로젝트', pick: ['office', 'pro', 'eng', 'self', 'teacher'], items: ['wk01', 'wk02', 'wk03'], topics: ['work'] },
     { id: 'sv_school', label: '학생 · 전공과 수업', pick: ['student', 'degree', 'lifelong'], items: ['sc01', 'sc02', 'sc03'], topics: ['school'] },
-    { id: 'sv_reading', label: '독서 · 장르와 계기', pick: ['reading'], items: ['rd01', 'rd02', 'rd03'], topics: ['reading'] },
+    { id: 'sv_reading', label: '독서 · 장르와 계기', pick: ['reading'], items: ['dq01', 'dq02', 'dq03'], topics: ['reading'] },
     { id: 'sv_game', label: '게임 · 종류와 규칙', pick: ['game'], items: ['gm01', 'gm02', 'gm03'], topics: ['game'] },
     { id: 'sv_museum', label: '박물관 · 작품과 방문', pick: ['museum'], items: ['ms01', 'ms02', 'ms03'], topics: ['museum'] },
     { id: 'sv_drive', label: '드라이브 · 차 안 풍경', pick: ['drive'], items: ['dv01', 'dv02', 'dv03'], topics: ['drive'] },
@@ -174,7 +176,10 @@ const COMBO_SETS = {
     { id: 'sv_badminton', label: '배드민턴 · 장소와 경기', pick: ['badminton'], items: ['bd01', 'bd02', 'bd03'], topics: ['badminton'] },
     { id: 'sv_tennis', label: '테니스 · 코트와 선수', pick: ['tennis'], items: ['tn01', 'tn02', 'tn03'], topics: ['tennis'] },
     { id: 'sv_cook2', label: '요리 · 잘하는 음식과 과정', pick: ['cooking'], items: ['ck01', 'ck02', 'ck03'], topics: ['cooking', 'food'] },
-    { id: 'sv_perf2', label: '공연 · 관람과 기억', pick: ['concert', 'performance'], items: ['pf01', 'pf02', 'pf03'], topics: ['concert', 'performance', 'music'] }
+    { id: 'sv_perf2', label: '공연 · 관람과 기억', pick: ['concert', 'performance'], items: ['pf01', 'pf02', 'pf03'], topics: ['concert', 'performance', 'music'] },
+    { id: 'sv_fashion', label: '패션 · 옷차림과 유행', pick: ['shopping'], items: ['x5fs01', 'x5fs02', 'x5fs03'], topics: ['fashion', 'shopping'] },
+    { id: 'sv_home_role', label: '집안일 · 어릴 적 역할과 기억', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hw03', 'hm03', 'x5hw05'], topics: ['home', 'housework'] },
+    { id: 'sv_pet2', label: '반려동물 · 첫 주와 하루', pick: ['pet'], items: ['pt11', 'pt12', 'pt13'], topics: ['pet'] }
   ],
 
   /* 돌발 : 서베이와 무관하게 나오는 생활 주제 (8~10번) */
@@ -207,7 +212,19 @@ const COMBO_SETS = {
     { id: 'dr_anniv120', label: '기념일 · 지키는 방식', items: ['v085', 'v086', 'v087'], topics: ['anniversary', 'holiday'] },
     { id: 'dr_appt120', label: '약속·예약 · 잡고 지키기', items: ['v090', 'v091', 'v092'], topics: ['appointment'] },
     { id: 'dr_community120', label: '지역 행사 · 장소와 변화', items: ['v109', 'v110', 'v111'], topics: ['community'] },
-    { id: 'dr_party', label: '파티·모임 · 축하와 준비', items: ['pp01', 'pp02', 'pp03'], topics: ['gathering'] }
+    { id: 'dr_party', label: '파티·모임 · 축하와 준비', items: ['pp01', 'pp02', 'pp03'], topics: ['gathering'] },
+    { id: 'dr_tech2', label: '기술 · 5년 사이 변화와 의존', items: ['tc21', 'tc22', 'tc23'], topics: ['tech', 'mobile'] },
+    { id: 'dr_hospital', label: '병원 · 방문과 변화', items: ['hp01', 'hp02', 'hp03'], topics: ['health'] },
+    { id: 'dr_commute', label: '교통 · 출퇴근과 지연', items: ['cm01', 'cm02', 'cm03'], topics: ['transit', 'drive'] },
+    { id: 'dr_season', label: '날씨 · 계절과 옷차림', items: ['sn01', 'sn02', 'sn03'], topics: ['weather', 'season'] },
+    { id: 'dr_holiday2', label: '명절 · 음식과 변화', items: ['hd01', 'hd02', 'hd03'], topics: ['holiday'] },
+    { id: 'dr_appointment2', label: '약속 · 연락과 늦은 경험', items: ['ap01', 'ap02', 'ap03'], topics: ['appointment'] },
+    { id: 'dr_online', label: '인터넷 · 사이트와 영상', items: ['on01', 'on02', 'on03'], topics: ['internet'] },
+    { id: 'dr_salon2', label: '미용실 · 스타일 관리', items: ['x5sa03', 'sa11', 'sa12'], topics: ['salon'] },
+    { id: 'dr_restaurant2', label: '식당 · 동네 맛집과 최근 방문', items: ['x5fd08', 'rs01', 'x5fd07'], topics: ['restaurant', 'food'] },
+    { id: 'dr_phone', label: '휴대폰 · 통화 습관과 변화', items: ['v075', 'v076', 'v077'], topics: ['phone'] },
+    { id: 'dr_bar', label: '술집 · 바텐더와 첫 방문', items: ['br11', 'br12', 'br02'], topics: ['bar'] },
+    { id: 'dr_concert2', label: '공연 · 라이브와 예매 취소', items: ['x5mu04', 'x5mu08', 'x5mu09'], topics: ['concert', 'performance'] }
   ],
 
   /* 롤플레이 (11~13번) */
@@ -225,7 +242,12 @@ const COMBO_SETS = {
     { id: 'rp_hike120', label: '하이킹 날씨·취소', items: ['v028', 'v029', 'v030'], topics: ['hiking', 'exercise'] },
     { id: 'rp_museum120', label: '박물관 약속', items: ['v093', 'v094', 'v095'], topics: ['museum', 'appointment'] },
     { id: 'rp_study120', label: '공부 장소·함께 공부', items: ['v096', 'v097', 'v098'], topics: ['study', 'appointment'] },
-    { id: 'rp_houseguest120', label: '집에 손님·저녁', items: ['v099', 'v100', 'v101'], topics: ['houseguest', 'gathering', 'home'] }
+    { id: 'rp_houseguest120', label: '집에 손님·저녁', items: ['v099', 'v100', 'v101'], topics: ['houseguest', 'gathering', 'home'] },
+    { id: 'rp_doctor', label: '병원 예약·일정 변경', items: ['dq01', 'dq02', 'dq03'], topics: ['appointment', 'health'] },
+    { id: 'rp_homerepair', label: '집 수리·부동산 문의', items: ['rq01', 'rq02', 'x5hm06'], topics: ['home', 'rent'] },
+    { id: 'rp_carrental', label: '렌터카·면허 문제', items: ['rc01', 'rc02', 'x5tr04'], topics: ['travel', 'transit'] },
+    { id: 'rp_furniture', label: '가구 구매·오배송', items: ['rf01', 'rf02', 'x5tc13'], topics: ['furniture', 'shopping'] },
+    { id: 'rp_pub', label: '처음 가는 펍·지갑 없음', items: ['pb01', 'pb02', 'x5fd03'], topics: ['restaurant', 'bar'] }
   ],
 
   /* 난이도 3~4의 14~15번 (비교 → 같은 주제로 질문하기) */
@@ -239,7 +261,10 @@ const COMBO_SETS = {
     { id: 'x5m_work', label: '직업 · 변화와 채용 문의', items: ['m_wk01', 'm_wk02'], topics: ['work'] },
     { id: 'x5m_reading', label: '독서 · 종이책과 독서 모임', items: ['m_rd01', 'm_rd02'], topics: ['reading'] },
     { id: 'x5m_instrument', label: '악기 · 비교와 구매 문의', items: ['m_in01', 'm_in02'], topics: ['instrument'] },
-    { id: 'x5m_cycling', label: '자전거 · 비교와 구매 문의', items: ['m_cy01', 'm_cy02'], topics: ['cycling'] }
+    { id: 'x5m_cycling', label: '자전거 · 비교와 구매 문의', items: ['m_cy01', 'm_cy02'], topics: ['cycling'] },
+    { id: 'm_home_role', label: '집 · 역할 비교와 질문', items: ['mh01', 'mh02'], topics: ['home', 'family'] },
+    { id: 'm_season', label: '날씨 · 특징과 질문', items: ['wf01', 'mw01'], topics: ['weather'] },
+    { id: 'm_tech', label: '휴대폰 · 5년 변화와 기능 문의', items: ['tc21', 'mp01'], topics: ['mobile', 'tech'] }
   ],
 
   /* 어드밴스 (난이도 5~6의 14~15번, 비교·분석 → 사회 이슈) */
@@ -258,7 +283,9 @@ const COMBO_SETS = {
     { id: 'ad_city120', label: '도시 · 시골과 일자리', level: 6, items: ['v115', 'v116'], topics: ['city'] },
     { id: 'ad_env120', label: '환경 · 가장 큰 문제와 실천', level: 5, items: ['v107', 'v108'], topics: ['environment'] },
     { id: 'ad_art120', label: '그림 · 화가 비교와 AI 논쟁', level: 5, items: ['ad_art01', 'ad_art02'], topics: ['drawing', 'art'] },
-    { id: 'ad_work120', label: '직업 · 제품 변화와 인기', level: 5, items: ['ad_wk01', 'ad_wk02'], topics: ['work', 'industry'] }
+    { id: 'ad_work120', label: '직업 · 제품 변화와 인기', level: 5, items: ['ad_wk01', 'ad_wk02'], topics: ['work', 'industry'] },
+    { id: 'a_gathering', label: '모임 · 도시와 시골, 불만', level: 6, items: ['ag01', 'ag02'], topics: ['gathering'] },
+    { id: 'a_news', label: '사회 이슈 · 생활비와 SNS', level: 6, items: ['an01', 'an02'], topics: ['issue', 'community'] }
   ]
 };
 

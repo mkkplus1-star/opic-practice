@@ -6,7 +6,7 @@
   라이브: LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261210.py
 
 확인 항목
-  1) QDB 395문항 · 콤보 123세트(서베이 55·돌발 29·롤플레이 14·중급 10·어드밴스 15)
+  1) QDB 445문항 · 콤보 148세트(서베이 58·돌발 41·롤플레이 19·중급 13·어드밴스 17)
   2) '기출' 배지 요소·exam 속성·화면 문구가 남아 있지 않음
   3) 세트 문항이 QDB 에 모두 존재하고, 세트 안에 중복 문항이 없음
   4) 난이도 5 모의고사를 3회 끝까지: 15문항 · 콤보 4개 이상 · 문항 id 가 전부 QDB 소속
@@ -25,8 +25,8 @@ OUT = os.environ.get('OUT', os.path.abspath(os.path.join(
     'downloads', 'opic-verify-20261210')))
 os.makedirs(OUT, exist_ok=True)
 
-EXPECT = {'survey': 55, 'drop': 29, 'roleplay': 14, 'mid': 10, 'advanced': 15}
-EXPECT_QDB = 395
+EXPECT = {'survey': 58, 'drop': 41, 'roleplay': 19, 'mid': 13, 'advanced': 17}
+EXPECT_QDB = 445
 
 # 사용자가 엑셀에 쓴 답변 문장 조각 — 새 답변에 남아 있으면 안 된다.
 USER_PHRASES = ['Yeah, that', 'rooftop cafe', 'Dongtan', 'massage chair',
@@ -68,6 +68,21 @@ def main():
         })""")
         print('     [%s] QDB %d · 세트 %s' % (BASE, meta['qdb'], json.dumps(meta['sets'])))
         check('QDB %d문항' % EXPECT_QDB, meta['qdb'] == EXPECT_QDB, meta['qdb'])
+        # 2026-12-10 오후 보강 문항이 실제로 로드되고 음원이 있는지
+        b_sources = json.load(open(os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'work', 'audit', 'b_sources.json'),
+            encoding='utf-8'))
+        new_ids = sorted(b_sources)
+        loaded = pg.evaluate("(ids) => ids.filter(id => QDB.some(q => q.id === id))", new_ids)
+        check('보강 %d문항 전부 로드' % len(new_ids), len(loaded) == len(new_ids), sorted(set(new_ids) - set(loaded)))
+        missing_audio = pg.evaluate("""async (ids) => {
+            const bad = [];
+            for (const id of ids) {
+                try { const r = await fetch('audio/' + id + '.mp3', { method: 'HEAD' }); if (!r.ok) bad.push(id + ':' + r.status); }
+                catch (e) { bad.push(id + ':ERR'); }
+            }
+            return bad; }""", new_ids)
+        check('보강 문항 음원 %d개 응답' % len(new_ids), not missing_audio, missing_audio[:8])
         check('콤보 세트 구성 %s' % json.dumps(EXPECT), meta['sets'] == EXPECT, meta['sets'])
         check('exam 속성 0건', meta['examField'] == 0, meta['examField'])
         check('기출 배지 요소 없음', not meta['badgeEl'], meta['badgeEl'])

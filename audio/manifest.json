@@ -15,6 +15,34 @@
 "bytes": 23760,
 "file": "ad_wk02.mp3"
 },
+"ag01": {
+"bytes": 39168,
+"file": "ag01.mp3"
+},
+"ag02": {
+"bytes": 48672,
+"file": "ag02.mp3"
+},
+"an01": {
+"bytes": 36000,
+"file": "an01.mp3"
+},
+"an02": {
+"bytes": 38592,
+"file": "an02.mp3"
+},
+"ap01": {
+"bytes": 52272,
+"file": "ap01.mp3"
+},
+"ap02": {
+"bytes": 44784,
+"file": "ap02.mp3"
+},
+"ap03": {
+"bytes": 39024,
+"file": "ap03.mp3"
+},
 "bb01": {
 "bytes": 40896,
 "file": "bb01.mp3"
@@ -51,6 +79,14 @@
 "bytes": 38448,
 "file": "br03.mp3"
 },
+"br11": {
+"bytes": 36144,
+"file": "br11.mp3"
+},
+"br12": {
+"bytes": 33120,
+"file": "br12.mp3"
+},
 "ck01": {
 "bytes": 29232,
 "file": "ck01.mp3"
@@ -62,6 +98,18 @@
 "ck03": {
 "bytes": 32832,
 "file": "ck03.mp3"
+},
+"cm01": {
+"bytes": 37728,
+"file": "cm01.mp3"
+},
+"cm02": {
+"bytes": 41040,
+"file": "cm02.mp3"
+},
+"cm03": {
+"bytes": 57456,
+"file": "cm03.mp3"
 },
 "cy01": {
 "bytes": 45504,
@@ -98,6 +146,18 @@
 "dn03": {
 "bytes": 32688,
 "file": "dn03.mp3"
+},
+"dq01": {
+"bytes": 72576,
+"file": "dq01.mp3"
+},
+"dq02": {
+"bytes": 93744,
+"file": "dq02.mp3"
+},
+"dq03": {
+"bytes": 58752,
+"file": "dq03.mp3"
 },
 "dr01": {
 "bytes": 45360,
@@ -159,6 +219,18 @@
 "bytes": 46368,
 "file": "gm03.mp3"
 },
+"hd01": {
+"bytes": 32112,
+"file": "hd01.mp3"
+},
+"hd02": {
+"bytes": 48240,
+"file": "hd02.mp3"
+},
+"hd03": {
+"bytes": 29952,
+"file": "hd03.mp3"
+},
 "hk21": {
 "bytes": 34704,
 "file": "hk21.mp3"
@@ -166,6 +238,22 @@
 "hk22": {
 "bytes": 41040,
 "file": "hk22.mp3"
+},
+"hm03": {
+"bytes": 42912,
+"file": "hm03.mp3"
+},
+"hp01": {
+"bytes": 46224,
+"file": "hp01.mp3"
+},
+"hp02": {
+"bytes": 40176,
+"file": "hp02.mp3"
+},
+"hp03": {
+"bytes": 32256,
+"file": "hp03.mp3"
 },
 "in00": {
 "bytes": 23328,
@@ -223,6 +311,18 @@
 "bytes": 43920,
 "file": "m_wk02.mp3"
 },
+"mh01": {
+"bytes": 42048,
+"file": "mh01.mp3"
+},
+"mh02": {
+"bytes": 34416,
+"file": "mh02.mp3"
+},
+"mp01": {
+"bytes": 42048,
+"file": "mp01.mp3"
+},
 "ms01": {
 "bytes": 55872,
 "file": "ms01.mp3"
@@ -234,6 +334,10 @@
 "ms03": {
 "bytes": 67248,
 "file": "ms03.mp3"
+},
+"mw01": {
+"bytes": 33696,
+"file": "mw01.mp3"
 },
 "nc01": {
 "bytes": 35136,
@@ -258,6 +362,26 @@
 "nw03": {
 "bytes": 38160,
 "file": "nw03.mp3"
+},
+"on01": {
+"bytes": 35424,
+"file": "on01.mp3"
+},
+"on02": {
+"bytes": 38160,
+"file": "on02.mp3"
+},
+"on03": {
+"bytes": 37008,
+"file": "on03.mp3"
+},
+"pb01": {
+"bytes": 69696,
+"file": "pb01.mp3"
+},
+"pb02": {
+"bytes": 85392,
+"file": "pb02.mp3"
 },
 "pf01": {
 "bytes": 35280,
@@ -307,6 +431,26 @@
 "bytes": 45504,
 "file": "pt03.mp3"
 },
+"pt11": {
+"bytes": 40176,
+"file": "pt11.mp3"
+},
+"pt12": {
+"bytes": 39744,
+"file": "pt12.mp3"
+},
+"pt13": {
+"bytes": 43056,
+"file": "pt13.mp3"
+},
+"rc01": {
+"bytes": 79056,
+"file": "rc01.mp3"
+},
+"rc02": {
+"bytes": 84528,
+"file": "rc02.mp3"
+},
 "rd01": {
 "bytes": 23040,
 "file": "rd01.mp3"
@@ -318,6 +462,14 @@
 "rd03": {
 "bytes": 45216,
 "file": "rd03.mp3"
+},
+"rf01": {
+"bytes": 70128,
+"file": "rf01.mp3"
+},
+"rf02": {
+"bytes": 85392,
+"file": "rf02.mp3"
 },
 "rl01": {
 "bytes": 55152,
@@ -451,6 +603,26 @@
 "bytes": 39600,
 "file": "rp330.mp3"
 },
+"rq01": {
+"bytes": 75456,
+"file": "rq01.mp3"
+},
+"rq02": {
+"bytes": 80208,
+"file": "rq02.mp3"
+},
+"rs01": {
+"bytes": 41472,
+"file": "rs01.mp3"
+},
+"sa11": {
+"bytes": 24192,
+"file": "sa11.mp3"
+},
+"sa12": {
+"bytes": 29088,
+"file": "sa12.mp3"
+},
 "sc01": {
 "bytes": 27216,
 "file": "sc01.mp3"
@@ -475,6 +647,18 @@
 "bytes": 28656,
 "file": "sg03.mp3"
 },
+"sn01": {
+"bytes": 38016,
+"file": "sn01.mp3"
+},
+"sn02": {
+"bytes": 27936,
+"file": "sn02.mp3"
+},
+"sn03": {
+"bytes": 41760,
+"file": "sn03.mp3"
+},
 "so01": {
 "bytes": 29808,
 "file": "so01.mp3"
@@ -498,6 +682,18 @@
 "st03": {
 "bytes": 33984,
 "file": "st03.mp3"
+},
+"tc21": {
+"bytes": 38160,
+"file": "tc21.mp3"
+},
+"tc22": {
+"bytes": 49680,
+"file": "tc22.mp3"
+},
+"tc23": {
+"bytes": 63936,
+"file": "tc23.mp3"
 },
 "tn01": {
 "bytes": 23760,
@@ -1014,6 +1210,10 @@
 "vo03": {
 "bytes": 41184,
 "file": "vo03.mp3"
+},
+"wf01": {
+"bytes": 34272,
+"file": "wf01.mp3"
 },
 "wk01": {
 "bytes": 34992,
