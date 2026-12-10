@@ -146,6 +146,14 @@
     recTick: null,
     recog: null,
     recogText: '',
+    /* STT(안드로이드 크롬) 세션 끊김 대응 상태 */
+    lastInterim: '',      /* 아직 확정되지 않은 중간 인식문 — onend에서 병합 */
+    lastFinalAt: 0,       /* 직전 확정 결과 시각 — 짧은 호흡 판단 */
+    sttAutoPeriod: false, /* 앞 텍스트 끝 마침표가 자동으로 붙은 것인지 */
+    sttConf: [],          /* 문항별 인식 명료도(confidence) 수집 */
+    sttUsed: false,       /* 이번 문항에서 음성인식이 실제로 글자를 만들었는지 */
+    recogSessionGotResult: false,
+    recogBackoff: 0,
     manualEdit: false,
     result: null,
     /* 긴 침묵 감지 상태 (문항마다 초기화) */
@@ -729,6 +737,12 @@
     resetPause();
     S.manualEdit = false;
     S.recogText = '';
+    S.lastInterim = '';
+    S.lastFinalAt = 0;
+    S.sttAutoPeriod = false;
+    S.sttConf = [];
+    S.sttUsed = false;
+    S.recogBackoff = 0;
     S.replayUsed = 0;
     S.replayLeft = (S.optReplay && S.mode === 'exam') ? 1 : 99;
     S.heardOnce = false;
@@ -1176,6 +1190,201 @@
     P.started = true;
   }
 
+  /* ---------------- STT 문장 정리 · 병합 (안드로이드 크롬 끊김 대응) --------------
+     안드로이드 크롬은 잠깐 정적이거나 30~60초가 지나면 onend로 세션을 끊는다.
+     이때 ① 확정 전 interim이 통째로 사라지고 ② 재연결이 늦으면 첫 단어가 잘린다.
+     아래 함수들은 확정 전 말을 건져 병합하고(dedupe), 문장이 이어지는 자리에
+     마침표를 찍지 않아 "When I went to the." / "park with my friends." 같은 토막을 막는다. */
+
+  /* 접속사·전치사·관사·조동사·소유격으로 끝나면 문장이 아직 이어진다 */
+  const STT_OPEN_TAIL = /(?:^|\s)(and|but|or|nor|so|because|since|as|if|when|while|although|though|that|which|who|whom|whose|where|before|after|until|unless|to|in|on|at|with|for|of|from|by|about|into|onto|over|under|between|through|during|without|like|than|the|a|an|my|your|his|her|its|our|their|this|these|those|some|any|every|each|is|am|are|was|were|be|been|being|have|has|had|do|does|did|can|could|will|would|shall|should|may|might|must)$/i;
+
+  function sttTokens(t) {
+    const s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    return s ? s.split(' ') : [];
+  }
+  function sttKey(w) {
+    return String(w == null ? '' : w).toLowerCase().replace(/[^a-z0-9']/g, '');
+  }
+
+  /* 자주 나오는 오인식·구어체 정리 — 채점과 표시를 깔끔하게 */
+  function normalizeStt(txt) {
+    let t = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    /* OPIc — "o pick / oh pick / opik / o.p.i.c." 류 오인식 ("pick up" 같은 진짜 표현은 건드리지 않는다) */
+    t = t.replace(/\b(?:opic|opik|ohpic|ohpik|o\.?p\.?i\.?c)\b/gi, 'OPIc');
+    t = t.replace(/\b(?:o|oh)\s+pick\b(?!\s*(?:up|it|out|me|them|one|us|him|her|the|a)\b)/gi, 'OPIc');
+    t = t.replace(/\ba\s+pick\b(?=\s*(?:test|exam|score|question|questions|practice|study|level|grade|speaking|class|book|app)\b)/gi, 'OPIc');
+    /* 구어체 → 표준 표기 (채점 어휘 인식이 안정된다) */
+    t = t.replace(/\bwanna\b/gi, 'want to')
+         .replace(/\bgonna\b/gi, 'going to')
+         .replace(/\bgotta\b/gi, 'got to')
+         .replace(/\bkinda\b/gi, 'kind of')
+         .replace(/\bsorta\b/gi, 'sort of')
+         .replace(/\bcuz\b/gi, 'because')
+         .replace(/\blemme\b/gi, 'let me')
+         .replace(/\bgimme\b/gi, 'give me');
+    /* 같은 단어가 바로 반복되는 인식 오류 — "I I went to to the" */
+    t = t.replace(/\b([A-Za-z']+)(?:\s+\1\b)+/gi, '$1');
+    /* 소문자 i 는 대명사 I 로 */
+    t = t.replace(/(^|[.!?…]\s+|\s)i(?=\s|'|$)/g, (m, p) => p + 'I');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  /* 앞 텍스트와 겹치는 단어·접두사 제거 (재시작 뒤 같은 구간을 다시 보내는 경우가 많다) */
+  function dedupeStt(prev, add) {
+    const pw = sttTokens(prev), aw = sttTokens(add);
+    if (!pw.length || !aw.length) return { prev: String(prev || ''), add: String(add || '') };
+    const max = Math.min(pw.length, aw.length);
+    let k = 0;
+    for (let n = max; n >= 1; n--) {
+      let ok = true;
+      for (let i = 0; i < n; i++) {
+        if (sttKey(pw[pw.length - n + i]) !== sttKey(aw[i])) { ok = false; break; }
+      }
+      if (ok) { k = n; break; }
+    }
+    if (k) return { prev: pw.join(' '), add: aw.slice(k).join(' ') };
+    /* 마지막 단어가 잘려 내려온 경우: "the par" + "park with my friends" */
+    const lastW = sttKey(pw[pw.length - 1]);
+    const firstW = sttKey(aw[0]);
+    if (lastW && firstW && firstW.length > lastW.length && firstW.indexOf(lastW) === 0) {
+      return { prev: pw.slice(0, -1).concat([aw[0]]).join(' '), add: aw.slice(1).join(' ') };
+    }
+    return { prev: pw.join(' '), add: aw.join(' ') };
+  }
+
+  /* 마지막 마침표 뒤에 이어진 단어 수 — 한 문장이 지나치게 길어지지 않게 */
+  function wordsSinceDot(s) {
+    const t = String(s || '').replace(/[.!?…]+$/, '');
+    const i = Math.max(t.lastIndexOf('.'), t.lastIndexOf('?'), t.lastIndexOf('!'));
+    return wordsIn(i === -1 ? t : t.slice(i + 1));
+  }
+
+  /* 확정 조각을 앞 텍스트에 붙인다.
+     meta.gapMs   — 직전 확정과의 간격 (1.2초 미만이면 한 호흡으로 본다)
+     meta.prevAuto — 앞 텍스트 끝 마침표가 자동으로 붙은 것인지 */
+  function appendStt(prev, add, meta) {
+    meta = meta || {};
+    const p0 = String(prev == null ? '' : prev).replace(/\s+/g, ' ').trim();
+    let a = normalizeStt(add);
+    if (!a) return { text: p0, auto: !!meta.prevAuto };
+    const d = dedupeStt(p0, a);
+    const p = d.prev; a = d.add;
+    if (!a) return { text: p, auto: !!meta.prevAuto };
+    let joined;
+    if (!p) {
+      joined = a;
+    } else if (meta.prevAuto !== false && /\.$/.test(p) && /^[a-z]/.test(a) &&
+               meta.gapMs != null && meta.gapMs < 1200 &&
+               wordsSinceDot(p) + wordsIn(a) <= 24) {
+      /* 짧은 호흡으로 소문자가 이어지면 자동 마침표를 지우고 그대로 잇는다
+         (단, 한 문장이 24단어를 넘으면 끊어 문장 수가 사라지지 않게) */
+      joined = p.replace(/\.$/, '') + ' ' + a;
+    } else {
+      joined = p + ' ' + (/[.!?…]$/.test(p) && /^[a-z]/.test(a) ? a.charAt(0).toUpperCase() + a.slice(1) : a);
+    }
+    /* 마침표는 조각이 아니라 지금까지 이어진 문장 전체를 보고 판단한다
+       (3단어 조각이 앞 문장을 끊어 버리지 않게) */
+    const text = punctuateStt(joined);
+    const auto = /[.!?…]$/.test(text) && !/[.!?…]$/.test(joined);
+    return { text: text, auto: auto };
+  }
+
+  /* onend에서 확정 전 interim을 건져 병합한다.
+     · 5단어 이상이면 병합 후보
+     · 5단어 미만이면 앞 텍스트와 겹치지 않는 새 말일 때만 병합 */
+  function mergeInterimStt(prev, interim) {
+    const base = String(prev == null ? '' : prev).replace(/\s+/g, ' ').trim();
+    const it = normalizeStt(interim);
+    if (!it) return { text: base, merged: false, auto: false };
+    const d = dedupeStt(base, it);
+    const rest = sttTokens(d.add);
+    const heard = sttTokens(it).length;
+    if (!rest.length) return { text: base, merged: false, auto: false };
+    if (heard < 5 && rest.length < heard) return { text: base, merged: false, auto: false };
+    const out = appendStt(d.prev, d.add, { gapMs: null });
+    return { text: out.text, merged: out.text !== base, auto: out.auto };
+  }
+
+  /* 문항 핵심 어휘 — 대안(alternative) 선택에 쓴다 */
+  const STT_STOP = ['about', 'there', 'their', 'which', 'would', 'could', 'should', 'these', 'those', 'where', 'what', 'when', 'have', 'this', 'that', 'with', 'from', 'your', 'tell', 'describe', 'please', 'compare', 'some', 'most', 'they', 'them', 'than', 'then', 'also', 'just', 'like', 'make', 'question', 'questions', 'think', 'thing', 'things', 'opinion', 'experience', 'talk', 'give'];
+
+  function questionKeywords(q) {
+    const out = [];
+    const push = s => {
+      String(s == null ? '' : s).toLowerCase().replace(/[^a-z' ]+/g, ' ').split(/\s+/).forEach(w => {
+        if (w.length >= 4 && STT_STOP.indexOf(w) === -1 && out.indexOf(w) === -1) out.push(w);
+      });
+    };
+    if (!q) return out;
+    (q.voc || []).forEach(push);
+    if (q.topic) push(q.topic);
+    push(q.q || '');
+    (q.body || []).forEach(push);
+    return out;
+  }
+
+  function sttKeywordScore(text, kws) {
+    const low = ' ' + String(text || '').toLowerCase() + ' ';
+    let n = 0;
+    kws.forEach(k => { if (k.length >= 4 && low.indexOf(k) !== -1) n++; });
+    return n;
+  }
+
+  /* 문법적으로 자연스러운 대안에 주는 소폭 가산 — 반복·잡음·토막 감점 */
+  const STT_FUNC = ['a', 'an', 'the', 'is', 'am', 'are', 'was', 'were', 'be', 'do', 'does', 'did', 'to', 'in', 'on', 'at', 'of', 'for', 'with', 'and', 'but', 'so', 'because', 'i', 'you', 'we', 'they', 'he', 'she', 'it', 'my', 'your', 'his', 'her', 'our', 'their', 'that', 'this', 'have', 'has', 'had', 'not', 'very', 'really'];
+
+  function sttNaturalScore(text) {
+    const w = sttTokens(text);
+    if (!w.length) return 0;
+    let s = 0;
+    const low = String(text).toLowerCase();
+    const fn = w.filter(x => STT_FUNC.indexOf(sttKey(x)) !== -1).length / w.length;
+    if (fn >= 0.2 && fn <= 0.55) s += 2;
+    if (/(^|\s)(uh|um|er|ah)(\s|$)/.test(low)) s -= 2;
+    for (let i = 1; i < w.length; i++) if (sttKey(w[i]) && sttKey(w[i]) === sttKey(w[i - 1])) { s -= 2; break; }
+    return s;
+  }
+
+  /* isFinal 결과의 maxAlternatives 대안 중에서 문항 어휘·문법에 맞는 것을 고른다.
+     (1순위 confidence가 압도적으로 높고 키워드 우위도 없으면 1순위를 그대로 둔다) */
+  function pickBestAlternative(res, q) {
+    const list = [];
+    const n = Math.min((res && res.length) || 0, 8);
+    for (let j = 0; j < n; j++) {
+      const a = res[j];
+      const text = normalizeStt(a && a.transcript);
+      if (!text) continue;
+      list.push({ i: j, text: text, conf: (a && typeof a.confidence === 'number') ? a.confidence : 0 });
+    }
+    if (!list.length) return { text: '', confidence: 0, index: 0 };
+    if (list.length === 1) return { text: list[0].text, confidence: list[0].conf, index: list[0].i };
+    const kws = questionKeywords(q);
+    let best = list[0], bestScore = -1e9;
+    list.forEach(c => {
+      let s = c.conf * 100 + sttKeywordScore(c.text, kws) * 10 + sttNaturalScore(c.text) * 2;
+      if (c.i === 0) s += 3;   /* 1순위 후보에 약한 가산 — 어휘가 맞는 대안은 뒤집힐 수 있다 */
+      c.score = s;
+      if (s > bestScore) { bestScore = s; best = c; }
+    });
+    if (best.i !== 0) {
+      const first = list[0];
+      const kwBest = sttKeywordScore(best.text, kws), kwFirst = sttKeywordScore(first.text, kws);
+      if (first.conf - best.conf > 0.15 && kwBest <= kwFirst) {
+        return { text: first.text, confidence: first.conf, index: 0 };
+      }
+    }
+    return { text: best.text, confidence: best.conf, index: best.i };
+  }
+
+  /* 문항별 인식 명료도 요약 — 텍스트로만 입력했으면 null (표시 생략) */
+  function sttSummary() {
+    if (!S.sttUsed || !S.sttConf.length) return null;
+    const avg = S.sttConf.reduce((a, b) => a + b, 0) / S.sttConf.length;
+    return { clarity: Math.round(avg * 100), samples: S.sttConf.length };
+  }
+
   /* ---------------- 음성인식 ---------------- */
   function startRecog() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1193,33 +1402,50 @@
       r.lang = 'en-US';
       r.continuous = true;        /* Android Chrome은 무시하고 끊기므로 onend에서 재시작 */
       r.interimResults = true;
-      r.maxAlternatives = 1;
+      r.maxAlternatives = 5;      /* 발음이 뭉개질 때 문항 어휘에 맞는 대안을 고르기 위해 */
+      S.recogSessionGotResult = false;
 
       r.onstart = () => {
         S.recogRestarts = 0;
         S.recogActive = true;
         S.recogErr = '';
+        S.recogSessionGotResult = false;
         if (S.recWanted) setMicNote('🎤 듣는 중입니다. 영어로 말하면 답변이 자동으로 채워집니다.', 'on');
       };
       r.onresult = (ev) => {
+        if (token !== S.recToken) return;   /* 문항이 바뀐 뒤 도착한 이전 세션 결과는 버린다 */
         S.recogRestarts = 0;
+        S.recogBackoff = 0;
+        S.recogSessionGotResult = true;
+        const now = Date.now();
+        const q = S.questions[S.idx];
         let finalTxt = '', interimTxt = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const res = ev.results[i];
-          if (res.isFinal) finalTxt += punctuateStt(res[0].transcript) + ' ';
-          else interimTxt += res[0].transcript;
+          if (res.isFinal) {
+            const pick = pickBestAlternative(res, q);
+            if (!pick.text) continue;
+            finalTxt = finalTxt ? finalTxt + ' ' + pick.text : pick.text;
+            S.sttUsed = true;
+            /* 인식 명료도(0~1) — 문항별 평균을 결과 화면에 보여 준다 */
+            if (pick.confidence > 0) S.sttConf.push(pick.confidence);
+          } else {
+            const it = res[0] ? res[0].transcript : '';
+            if (it) interimTxt = interimTxt ? interimTxt + ' ' + it : it;
+          }
         }
         noteResultGap();
         if (finalTxt) {
-          const prev = S.recogText || '';
-          let add = finalTxt.trim();
-          /* 앞 문장이 끝난 뒤 새 확정 구간이 소문자로 시작하면 문장 첫 글자를 대문자로 */
-          if (/[.!?…]$/.test(prev) && /^[a-z]/.test(add)) add = add.charAt(0).toUpperCase() + add.slice(1);
-          S.recogText = (prev + ' ' + add).replace(/\s+/g, ' ').trim();
+          const gap = S.lastFinalAt ? now - S.lastFinalAt : null;
+          const out = appendStt(S.recogText, finalTxt, { gapMs: gap, prevAuto: S.sttAutoPeriod });
+          S.recogText = out.text;
+          S.sttAutoPeriod = out.auto;
+          S.lastFinalAt = now;
         }
+        S.lastInterim = normalizeStt(interimTxt);
         const box = $('#answerBox');
         if (!S.manualEdit) {
-          box.value = (S.recogText + (interimTxt ? ' ' + interimTxt : '')).trim();
+          box.value = (S.recogText + (S.lastInterim ? ' ' + S.lastInterim : '')).trim();
           box.scrollTop = box.scrollHeight;
         }
         updateWordCount();
@@ -1258,14 +1484,39 @@
       r.onend = () => {
         if (S.recog === r) S.recog = null;
         S.recogActive = false;
+        /* 세션이 끊기기 직전까지 듣던 interim을 버리지 않고 병합한다 */
+        if (token === S.recToken && S.lastInterim) {
+          const m = mergeInterimStt(S.recogText, S.lastInterim);
+          if (m.merged) {
+            S.recogText = m.text;
+            S.sttUsed = true;
+            S.sttAutoPeriod = !!m.auto;
+            S.lastFinalAt = Date.now();
+            if (!S.manualEdit) {
+              const box = $('#answerBox');
+              if (box) { box.value = S.recogText; box.scrollTop = box.scrollHeight; }
+              updateWordCount();
+            }
+          }
+          S.lastInterim = '';
+        }
         if (S.recWanted && token === S.recToken) {
           S.recogRestarts = (S.recogRestarts || 0) + 1;
-          if (S.recogRestarts > 80) {
+          if (S.recogRestarts > 120) {
             S.recWanted = false;
             setMicNote('음성인식이 계속 끊겨 중단했습니다. 답변을 입력하거나 버튼을 다시 눌러 주세요.', 'warn');
             return;
           }
-          const delay = Math.min(1000, 200 + S.recogRestarts * 80);
+          let delay;
+          if (S.recogSessionGotResult) {
+            /* 말이 인식된 정상 세션 — 즉시 재연결해 다음 단어가 잘리지 않게 */
+            delay = 60;
+          } else {
+            /* 실제 무음·오류 재시도만 점진 backoff */
+            S.recogBackoff = Math.min(10, (S.recogBackoff || 0) + 1);
+            delay = Math.min(1500, 150 + S.recogBackoff * 150);
+          }
+          S.recogSessionGotResult = false;
           if (S.recogTimer) clearTimeout(S.recogTimer);
           S.recogTimer = setTimeout(() => { if (S.recWanted) startRecog(); }, delay);
         }
@@ -1361,6 +1612,9 @@
     const t = String(txt == null ? '' : txt).trim();
     if (!t) return '';
     if (/[.!?…]$/.test(t)) return t;
+    /* 접속사·전치사·관사·조동사·소유격으로 끝나면 문장이 아직 이어진다 —
+       "When I went to the." / "park with my friends." 처럼 토막내지 않는다 */
+    if (STT_OPEN_TAIL.test(t)) return t;
     return wordsIn(t) >= 5 ? t + '.' : t;
   }
   function occurrences(low, markers) {
@@ -1386,6 +1640,8 @@
     const text = (ans.text || '').trim();
     const g = GRADE_MAP[S.target];
     const n = countWords(text);
+    /* 음성인식 명료도(confidence 평균) — 음성으로 답한 문항만 값이 있다 */
+    const clarity = (ans.stt && typeof ans.stt.clarity === 'number') ? ans.stt.clarity : null;
     const low = ' ' + text.toLowerCase() + ' ';
     const st = splitSents(text);
     const dur = ans.dur || 0;
@@ -1393,7 +1649,7 @@
     if (n < 3) {
       return {
         empty: true, words: n, sentences: st.length, dur: dur, wpm: 0,
-        fn: 0, ctx: 0, acc: 0, fl: 0, total: 0,
+        fn: 0, ctx: 0, acc: 0, fl: 0, total: 0, clarity: clarity,
         notes: ['답변이 거의 없습니다. 최소 3~4문장으로 말해야 채점이 가능합니다.']
       };
     }
@@ -1528,11 +1784,16 @@
     if (pauses) {
       notes.push(`녹음 중 긴 침묵 ${pauses.count}회(총 ${pauses.totalSec}초) 감지 — Well, you know 같은 필러로 이어 말하기 연습`);
     }
+    if (clarity != null) {
+      if (clarity < 70) notes.push(`음성인식 명료도 ${clarity}% — 마이크에 조금 더 천천히·또박또박 말하면 인식이 더 정확해집니다`);
+      else if (clarity < 85) notes.push(`음성인식 명료도 ${clarity}% — 대체로 잘 인식되었습니다. 긴 문장은 짧게 끊어 말하면 더 정확합니다`);
+      else notes.push(`음성인식 명료도 ${clarity}% — 발음이 또렷하게 인식되었습니다`);
+    }
 
     return {
       empty: false, words: n, sentences: st.length, dur: dur, wpm: wpm,
       fn: Math.round(fnScore), ctx: Math.round(ctx), acc: Math.round(acc), fl: Math.round(fl),
-      total: total, notes: notes, vocHits: vocHits, pauses: pauses
+      total: total, notes: notes, vocHits: vocHits, pauses: pauses, clarity: clarity
     };
   }
 
@@ -1794,6 +2055,13 @@
         gaps.push(`<li>답변하지 않은 문항이 ${unanswered}개 있습니다. 집중 연습은 답변한 ${R.answered}문항만으로 평균을 냅니다. (미응답 문항 제외)</li>`);
       }
     }
+    const clarityRows = R.rows.filter(r => r.an.clarity != null);
+    if (clarityRows.length) {
+      const ca = Math.round(clarityRows.reduce((s, r) => s + r.an.clarity, 0) / clarityRows.length);
+      if (ca < 78) {
+        gaps.push(`<li>음성인식 명료도 평균 ${ca}% — 말한 문장이 인식기에 또렷하게 들어가지 않았습니다. 마이크에 조금 더 가까이, 천천히·또박또박 말하면 채점에 쓰이는 문장이 그대로 남습니다.</li>`);
+      }
+    }
     const pauseRows = R.rows.filter(r => r.an.pauses);
     if (pauseRows.length) {
       const pc = pauseRows.reduce((s, r) => s + r.an.pauses.count, 0);
@@ -1868,6 +2136,7 @@
                <span>발화량 <b>${an.words}</b>단어</span>
                <span>문장 <b>${an.sentences}</b>개</span>
                ${an.wpm ? `<span>속도 <b>${an.wpm}</b> WPM</span>` : ''}
+               ${an.clarity != null ? `<span>음성인식 명료도 <b>${an.clarity}%</b></span>` : ''}
              </div>
              <ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem;color:#bccbe4">${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`)
         : (an.empty
@@ -1876,6 +2145,7 @@
              <span>발화량 <b>${an.words}</b>단어</span>
              <span>문장 <b>${an.sentences}</b>개</span>
              ${an.wpm ? `<span>속도 <b>${an.wpm}</b> WPM</span>` : ''}
+             ${an.clarity != null ? `<span>음성인식 명료도 <b>${an.clarity}%</b></span>` : ''}
              <span>과제 <b>${an.fn}</b></span><span>문맥 <b>${an.ctx}</b></span>
              <span>정확성 <b>${an.acc}</b></span><span>유창성 <b>${an.fl}</b></span>
            </div>
@@ -1934,7 +2204,7 @@
       lines.push('[' + (i + 1) + '] ' + r.q.q + (warm ? '  (워밍업 · 채점 미반영)' : ''));
       lines.push('(' + r.q.ko + ')');
       lines.push('내 답변: ' + (r.a.text && r.a.text.trim() ? r.a.text.trim() : '(답변 없음)'));
-      if (!r.an.empty) lines.push((warm ? '참고 진단(총점 미반영): ' : '진단: ') + r.an.words + '단어 / ' + r.an.sentences + '문장 / 과제 ' + r.an.fn + ' · 문맥 ' + r.an.ctx + ' · 정확성 ' + r.an.acc + ' · 유창성 ' + r.an.fl);
+      if (!r.an.empty) lines.push((warm ? '참고 진단(총점 미반영): ' : '진단: ') + r.an.words + '단어 / ' + r.an.sentences + '문장 / 과제 ' + r.an.fn + ' · 문맥 ' + r.an.ctx + ' · 정확성 ' + r.an.acc + ' · 유창성 ' + r.an.fl + (r.an.clarity != null ? ' / 음성인식 명료도 ' + r.an.clarity + '%' : ''));
       lines.push('모범 구조: ' + r.q.open + ' → ' + r.q.body.join(' / ') + ' → ' + r.q.close);
       lines.push('');
     });
@@ -1995,7 +2265,7 @@
     const text = ($('#answerBox').value || '').trim();
     const P = S.pause || {};
     S.answers[S.idx] = { text: text, dur: S.curDur || 0, replayUsed: S.replayUsed,
-      pauses: { count: P.count || 0, totalSec: P.totalSec || 0 } };
+      pauses: { count: P.count || 0, totalSec: P.totalSec || 0 }, stt: sttSummary() };
     return { q: q, text: text };
   }
 
@@ -2042,6 +2312,7 @@
           <span>발화량 <b>${an.words}</b>/${g.words}단어</span>
           <span>문장 <b>${an.sentences}</b>개</span>
           ${an.wpm ? `<span><b>${an.wpm}</b> WPM</span>` : ''}
+          ${an.clarity != null ? `<span>음성인식 명료도 <b>${an.clarity}%</b></span>` : ''}
           <span>과제 <b>${an.fn}</b></span><span>문맥 <b>${an.ctx}</b></span>
           <span>정확성 <b>${an.acc}</b></span><span>유창성 <b>${an.fl}</b></span>
         </div>
@@ -2067,7 +2338,7 @@
     if ($('#answerBox').value.trim() && S.questions[S.idx]) {
       const P = S.pause || {};
       S.answers[S.idx] = { text: $('#answerBox').value.trim(), dur: S.curDur || 0, replayUsed: S.replayUsed,
-        pauses: { count: P.count || 0, totalSec: P.totalSec || 0 } };
+        pauses: { count: P.count || 0, totalSec: P.totalSec || 0 }, stt: sttSummary() };
     }
     if (!S.answers.filter(Boolean).length) {
       toast('답변이 하나도 없습니다. 최소 1문항은 답변해 주세요.');
@@ -2199,6 +2470,9 @@
   window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf,
     gradeAt: gradeAt, skipRule: skipRule, abilityType: abilityType, bandOfDifficulty: bandOfDifficulty,
     splitSents: splitSents, punctuateStt: punctuateStt, wordsIn: wordsIn, resetPause: resetPause,
+    normalizeStt: normalizeStt, appendStt: appendStt, mergeInterimStt: mergeInterimStt,
+    dedupeStt: dedupeStt, pickBestAlternative: pickBestAlternative, questionKeywords: questionKeywords,
+    sttSummary: sttSummary,
     LONG_PAUSE_MS: LONG_PAUSE_MS,
     buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };
 })();

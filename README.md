@@ -7,6 +7,24 @@
 - 현재 **445문항 · 148세트 · 음성 445개**
 - 만든 곳: 테크머니 노트 — https://blog.naver.com/chemtechnote
 
+## 2026-12-10 저녁 — 안드로이드 음성인식 문장 끊김 · 발음 인식 보완
+
+사용자 제보("오픽 모의고사 칠 때 문장 끊김과 발음 인식을 좀 보완해야 할 듯")로 안드로이드 크롬 `SpeechRecognition`
+처리(`js/app.js`)를 손봤습니다. 문항·세트·음원은 그대로입니다.
+
+| 문제 | 원인 | 바꾼 것 |
+| --- | --- | --- |
+| 말한 문장이 통째로 사라짐 | `onend`로 세션이 끊길 때 아직 확정(`isFinal`)되지 않은 `interim` 결과를 버렸음 | `S.lastInterim`에 보관했다가 `onend`에서 병합. 앞 텍스트와 겹치는 단어·접두사는 빼고 붙임(`dedupeStt`) |
+| 첫 단어가 잘림 | 재시작 지연이 `200ms + 횟수×80ms`라 끊길 때마다 1초 가까이 밀렸음 | 말이 인식된 정상 세션은 **60ms**로 즉시 재연결, 실제 무음·오류 재시도만 점진 backoff |
+| "When I went to the." / "park with my friends." 처럼 토막남 | 5단어 이상이면 무조건 마침표를 찍었음 | 접속사·전치사·관사·조동사·소유격(`and, but, because, to, in, with, the, a, my, is, have, can …`)으로 끝나면 마침표를 찍지 않고, 1.2초 안에 소문자로 이어지면 자동 마침표를 지워 한 문장으로 잇는다 (한 문장이 24단어를 넘으면 끊어 문장 수가 사라지지 않게) |
+| 발음이 뭉개져 엉뚱한 단어로 인식 | `maxAlternatives = 1` | **5개 대안**을 받아, 그 문항의 `voc`·`topic`·본문 어휘가 들어간 대안을 우선 선택(`pickBestAlternative`). 1순위 confidence가 0.15 이상 앞서고 어휘 우위도 없으면 1순위 유지 |
+| 인식이 얼마나 정확했는지 알 수 없음 | `confidence`를 쓰지 않았음 | 확정 결과마다 confidence를 모아 문항별 **음성인식 명료도 XX%** 를 즉시 진단·결과 카드에 표시(텍스트로만 답한 문항은 표시 생략). 70% 미만이면 "천천히·또박또박" 팁 |
+| `o pick` / `I I went` | 오인식·구어체가 그대로 채점에 들어감 | `o pick·oh pick·opik → OPIc`, `gonna/wanna/gotta/kinda/cuz` 표준 표기, 같은 단어 연속 반복·중복 공백 정리 |
+
+검증: `LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261210_stt.py` — 안드로이드 UA에서
+`SpeechRecognition` 목(mock)으로 세션이 끊기는 상황을 재현해 **34/34 PASS** (interim 보존·60ms 재연결·중복 확정 무해·
+문장 잇기·대안 선택·명료도 표시). 기존 `tools/check_data.py`(문제 0건)·`tools/verify_20261210.py`(17/17)도 통과.
+
 ## 2026-12-10 오후 보강 — 검증 기출 50문항 · 25세트 추가
 
 같은 날 오전 보강 뒤에도 **병원·명절 음식·부동산/집 수리·약속·교통(출퇴근)·날씨 계절·기술 변화·인터넷·미용실 스타일·
@@ -79,7 +97,7 @@
 | 주제 매칭 · 콤보 표시 | 고른 항목에 맞춰 콤보를 출제하고 `콤보 2 · 2/3 · 영화 보기`처럼 위치 표시 |
 | 주제별 집중 연습 | 집·동네 / 회사·학교 / 여가 / 취미 / 운동 / 여행·출장 / 생활 돌발 / 기술·환경·교통 / 롤플레이 / 돌발·이슈 |
 | Ava 음성 | 모든 질문을 `edge-tts` **en-US-AvaMultilingualNeural**로 미리 생성한 MP3(`audio/<id>.mp3`)로 재생, 실패 시 브라우저 음성으로 폴백 |
-| 자막 ON/OFF · 마이크 녹음 · 음성인식 | 듣기만 하는 연습, 내 답변 녹음·다시 듣기, `SpeechRecognition` 받아쓰기와 텍스트 입력 폴백 |
+| 자막 ON/OFF · 마이크 녹음 · 음성인식 | 듣기만 하는 연습, 내 답변 녹음·다시 듣기, `SpeechRecognition` 받아쓰기(끊김 보완·대안 선택·명료도 표시)와 텍스트 입력 폴백 |
 | 4대 영역 채점 · 등급 진단 | 과제 수행·문맥·정확성·유창성 + NH~AL 목표 등급 진단, IL·NH 전용 피드백 |
 | 복사·저장 | 질문·답변·진단 전체를 복사하거나 `.txt`로 저장 |
 
@@ -148,7 +166,7 @@ work/q13/answers.txt  엑셀 135문항 새 답변 원본 + build13.py
 work/new/answers.txt  검증 175문항 답변 원본 + build14.py
 work/build_combos.py  콤보 세트 생성기 (수정 후 `python3 work/build_combos.py`)
 work/audit/           문항별 출처 · 세트 정의 기록 (sources.json · gap_sources.json · sets.json …)
-tools/                check_data · audit_sources · make_audio · prune_audio · verify_20261210
+tools/                check_data · audit_sources · make_audio · prune_audio · verify_20261210 · verify_20261210_stt
 ```
 
 ## 검증
@@ -159,6 +177,7 @@ python3 tools/audit_sources.py     # 출처 기록 없는 문항 0건 확인 (�
 python3 tools/prune_audio.py --dry-run
 python3 -m http.server 8080 &      # 로컬 확인 (BASE 생략 시 라이브)
 LD_LIBRARY_PATH=/workspace/.libs BASE=http://localhost:8080/ python3 tools/verify_20261210.py
+LD_LIBRARY_PATH=/workspace/.libs python3 tools/verify_20261210_stt.py   # 음성인식 끊김·발음 보완 (서버 내장)
 ```
 
 `verify_20261210.py` 가 확인하는 것: 문항·세트 수(445·148)와 보강 50문항 로드·음원 응답, `exam` 속성·‘기출’ 배지 부재, 세트 문항 정합성,
