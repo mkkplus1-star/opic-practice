@@ -4,8 +4,23 @@
 모든 채점이 로컬에서 이루어집니다.
 
 - 라이브: https://mkkplus1-star.github.io/opic-practice/
-- 현재 **446문항 · 149세트 · 음성 446개**
+- 현재 **449문항 · 150세트 · 음성 449개**
 - 만든 곳: 테크머니 노트 — https://blog.naver.com/chemtechnote
+
+## 2026-12-12 — 기술(Technology) 돌발 기출 콤보 3문항 추가
+
+사용자 지시("오픽에 테크놀로지 관련 문제 나오던데 기출문제 찾아서 반영해줘")로 기술 돌발 콤보 한 세트를 넣었습니다.
+
+- 새 문항 `tc31`·`tc32`·`tc33` (`js/questions-17.js`) — 사람들이 쓰는 기술(묘사) → 기술 하나에 대한 기억과 10년 변화(비교)
+  → 기기 고장 경험(문제·업무 영향·해결). 세 발문의 영어 문장과 한국어 해석은
+  <https://m.blog.naver.com/sampi52/222876281289>(OPIc Master 윤석환, 2022-09-16, 「기술 Technology 기출문제」)에
+  실린 그대로이고, 모범 답안은 저장소 형식으로 새로 썼습니다(블로그 답변 스크립트는 쓰지 않음).
+- 새 세트 `x6d_tech` (`js/combos.js`) — 돌발 콤보 3문항.
+- 중복 확인 — 기존 기술 문항 47개(`x5tc*`·`tc2*`·`v07*`·`on0*`)와 세트(`x5d_tech`·`dr_tech120`·`dr_tech2`·`x5d_appliance`)를
+  먼저 훑어, 같은 발문이 없는 1·3·4번 유형만 골랐습니다.
+- 음성: `python3 tools/make_audio.py --only tc31,tc32,tc33` → `audio/tc31.mp3`·`tc32.mp3`·`tc33.mp3`.
+- 출처: `work/audit/b_sources.json`(tc31~tc33) · `work/audit/sets.json`(x6d_tech).
+- 검증: `tools/check_data.py` 문제 0건 · 449문항/150세트, `tools/audit_sources.py` 출처 449/449.
 
 ## 2026-12-12 — 실제 시험에 나온 해외여행 롤플레이 3문항 세트 반영
 

@@ -224,7 +224,10 @@ const COMBO_SETS = {
     { id: 'dr_restaurant2', label: '식당 · 동네 맛집과 최근 방문', items: ['x5fd08', 'rs01', 'x5fd07'], topics: ['restaurant', 'food'] },
     { id: 'dr_phone', label: '휴대폰 · 통화 습관과 변화', items: ['v075', 'v076', 'v077'], topics: ['phone'] },
     { id: 'dr_bar', label: '술집 · 바텐더와 첫 방문', items: ['br11', 'br12', 'br02'], topics: ['bar'] },
-    { id: 'dr_concert2', label: '공연 · 라이브와 예매 취소', items: ['x5mu04', 'x5mu08', 'x5mu09'], topics: ['concert', 'performance'] }
+    { id: 'dr_concert2', label: '공연 · 라이브와 예매 취소', items: ['x5mu04', 'x5mu08', 'x5mu09'], topics: ['concert', 'performance'] },
+    /* 2026-12-12 — 기술 돌발 기출 콤보 (사람들이 쓰는 기술 → 기술 하나의 10년 변화 → 기기 고장 경험).
+       세 문항 모두 https://m.blog.naver.com/sampi52/222876281289 의 영어 발문 그대로. */
+    { id: 'x6d_tech', label: '기술 · 쓰는 기술과 10년 변화', items: ['tc31', 'tc32', 'tc33'], topics: ['tech', 'internet'] }
   ],
 
   /* 롤플레이 (11~13번) */

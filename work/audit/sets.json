@@ -1537,5 +1537,19 @@
    "trip_overseas",
    "travel"
   ]
+ },
+ "x6d_tech": {
+  "items": [
+   "tc31",
+   "tc32",
+   "tc33"
+  ],
+  "kind": "drop",
+  "label": "기술 · 쓰는 기술과 10년 변화",
+  "note": "2026-12-12 추가. 세 문항 발문은 https://m.blog.naver.com/sampi52/222876281289 에 실린 기술 돌발 1·3·4번 유형 영어 문장 그대로.",
+  "topics": [
+   "tech",
+   "internet"
+  ]
  }
 }
