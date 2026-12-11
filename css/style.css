@@ -359,3 +359,27 @@ a:hover{text-decoration:underline}
 /* hidden 속성이 display 규칙에 덮이지 않도록 */
 .switch[hidden],.opt-note[hidden],.timer-cap[hidden]{display:none}
 
+
+/* ---------- 문법 점검 (시제 · 관사 · 단수/복수) ---------- */
+.gram-total{color:var(--red)}
+.gram-total.ok{color:var(--green)}
+.gram-note{display:block;margin-top:4px;color:var(--muted-2);font-size:.74rem}
+.gram-row{border:1px solid var(--line);background:#0d1728;border-radius:10px;padding:10px 12px;margin-top:10px}
+.gram-q{font-size:.82rem;color:#d6e3f8;display:flex;gap:8px;align-items:baseline}
+.gram-q .num{flex:none;width:22px;height:22px;border-radius:7px;background:#182741;color:var(--gold);display:grid;place-items:center;font-size:.72rem;font-weight:800}
+.gram-block{margin-top:8px;border:1px solid rgba(102,217,161,.24);background:rgba(102,217,161,.05);border-radius:9px;padding:9px 12px}
+.gram-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:#bfe9d3}
+.gram-tags{display:flex;gap:6px;flex-wrap:wrap}
+.gram-tag{font-style:normal;font-size:.7rem;color:#bcd2ee;background:#16233c;border:1px solid var(--line-2);border-radius:6px;padding:2px 7px}
+.gram-tag.is-pts{color:#ffc9c0;border-color:rgba(255,123,123,.35);background:rgba(255,123,123,.08)}
+.gram-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.gram-item{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.79rem;line-height:1.5}
+.gram-badge{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:1px 7px;border:1px solid;white-space:nowrap}
+.gram-tense .gram-badge{color:#ffd97a;border-color:rgba(245,196,81,.45);background:rgba(245,196,81,.1)}
+.gram-article .gram-badge{color:#9fc3ff;border-color:rgba(110,168,254,.45);background:rgba(110,168,254,.1)}
+.gram-plural .gram-badge{color:#8fe3bd;border-color:rgba(102,217,161,.45);background:rgba(102,217,161,.1)}
+.gram-wrong{color:#ffb3a7;text-decoration:line-through;text-decoration-color:rgba(255,123,123,.55)}
+.gram-arrow{color:var(--muted-2);font-size:.72rem}
+.gram-right{color:#a8f0cd;font-weight:700}
+.gram-why{flex:1 1 100%;color:#a9bcd8;font-size:.75rem}
+@media (max-width:520px){.gram-item{font-size:.76rem}.gram-why{font-size:.72rem}}

@@ -1649,7 +1649,7 @@
     if (n < 3) {
       return {
         empty: true, words: n, sentences: st.length, dur: dur, wpm: 0,
-        fn: 0, ctx: 0, acc: 0, fl: 0, total: 0, clarity: clarity,
+        fn: 0, ctx: 0, acc: 0, fl: 0, total: 0, clarity: clarity, grammar: null,
         notes: ['답변이 거의 없습니다. 최소 3~4문장으로 말해야 채점이 가능합니다.']
       };
     }
@@ -1751,6 +1751,10 @@
     if (pauses) fl -= Math.min(12, pauses.count === 1 ? 2 : 2 + 4 * (pauses.count - 1));
     fl = clamp(fl, 0, 100);
 
+    /* ---- 3-b) 문법 점검(시제·관사·단수/복수) — 정확성에만 소폭 반영 ---- */
+    const gram = (typeof OPIC_GRAMMAR !== 'undefined' && OPIC_GRAMMAR) ? OPIC_GRAMMAR.check(text, q) : null;
+    if (gram && gram.penalty) acc = clamp(acc - gram.penalty, 0, 100);
+
     const total = Math.round(fnScore * 0.30 + ctx * 0.25 + acc * 0.20 + fl * 0.25);
 
     /* ---- 진단 문구 ---- */
@@ -1789,11 +1793,13 @@
       else if (clarity < 85) notes.push(`음성인식 명료도 ${clarity}% — 대체로 잘 인식되었습니다. 긴 문장은 짧게 끊어 말하면 더 정확합니다`);
       else notes.push(`음성인식 명료도 ${clarity}% — 발음이 또렷하게 인식되었습니다`);
     }
+    if (gram && gram.counts.total) gram.notes.forEach(x => notes.push(x));
 
     return {
       empty: false, words: n, sentences: st.length, dur: dur, wpm: wpm,
       fn: Math.round(fnScore), ctx: Math.round(ctx), acc: Math.round(acc), fl: Math.round(fl),
-      total: total, notes: notes, vocHits: vocHits, pauses: pauses, clarity: clarity
+      total: total, notes: notes, vocHits: vocHits, pauses: pauses, clarity: clarity,
+      grammar: gram
     };
   }
 
@@ -2070,6 +2076,8 @@
     }
     $('#gapList').innerHTML = gaps.join('');
 
+    renderGrammarPanel(R);
+
     /* 보완 포인트 */
     const tips = [];
     const lowest = DOMAINS.slice().sort((a, b) => R.auto[a.key] - R.auto[b.key])[0];
@@ -2161,6 +2169,7 @@
           <h4>내 답변</h4>
           ${answerHtml}
           ${scores}
+          ${gramBlockHtml(an)}
           <h4>모범 답변 구조</h4>
           ${struct}
           <h4>등급별 핵심 표현</h4>
@@ -2188,6 +2197,70 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  /* ==========================================================
+     문법 점검(시제·관사·단수/복수) 표시
+     ========================================================== */
+  const GRAM_LABEL = { tense: '시제', article: '관사', plural: '단수/복수' };
+
+  function gramItemHtml(f) {
+    return `<li class="gram-item gram-${f.type}">
+      <span class="gram-badge">${GRAM_LABEL[f.type] || f.type}</span>
+      <span class="gram-wrong">${escapeHtml(f.quote)}</span>
+      <span class="gram-arrow" aria-hidden="true">→</span>
+      <span class="gram-right">${escapeHtml(f.fix)}</span>
+      <span class="gram-why">${escapeHtml(f.msg)}</span>
+    </li>`;
+  }
+
+  /* 문항별 카드·즉시 진단에 들어가는 요약 블록 */
+  function gramBlockHtml(an) {
+    const g = an && an.grammar;
+    if (!g || !g.findings.length) return '';
+    const c = g.counts;
+    return `<div class="gram-block">
+      <div class="gram-head"><b>문법 점검</b>
+        <span class="gram-tags">
+          ${c.tense ? `<i class="gram-tag">시제 ${c.tense}</i>` : ''}
+          ${c.article ? `<i class="gram-tag">관사 ${c.article}</i>` : ''}
+          ${c.plural ? `<i class="gram-tag">단수/복수 ${c.plural}</i>` : ''}
+          ${g.penalty ? `<i class="gram-tag is-pts">정확성 −${g.penalty}</i>` : ''}
+        </span>
+      </div>
+      <ul class="gram-list">${g.findings.map(gramItemHtml).join('')}</ul>
+    </div>`;
+  }
+
+  /* 결과 화면의 문법 패널 */
+  function renderGrammarPanel(R) {
+    const box = $('#grammarPanel');
+    if (!box) return;
+    const totals = { tense: 0, article: 0, plural: 0 };
+    const rows = [];
+    R.rows.forEach((r, i) => {
+      const g = r.an && r.an.grammar;
+      if (!g) return;
+      totals.tense += g.counts.tense;
+      totals.article += g.counts.article;
+      totals.plural += g.counts.plural;
+      if (g.findings.length) rows.push({ no: i + 1, q: r.q, g: g, warm: isWarmup(r.q) });
+    });
+    const total = totals.tense + totals.article + totals.plural;
+    const sum = $('#grammarSummary');
+    if (sum) {
+      sum.innerHTML = total
+        ? `<b class="gram-total">${total}건</b> — 시제 <b>${totals.tense}</b> · 관사 <b>${totals.article}</b> · 단수/복수 <b>${totals.plural}</b>. 정확성·시제 점수에 반영했습니다(문항당 최대 12점).
+           <span class="gram-note">발음이 아니라 받아쓰인 문장 기준입니다 — 음성인식이 단어를 놓쳤다면 실제 발화와 다를 수 있습니다.</span>`
+        : '<b class="gram-total ok">탐지된 문법 오류가 없습니다</b> — 이 답변에서는 시제·관사·단수/복수가 문제 문항 맥락과 맞았습니다.';
+    }
+    const list = $('#grammarList');
+    if (!list) return;
+    list.innerHTML = rows.length ? rows.map(r => `
+      <div class="gram-row">
+        <div class="gram-q"><span class="num">${r.no}</span>${r.warm ? '🔥 워밍업 · ' : ''}${escapeHtml(r.q.q)}</div>
+        <ul class="gram-list">${r.g.findings.map(gramItemHtml).join('')}</ul>
+      </div>`).join('') : '';
+  }
+
   /* ---------------- 결과 액션 ---------------- */
   function buildCopyText() {
     const R = S.result || computeResult();
@@ -2198,6 +2271,12 @@
       ? '채점 기준: 답변한 ' + R.answered + '/' + R.gradedTotal + '문항 총체 평가 · 스킵 ' + R.unanswered + '문항(감점 ' + ((R.rule && R.rule.penalty) || 0) + '점' + ((R.rule && R.rule.ceiling < 100) ? ' · 등급 상한 ' + gradeAt(R.rule.ceiling) : '') + ')'
       : '채점 기준: 답변한 ' + R.answered + '문항 기준 평균(미응답 문항 제외)');
     lines.push('4대 영역 — 과제 수행 ' + R.auto.fn + ' / 문맥·내용 ' + R.auto.ctx + ' / 정확성·시제 ' + R.auto.acc + ' / 유창성·발화량 ' + R.auto.fl);
+    const gT = R.rows.reduce((s, r) => s + ((r.an.grammar && r.an.grammar.counts.tense) || 0), 0);
+    const gA = R.rows.reduce((s, r) => s + ((r.an.grammar && r.an.grammar.counts.article) || 0), 0);
+    const gP = R.rows.reduce((s, r) => s + ((r.an.grammar && r.an.grammar.counts.plural) || 0), 0);
+    lines.push(gT + gA + gP
+      ? '문법 점검 — 시제 ' + gT + ' · 관사 ' + gA + ' · 단수/복수 ' + gP + '건 (정확성에 반영)'
+      : '문법 점검 — 탐지된 시제·관사·단수/복수 오류 없음');
     lines.push('');
     R.rows.forEach((r, i) => {
       const warm = isWarmup(r.q);
@@ -2205,6 +2284,11 @@
       lines.push('(' + r.q.ko + ')');
       lines.push('내 답변: ' + (r.a.text && r.a.text.trim() ? r.a.text.trim() : '(답변 없음)'));
       if (!r.an.empty) lines.push((warm ? '참고 진단(총점 미반영): ' : '진단: ') + r.an.words + '단어 / ' + r.an.sentences + '문장 / 과제 ' + r.an.fn + ' · 문맥 ' + r.an.ctx + ' · 정확성 ' + r.an.acc + ' · 유창성 ' + r.an.fl + (r.an.clarity != null ? ' / 음성인식 명료도 ' + r.an.clarity + '%' : ''));
+      if (r.an.grammar && r.an.grammar.findings.length) {
+        r.an.grammar.findings.forEach(f => {
+          lines.push(' · [' + (GRAM_LABEL[f.type] || f.type) + '] ' + f.quote + ' → ' + f.fix + '  (' + f.msg + ')');
+        });
+      }
       lines.push('모범 구조: ' + r.q.open + ' → ' + r.q.body.join(' / ') + ' → ' + r.q.close);
       lines.push('');
     });
@@ -2316,7 +2400,8 @@
           <span>과제 <b>${an.fn}</b></span><span>문맥 <b>${an.ctx}</b></span>
           <span>정확성 <b>${an.acc}</b></span><span>유창성 <b>${an.fl}</b></span>
         </div>
-        <ul>${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`}
+        <ul>${an.notes.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        ${gramBlockHtml(an)}`}
       <p style="margin-top:12px"><b>모범 구조</b><br>${struct}</p>
       <p style="margin-top:8px"><b>등급 표현</b> · IL: ${escapeHtml(q.il || IL_LIB[q.cat + '|' + q.fn] || CAT_IL[q.cat] || '')} / IM: ${escapeHtml(q.im)} / IH: ${escapeHtml(q.ih)}</p>
       <p style="margin-top:8px;color:#e9b9ae"><b>피해야 할 실수</b> · ${q.mis.map(escapeHtml).join(' · ')}</p>
@@ -2469,6 +2554,8 @@
   /* 테스트·디버깅용 읽기 핸들 (UI에는 영향 없음) */
   window.__OPIC = { state: S, analyze: analyze, computeResult: computeResult, bandOf: bandOf,
     gradeAt: gradeAt, skipRule: skipRule, abilityType: abilityType, bandOfDifficulty: bandOfDifficulty,
+    grammar: (typeof OPIC_GRAMMAR !== 'undefined' ? OPIC_GRAMMAR : null),
+    renderResult: renderResult,
     splitSents: splitSents, punctuateStt: punctuateStt, wordsIn: wordsIn, resetPause: resetPause,
     normalizeStt: normalizeStt, appendStt: appendStt, mergeInterimStt: mergeInterimStt,
     dedupeStt: dedupeStt, pickBestAlternative: pickBestAlternative, questionKeywords: questionKeywords,

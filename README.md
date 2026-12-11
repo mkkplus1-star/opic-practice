@@ -7,6 +7,28 @@
 - 현재 **445문항 · 148세트 · 음성 445개**
 - 만든 곳: 테크머니 노트 — https://blog.naver.com/chemtechnote
 
+## 2026-12-12 — 채점에 시제 · 관사(a/an/the) · 단수/복수 점검 추가
+
+사용자 지시("오픽 cbt 채점할때 시제랑 관사 단수 복수도 확인해줘")로 **채점·피드백만** 보강했습니다.
+문항 445개·음성 445개·출제 구조·스킵 채점·출처 표기는 그대로입니다.
+
+- 새 파일 `js/grammar.js` — 답변 텍스트와 문항 맥락(`q.fn`·`q.q`)을 받아 세 항목을 판별하고
+  **지적 문장 + 교정 표현 + 감점(정확성 영역, 문항당 최대 12점)** 을 돌려줍니다.
+  - **시제** — 과거 시점 표현(`yesterday`, `last year`, `…ago`, `when I was`) + 현재형 동사(T1),
+    `did/didn't` + 과거형(T2), `have/has` + 단순과거(T3), 한 문장 안 과거→현재 혼용(T4),
+    `When I was a child, I live …` 같은 종속절 과거 + 주절 현재(T1b).
+    미래 계획 문항에 `will / be going to` 가 없으면 감점 없이 조언만 합니다.
+  - **관사** — `a` + 모음소리 / `an` + 자음소리, `go to cafe`·`have car`·`It is good movie`·
+    `She is teacher`·`in morning`·`play piano`·`It is best place` 등 관사 누락과 관용 표현.
+  - **단수/복수** — `two book`·`many friend`·`several year`, `a friends`·`every days`, `these book`,
+    `there is many people`, `people is`·`he go`·`children plays`, `one of the best movie`, 불가산명사 `-s`.
+  - 오탐 방지 — 불가산명사(time·work·money·information·soup…), 합성명사(concert tickets·sports center),
+    관용구(go to school·have breakfast·in winter), 관계절·사역동사, 구어체 필러를 예외 처리.
+- 결과 화면에 **「문법 점검 — 시제 · 관사 · 단수/복수」 패널**(문항별 목록 + 교정), 문항별 카드와
+  즉시 진단에도 같은 블록, 복사·텍스트 저장에도 문법 지적이 함께 나갑니다.
+- 검증: `python3 tools/test_grammar.py` — 단위 케이스 **50/50 PASS**,
+  기존 모범 답변 **3,560문장 오탐 0건**(445문항의 open·body·close·il·im·ih 전수).
+
 ## 2026-12-10 저녁 — 안드로이드 음성인식 문장 끊김 · 발음 인식 보완
 
 사용자 제보("오픽 모의고사 칠 때 문장 끊김과 발음 인식을 좀 보완해야 할 듯")로 안드로이드 크롬 `SpeechRecognition`

@@ -54,6 +54,7 @@
         "마이크 녹음과 내 답변 다시 듣기",
         "음성인식 자동 받아쓰기와 텍스트 입력 폴백",
         "오픽 4대 영역 자동 채점 및 NH~AL 목표 등급 진단",
+        "시제 · 관사(a/an/the) · 단수/복수 문법 점검과 교정 제안",
         "출처가 확인된 기출 질문 311문항 · 콤보 세트 93개"
       ],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
@@ -391,6 +392,12 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
         <div class="domain-list" id="domainList"></div>
       </section>
 
+      <section class="panel">
+        <h3 class="panel-title">문법 점검 — 시제 · 관사 · 단수/복수</h3>
+        <p class="muted small" id="grammarSummary"></p>
+        <div id="grammarList"></div>
+      </section>
+
       <section class="panel" id="gapPanel">
         <h3 class="panel-title">목표 등급 대비 부족한 항목</h3>
         <ul class="gap-list" id="gapList"></ul>
@@ -474,6 +481,7 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
 <script src="js/roleplay-4.js"></script>
 <script src="js/roleplay-5.js"></script>
 <script src="js/combos.js"></script>
+<script src="js/grammar.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
