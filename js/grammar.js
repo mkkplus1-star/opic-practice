@@ -51,12 +51,16 @@
     reason example story memory event situation chance opportunity mistake accident day week
     month year weekend morning afternoon evening night hour minute second season summer
     winter spring fall autumn birthday anniversary dog cat pet bird animal insect
+    smartphone tablet document screen battery file folder account password update video blog
+    channel keyboard speaker printer scanner network router link post comment review coupon
+    order cart wallet app icon message photo camera laptop desktop monitor headset earbud
+    time
   `.split(/\s+/).filter(Boolean);
 
   /* 불가산명사 — 뒤에 -s를 붙이면 틀리는 것들 (관사·수량사 판정에서도 제외) */
   const UNCOUNT_WORDS = `
     information advice music homework housework work furniture equipment luggage baggage
-    software hardware research money cash change time water bread rice food news weather
+    software hardware research money cash change water bread rice food news weather
     traffic pollution air electricity knowledge help fun health sleep love art education
     transportation scenery evidence mail clothing jewelry feedback progress access damage
     rain snow noise garbage trash paper glass fruit coffee tea milk sugar salt meat fish
@@ -131,6 +135,11 @@
     'cafe', 'theater', 'cinema', 'hotel', 'pool', 'stadium', 'post', 'store', 'shop'
   ]);
 
+  /* 관사 없이 동사 목적어 자리에 쓰는 말 (took time, take care) */
+  const A10_BARE = mkSet(['time', 'care', 'place', 'part', 'action', 'effect', 'notice', 'shape',
+    'form', 'hold', 'control', 'charge', 'risk', 'advantage', 'pride', 'interest', 'money',
+    'energy', 'effort', 'space', 'experience', 'advice', 'help']);
+
   /* 모음 소리로 읽는 h 예외 → an */
   const H_VOWEL = mkSet(['hour', 'hours', 'honest', 'honor', 'honour', 'heir']);
   /* 자음 소리로 읽는 u/eu/one 예외 → a */
@@ -186,6 +195,10 @@
     return w + 'ed';
   }
   function sForm(w) {
+    if (w === 'have') return 'has';
+    if (w === 'be') return 'is';
+    if (w === 'do') return 'does';
+    if (w === 'go') return 'goes';
     if (/(s|x|z|ch|sh|o)$/.test(w)) return w + 'es';
     if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ies';
     return w + 's';
@@ -606,9 +619,9 @@
         });
 
       /* A10 · 타동사 + 관사 없는 단수가산명사 (met friend / bought book / took bus) */
-      low.replace(/\b(met|meet|meets|bought|buy|buys|watched|watch|watches|saw|see|sees|visited|visit|visits|read|reads|ate|eat|eats|cooked|cooks|ordered|orders|received|receives|found|finds|took|takes|rented|rents|sold|sells|borrowed|borrows|cleaned|cleans|opened|opens|closed|closes|repaired|repairs|delivered|delivers|mailed|mails)\s+([a-z][a-z'-]*)/g,
+      low.replace(/\b(met|meet|meets|bought|buy|buys|watched|watch|watches|saw|see|sees|visited|visit|visits|read|reads|ate|eat|eats|cooked|cooks|ordered|orders|received|receives|found|finds|took|takes|rented|rents|sold|sells|borrowed|borrows|cleaned|cleans|opened|opens|closed|closes|repaired|repairs|delivered|delivers|mailed|mails|use|uses|print|prints|printed|send|sends|upload|uploads|download|downloads|share|shares|save|saves|waste|wastes)\s+([a-z][a-z'-]*)/g,
         (m, v, w) => {
-          if (!SING[w] || UNCOUNT[w] || BASE[w]) return m;
+          if (!SING[w] || UNCOUNT[w] || BASE[w] || A10_BARE[w]) return m;
           const beforeToks = low.slice(0, low.indexOf(m)).trim().split(/\s+/);
           const prevW = beforeToks[beforeToks.length - 1] || '';
           if (/^(the|a|an|this|that|my|your|his|her|our|their|its|one)$/.test(prevW)) return m;  /* the closed door */

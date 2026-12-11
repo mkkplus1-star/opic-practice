@@ -76,6 +76,10 @@ CASES = [
     ('습관/루틴', "I check my phone every minutes.", {'plural': 1}),
     ('묘사', "I live in a small apartment near station.", {'article': 1}),
     ('과거경험', "I was very tired, so I take a taxi home.", {'tense': 1}),
+    ('묘사', "People in Korea use smartphone a lot and they pay with it.", {'article': 1}),
+    ('묘사', "It have a small screen and a bad battery.", {'plural': 1}),
+    ('과거경험', "I restart it two time but it did not work.", {'plural': 1}),
+    ('묘사', "We print document at home from the government website.", {'article': 1}),
 ]
 
 CLEAN_TEXTS = [c[1] for c in CASES if c[2].get('tense', 0) == 0 and c[2].get('article', 0) == 0 and c[2].get('plural', 0) == 0]
