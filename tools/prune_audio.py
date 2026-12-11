@@ -14,7 +14,7 @@ import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js', 'js/questions-16.js',
-       'js/roleplay-4.js', 'js/roleplay-5.js']
+       'js/questions-17.js', 'js/questions-18.js', 'js/roleplay-4.js', 'js/roleplay-5.js', 'js/roleplay-6.js']
 AUDIO = os.path.join(ROOT, 'audio')
 
 

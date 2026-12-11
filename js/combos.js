@@ -94,11 +94,11 @@ const SURVEY_SET = {
 const SURVEY_EXTRA = {
   movie: ['sv_movie120'],
   music: ['sv_music120'],
-  park: ['x5s_park'],
-  alone: ['sv_home120', 'sv_home_role'],
-  family: ['sv_home120', 'sv_home_role'],
-  roommate: ['sv_home120', 'sv_home_role'],
-  dorm: ['sv_home120', 'sv_home_role'],
+  park: ['x5s_park', 'x6s_park2'],
+  alone: ['sv_home120', 'sv_home_role', 'sv_home2'],
+  family: ['sv_home120', 'sv_home_role', 'sv_home2'],
+  roommate: ['sv_home120', 'sv_home_role', 'sv_home2'],
+  dorm: ['sv_home120', 'sv_home_role', 'sv_home2'],
   trip_domestic: ['x5s_hotel', 'x5s_staycation'],
   trip_overseas: ['x5s_hotel'],
   staycation: ['x5s_staycation2'],
@@ -123,6 +123,9 @@ const COMBO_SETS = {
   /* 서베이 : 내가 고른 항목 (2~4·5~7번) */
   survey: [
     { id: 'x5s_park', label: '공원 · 좋아하는 공원', pick: ['park'], items: ['x5pk01', 'x5pk02', 'x5pk03'], topics: ['park'] },
+    /* 2026-12-12 — 공원 두 번째 각도: 좋아하는 공원 묘사 → 공원에서 하는 일 → 최근에 간 공원.
+       세 번째 발문(pk08)은 오픽만수르 2023-04-12 공원 스크립트의 기출 발문 그대로. */
+    { id: 'x6s_park2', label: '공원 · 최근 방문', pick: ['park'], items: ['x5pk01', 'x5pk02', 'pk08'], topics: ['park'] },
     { id: 'x5s_cafe', label: '카페 · 단골 카페', pick: ['cafe'], items: ['x5cf01', 'x5cf02', 'x5cf04'], topics: ['cafe', 'food'] },
     { id: 'x5s_movie', label: '영화 · 장르와 극장', pick: ['movie'], items: ['x5mv01', 'x5mv07', 'x5mv03'], topics: ['movie'] },
     { id: 'x5s_music', label: '음악 · 장르와 계기', pick: ['music'], items: ['x5mu01', 'x5mu05', 'x5mu02'], topics: ['music'] },
@@ -130,6 +133,9 @@ const COMBO_SETS = {
     { id: 'x5s_trip_overseas', label: '해외여행 · 인기 여행지', pick: ['trip_overseas'], items: ['x5tr09', 'x5tr05', 'x5tr10'], topics: ['trip_overseas', 'travel'] },
     { id: 'x5s_hotel', label: '호텔 · 시설과 도착 루틴', pick: ['trip_domestic', 'trip_overseas', 'biz_domestic', 'biz_overseas'], items: ['x5tr13', 'x5tr15', 'x5tr14'], topics: ['travel', 'hotel', 'biz'] },
     { id: 'x5s_home', label: '집 · 지금 사는 집', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hm02', 'x5hm03', 'x5hm07'], topics: ['home', 'family'] },
+    /* 2026-12-12 — 집 두 번째 각도(이니오픽 housing 기출): 어린 시절 집과 동네 묘사 → 그 집과 지금 집 비교
+       → 동네 변화 비교. */
+    { id: 'sv_home2', label: '집 · 어린 시절 집과 동네', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['hh01', 'x5hm04', 'x5hm05'], topics: ['home', 'family'] },
     { id: 'x5s_staycation', label: '집휴가 · 집에서 하는 일', pick: ['staycation'], items: ['x5hm02', 'x5hm12', 'x5hm01'], topics: ['staycation', 'home'] },
     { id: 'x5s_staycation2', label: '집휴가 · 집에서 쉬는 이유', pick: ['staycation'], items: ['x5hm02', 'x5hm11', 'x5hm01'], topics: ['staycation', 'home'] },
     { id: 'x5s_interior', label: '집 꾸미기 · 가구', pick: ['interior'], items: ['x5fu01', 'x5fu02', 'x5fu04'], topics: ['interior', 'furniture', 'home'] },
@@ -215,6 +221,8 @@ const COMBO_SETS = {
     { id: 'dr_party', label: '파티·모임 · 축하와 준비', items: ['pp01', 'pp02', 'pp03'], topics: ['gathering'] },
     { id: 'dr_tech2', label: '기술 · 5년 사이 변화와 의존', items: ['tc21', 'tc22', 'tc23'], topics: ['tech', 'mobile'] },
     { id: 'dr_hospital', label: '병원 · 방문과 변화', items: ['hp01', 'hp02', 'hp03'], topics: ['health'] },
+    /* 2026-12-12 — 병원 두 번째 각도: 병원·의사·간호사 묘사 → 병원 가는 루틴 → 최근 진료 경험(치료 전후). */
+    { id: 'dr_hospital2', label: '병원 · 묘사와 최근 진료', items: ['hp04', 'hp01', 'hp05'], topics: ['health'] },
     { id: 'dr_commute', label: '교통 · 출퇴근과 지연', items: ['cm01', 'cm02', 'cm03'], topics: ['transit', 'drive'] },
     { id: 'dr_season', label: '날씨 · 계절과 옷차림', items: ['sn01', 'sn02', 'sn03'], topics: ['weather', 'season'] },
     { id: 'dr_holiday2', label: '명절 · 음식과 변화', items: ['hd01', 'hd02', 'hd03'], topics: ['holiday'] },
@@ -283,6 +291,7 @@ const COMBO_SETS = {
     { id: 'x5a_travel', label: '여행 · 변화와 비용 문제', level: 5, items: ['x5tr07', 'x5tr08'], topics: ['travel'] },
     { id: 'x5a_recycle', label: '재활용 · 변화와 뉴스 이슈', level: 5, items: ['x5rc04', 'x5rc05'], topics: ['recycling', 'environment'] },
     { id: 'x5a_home', label: '주거 · 구조 변화와 임대료', level: 5, items: ['x5hm08', 'x5hm09'], topics: ['home', 'rent'] },
+    { id: 'ad_home2', label: '주택 · 뉴스와 이슈', level: 5, items: ['hh02', 'v064'], topics: ['home', 'rent'] },
     { id: 'x5a_park', label: '공원 · 이용자와 문제', level: 5, items: ['x5pk04', 'x5pk05'], topics: ['park'] },
     { id: 'ad_leisuretech', label: '여가 · 기술이 바꾼 시간', level: 5, items: ['lt01', 'lt02'], topics: ['leisuretech', 'hobby'] },
     { id: 'ad_hiking', label: '하이킹 · 안전과 동행', level: 6, items: ['hk21', 'hk22'], topics: ['hiking', 'exercise'] },

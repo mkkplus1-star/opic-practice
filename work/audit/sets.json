@@ -45,6 +45,18 @@
    "exercise"
   ]
  },
+ "ad_home2": {
+  "items": [
+   "hh02",
+   "v064"
+  ],
+  "kind": "advanced",
+  "label": "주택 · 뉴스와 이슈",
+  "topics": [
+   "home",
+   "rent"
+  ]
+ },
  "ad_leisuretech": {
   "items": [
    "lt01",
@@ -152,6 +164,18 @@
   "label": "명절 · 설명과 경험",
   "topics": [
    "holiday"
+  ]
+ },
+ "dr_hospital2": {
+  "items": [
+   "hp04",
+   "hp01",
+   "hp05"
+  ],
+  "kind": "drop",
+  "label": "병원 · 묘사와 최근 진료",
+  "topics": [
+   "health"
   ]
  },
  "dr_internet120": {
@@ -614,6 +638,19 @@
   "topics": [
    "home",
    "rent"
+  ]
+ },
+ "sv_home2": {
+  "items": [
+   "hh01",
+   "x5hm04",
+   "x5hm05"
+  ],
+  "kind": "survey",
+  "label": "집 · 어린 시절 집과 동네",
+  "topics": [
+   "home",
+   "family"
   ]
  },
  "sv_instrument": {
@@ -1550,6 +1587,18 @@
   "topics": [
    "tech",
    "internet"
+  ]
+ },
+ "x6s_park2": {
+  "items": [
+   "x5pk01",
+   "x5pk02",
+   "pk08"
+  ],
+  "kind": "survey",
+  "label": "공원 · 최근 방문",
+  "topics": [
+   "park"
   ]
  }
 }

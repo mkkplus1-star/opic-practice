@@ -231,6 +231,14 @@
 "bytes": 29952,
 "file": "hd03.mp3"
 },
+"hh01": {
+"bytes": 42768,
+"file": "hh01.mp3"
+},
+"hh02": {
+"bytes": 44064,
+"file": "hh02.mp3"
+},
 "hk21": {
 "bytes": 34704,
 "file": "hk21.mp3"
@@ -254,6 +262,14 @@
 "hp03": {
 "bytes": 32256,
 "file": "hp03.mp3"
+},
+"hp04": {
+"bytes": 57744,
+"file": "hp04.mp3"
+},
+"hp05": {
+"bytes": 45936,
+"file": "hp05.mp3"
 },
 "in00": {
 "bytes": 23328,
@@ -406,6 +422,10 @@
 "ph03": {
 "bytes": 26352,
 "file": "ph03.mp3"
+},
+"pk08": {
+"bytes": 72432,
+"file": "pk08.mp3"
 },
 "pp01": {
 "bytes": 42480,
