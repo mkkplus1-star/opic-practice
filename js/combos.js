@@ -247,7 +247,12 @@ const COMBO_SETS = {
     { id: 'rp_homerepair', label: '집 수리·부동산 문의', items: ['rq01', 'rq02', 'x5hm06'], topics: ['home', 'rent'] },
     { id: 'rp_carrental', label: '렌터카·면허 문제', items: ['rc01', 'rc02', 'x5tr04'], topics: ['travel', 'transit'] },
     { id: 'rp_furniture', label: '가구 구매·오배송', items: ['rf01', 'rf02', 'x5tc13'], topics: ['furniture', 'shopping'] },
-    { id: 'rp_pub', label: '처음 가는 펍·지갑 없음', items: ['pb01', 'pb02', 'x5fd03'], topics: ['restaurant', 'bar'] }
+    { id: 'rp_pub', label: '처음 가는 펍·지갑 없음', items: ['pb01', 'pb02', 'x5fd03'], topics: ['restaurant', 'bar'] },
+    /* 2026-12-12 — 사용자가 실제 시험에서 본 해외여행 롤플레이 3문항 세트
+       11번 여행사 문의(x5rp01) → 12번 항공편 취소(rp331, 네이버 블로그 기출)
+       → 13번 항공권 취소 경험(v102). 12번만 새 문항이고 나머지는 이미
+       출처가 기록된 문항을 그대로 쓰다. */
+    { id: 'rp_travelcancel', label: '해외여행 · 여행사 문의와 항공편 취소', items: ['x5rp01', 'rp331', 'v102'], topics: ['trip_overseas', 'travel'] }
   ],
 
   /* 난이도 3~4의 14~15번 (비교 → 같은 주제로 질문하기) */

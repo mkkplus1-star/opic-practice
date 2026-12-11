@@ -392,6 +392,20 @@
    "appointment"
   ]
  },
+ "rp_travelcancel": {
+  "items": [
+   "x5rp01",
+   "rp331",
+   "v102"
+  ],
+  "kind": "roleplay",
+  "label": "해외여행 · 여행사 문의와 항공편 취소",
+  "note": "2026-12-12 실제 시험에 나온 해외여행 롤플레이 3문항 구성. 12번(rp331)만 이번에 추가했고 출처는 https://m.blog.naver.com/sampi52/221625046549 . 11번 여행사 문의는 사용자 제공 엑셀(x5_sources.json), 13번 항공권 취소 경험은 research-20261210c 후기(v102) 문항을 그대로 쓴다.",
+  "topics": [
+   "trip_overseas",
+   "travel"
+  ]
+ },
  "sv_badminton": {
   "items": [
    "bd01",

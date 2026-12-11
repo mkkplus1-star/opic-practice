@@ -4,8 +4,22 @@
 모든 채점이 로컬에서 이루어집니다.
 
 - 라이브: https://mkkplus1-star.github.io/opic-practice/
-- 현재 **445문항 · 148세트 · 음성 445개**
+- 현재 **446문항 · 149세트 · 음성 446개**
 - 만든 곳: 테크머니 노트 — https://blog.naver.com/chemtechnote
+
+## 2026-12-12 — 실제 시험에 나온 해외여행 롤플레이 3문항 세트 반영
+
+사용자가 본 실제 시험의 롤플레이 세트(여행사 여행 문의 → 항공편 취소 → 비슷한 경험)를 넣었습니다.
+기존 445문항·음성은 그대로이고 **1문항·1음성**만 추가됐습니다.
+
+- 새 문항 `rp331` (`js/roleplay-6.js`) — 12번 항공편 취소. 발문 영어와 한국어 해석은
+  사용자가 준 글(<https://m.blog.naver.com/sampi52/221625046549>)에 실린 문장 그대로이고,
+  모범 답안은 저장소 형식대로 새로 썼습니다(블로그 답안 문장은 쓰지 않음).
+- 새 세트 `rp_travelcancel` (`js/combos.js`) — `x5rp01`(11번 여행사 문의, 사용자 제공 엑셀) →
+  `rp331`(12번 항공편 취소, 위 블로그) → `v102`(13번 항공권 취소 경험, 응시 후기).
+- 음성: `python3 tools/make_audio.py --only rp331` → `audio/rp331.mp3` (Ava, -5%).
+- 출처: `work/audit/b_sources.json`(rp331) · `work/audit/sets.json`(세트).
+- 검증: `tools/check_data.py` 문제 0건 · 446문항/149세트, `tools/audit_sources.py` 출처 446/446.
 
 ## 2026-12-12 — 채점에 시제 · 관사(a/an/the) · 단수/복수 점검 추가
 
