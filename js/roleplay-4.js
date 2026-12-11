@@ -9,7 +9,7 @@
 QDB.push(
 
   { id: 'x5rp01', cat: 'roleplay', topic: 'trip_overseas', fn: '롤플레이', sub: 'ask', asks: 4,
-    q: 'I\\\'d like to give you a situation and ask you to act it out. You are planning to go on a trip. Call a travel agency and ask three or four questions about the trip you want to go on.',
+    q: 'I\'d like to give you a situation and ask you to act it out. You are planning to go on a trip. Call a travel agency and ask three or four questions about the trip you want to go on.',
     ko: '상황을 하나 드릴게요. 여행을 계획하고 있습니다. 여행사에 전화해 가고 싶은 여행에 대해 3~4가지 질문을 해 보세요.',
     open: 'Hello, I am calling because I would like to book a short trip for two people, and I have a few questions before I decide.',
     body: ['destinations and dates — "First, what trips do you have for a three-day weekend in the next month, and which one would you recommend for a couple who want to walk and eat rather than sightsee?"', 'price and what is included — "Second, what does the price include? I would like to know whether the hotel, the transport, and the meals are included, and whether there is an extra charge for a room with a view."', 'booking and cancellation — "Lastly, how much do I have to pay now to hold the booking, and what happens if we have to cancel two weeks before the trip? Also, can I choose the departure time, or is it fixed?"'],
@@ -21,7 +21,7 @@ QDB.push(
     mis: ['질문이 2개에서 끝남 → 최소 3개', '가격·포함 항목·취소 조건을 하나씩 나눠 묻기'] },
 
   { id: 'x5rp02', cat: 'roleplay', topic: 'trip_overseas', fn: '롤플레이', sub: 'solve', asks: 3,
-    q: 'I\\\'m sorry, but there is a problem you need to resolve. You have booked a travel package for this weekend, but you cannot go on the trip because something urgent came up. Call the travel agency, explain the situation, and offer two or three alternatives to resolve the problem.',
+    q: 'I\'m sorry, but there is a problem you need to resolve. You have booked a travel package for this weekend, but you cannot go on the trip because something urgent came up. Call the travel agency, explain the situation, and offer two or three alternatives to resolve the problem.',
     ko: '죄송하지만 해결해야 할 문제가 생겼습니다. 이번 주말 여행 패키지를 예약했는데 급한 일이 생겨 갈 수 없게 되었습니다. 여행사에 전화해 상황을 설명하고, 해결할 대안을 2~3가지 제안해 보세요.',
     open: 'Hello, this is about the package I booked for this weekend. I am calling with some bad news, and I am sorry about the timing.',
     body: ['the situation — "My father was taken to the hospital yesterday evening, so we cannot leave the city this weekend. The booking is for two people leaving on Saturday morning, and we paid the deposit last week."', 'the first option — "The first thing I would like to ask is whether we can move the same package to another weekend, ideally within the next two months. We do not need a different trip, just a different date."', 'the other options — "If the date cannot be changed, is it possible to put the booking in my brother\'s name so that he and his wife can go instead? And if neither works, could you tell me how much of the deposit I would lose if we cancel?"'],
@@ -33,7 +33,7 @@ QDB.push(
     mis: ['사정 설명 → 대안 2~3개 → 마지막에 선택 요청', '대안마다 조건(날짜·이름·환불)을 붙이기'] },
 
   { id: 'x5rp03', cat: 'roleplay', topic: 'trip_domestic', fn: '롤플레이', sub: 'ask', asks: 4,
-    q: 'I\\\'d like to give you a situation and ask you to act it out. You need to buy a train ticket to go visit your friend this weekend. Go to the ticket counter at the train station and ask three or four questions to get the information you need to book a ticket.',
+    q: 'I\'d like to give you a situation and ask you to act it out. You need to buy a train ticket to go visit your friend this weekend. Go to the ticket counter at the train station and ask three or four questions to get the information you need to book a ticket.',
     ko: '상황을 하나 드릴게요. 이번 주말 친구를 만나러 가려고 기차표를 사야 합니다. 기차역 매표소에서 표를 예매하는 데 필요한 정보를 3~4가지 질문해 보세요.',
     open: 'Hello, I would like to buy a ticket to visit a friend this Saturday, and I have a few questions before I pay.',
     body: ['times and seats — "First, what trains are there on Saturday morning to the east coast? I would like to leave before nine if possible, and I would prefer a window seat."', 'price and discounts — "Second, how much is a one-way ticket, and is there a discount for a round trip or for booking online? Also, does the price change if I book today rather than tomorrow?"', 'the practical details — "Lastly, how long does the trip take, and which station in the city center should I leave from? I also want to know whether I can change the time of the ticket after I buy it."'],
@@ -45,7 +45,7 @@ QDB.push(
     mis: ['질문이 2개에서 끝남 → 최소 3개', '시간·가격·변경 조건을 차례로 묻기'] },
 
   { id: 'x5rp04', cat: 'roleplay', topic: 'trip_domestic', fn: '롤플레이', sub: 'solve', asks: 3,
-    q: 'I\\\'m sorry but there is a problem I need you to resolve. You were supposed to be on a train to visit a friend. However, you missed the train and can\\\'t go meet your friend. Call your friend and explain about the situation. Give 2 to 3 alternatives to solve the problem.',
+    q: 'I\'m sorry but there is a problem I need you to resolve. You were supposed to be on a train to visit a friend. However, you missed the train and can\'t go meet your friend. Call your friend and explain about the situation. Give 2 to 3 alternatives to solve the problem.',
     ko: '죄송하지만 해결해야 할 문제가 있습니다. 친구를 만나러 가는 기차에 타고 있어야 했는데 기차를 놓쳐 만나러 갈 수 없게 되었습니다. 친구에게 전화해 상황을 설명하고, 해결할 대안을 2~3가지 제안해 보세요.',
     open: 'Hi, it is me. I am calling with bad news, and I know you were waiting for me.',
     body: ['what happened — "I missed the train. There was an accident on the road and the bus did not move for twenty minutes, and by the time I reached the station the gate for my train had closed. I am standing in the station now, and the next train is in two hours."', 'the first option — "One option is that I take the next train and arrive around four instead of two. If you can wait, we could still have dinner together and I would be there for the evening."', 'the other options — "If you cannot wait, we could meet tomorrow morning instead, and I would come early. Or, if you have plans tonight, I can come another weekend, and I am sorry to make you choose."'],
@@ -57,7 +57,7 @@ QDB.push(
     mis: ['사과 → 사정 → 대안 순서', '대안을 2~3개 제시하고 상대에게 선택을 넘기기'] },
 
   { id: 'x5rp05', cat: 'roleplay', topic: 'movie', fn: '롤플레이', sub: 'ask', asks: 4,
-    q: 'I\\\'d like to give you a situation to act out. You want to buy tickets for a concert or a movie. Call the ticket office or theater, and ask three or four questions about booking tickets.',
+    q: 'I\'d like to give you a situation to act out. You want to buy tickets for a concert or a movie. Call the ticket office or theater, and ask three or four questions about booking tickets.',
     ko: '상황을 하나 드릴게요. 콘서트나 영화 표를 사려고 합니다. 매표소나 영화관에 전화해 예매에 대해 3~4가지 질문을 해 보세요.',
     open: 'Hello, I would like to book two tickets for this weekend, and I have a few questions before I choose the seats.',
     body: ['times and seats — "First, what time are the evening shows on Saturday, and are there still two seats together in the middle rows? I do not want to sit at the very front or the very back."', 'price and booking — "Second, how much are the tickets, and is there a discount if I book online instead of at the counter? Can I choose the exact seats on the website, or are they given automatically?"', 'changes and rules — "Lastly, what happens if we cannot come? Can we change the date or get a refund, and until when? Also, is there parking near the theater?"'],
@@ -69,7 +69,7 @@ QDB.push(
     mis: ['질문이 2개에서 끝남 → 최소 3개', '시간·좌석·환불 규정을 나눠 묻기'] },
 
   { id: 'x5rp06', cat: 'roleplay', topic: 'movie', fn: '롤플레이', sub: 'solve', asks: 3,
-    q: 'I\\\'m sorry, but there is a problem you need to resolve. You have booked two tickets, but suddenly you cannot go because someone in your family got a terrible cold and a high fever. Call your friend, explain the situation, and offer two or three alternatives.',
+    q: 'I\'m sorry, but there is a problem you need to resolve. You have booked two tickets, but suddenly you cannot go because someone in your family got a terrible cold and a high fever. Call your friend, explain the situation, and offer two or three alternatives.',
     ko: '죄송하지만 해결해야 할 문제가 있습니다. 표 두 장을 예매했는데 가족이 심한 감기와 고열로 갑자기 갈 수 없게 되었습니다. 친구에게 전화해 상황을 설명하고 대안을 2~3가지 제안해 보세요.',
     open: 'Hi, it is me. I am really sorry, but I do not think we can go to the show tonight.',
     body: ['the situation — "My daughter came home from school with a high fever this afternoon, and the clinic told us to keep her home for two days. My wife has to stay with her, and I cannot leave them alone tonight."', 'the first option — "The tickets are for tonight at seven, so the first thing I would like to ask is whether you can take someone else instead. If you have a friend who wants to go, I can send you the booking number and you can use both tickets."', 'the other options — "If you would rather not go without us, we could try to change the date, although I am not sure it is allowed on the day of the show. Otherwise, we can go together another weekend and I will book again, and I will pay for it."'],
@@ -129,7 +129,7 @@ QDB.push(
     mis: ['왜 안 되는지 설명 → 대안 2~3개', '대안마다 시간·비용 조건을 붙이기'] },
 
   { id: 'x5rp11', cat: 'roleplay', topic: 'bank', fn: '롤플레이', sub: 'ask', asks: 4,
-    q: 'I\\\'d like to give you a situation and ask you to act it out. You need to open a new bank account. Go to the bank and ask the bank employee three to four questions about opening a new account.',
+    q: 'I\'d like to give you a situation and ask you to act it out. You need to open a new bank account. Go to the bank and ask the bank employee three to four questions about opening a new account.',
     ko: '상황을 하나 드릴게요. 새 은행 계좌를 만들어야 합니다. 은행에 가서 직원에게 계좌 개설에 대해 3~4가지 질문을 해 보세요.',
     open: 'Hello, I would like to open a new account, and I have a few questions before I fill in the form.',
     body: ['the account and what I need — "First, what do I need to bring to open a basic account? I have my ID card, and I would like to know whether I need anything else, such as a document with my address."', 'fees and conditions — "Second, are there any monthly fees, and is there a minimum balance? I also want to know whether the account comes with a card and whether the card has an annual fee."', 'time and process — "Lastly, how long does it take, and do I need an appointment or can I wait here? Also, can I set up the banking app on my phone at the same time, or do I do that later?"'],
@@ -141,7 +141,7 @@ QDB.push(
     mis: ['질문이 2개에서 끝남 → 최소 3개', '준비물·수수료·소요 시간을 차례로 묻기'] },
 
   { id: 'x5rp12', cat: 'roleplay', topic: 'bank', fn: '롤플레이', sub: 'solve', asks: 3,
-    q: 'I\\\'m sorry, but there is a problem you need to resolve. You have left your banking card at the restaurant where you had dinner. Call the restaurant, explain what happened, describe your card, and ask them how you can get it back.',
+    q: 'I\'m sorry, but there is a problem you need to resolve. You have left your banking card at the restaurant where you had dinner. Call the restaurant, explain what happened, describe your card, and ask them how you can get it back.',
     ko: '죄송하지만 해결해야 할 문제가 있습니다. 저녁을 먹은 식당에 은행 카드를 두고 왔습니다. 식당에 전화해 상황을 설명하고 카드를 묘사한 뒤, 어떻게 돌려받을 수 있는지 물어보세요.',
     open: 'Hello, I had dinner at your restaurant last night, and I think I left my bank card there.',
     body: ['what happened — "I paid at around eight thirty and sat at the table near the window. When I got home I found that my card was not in my wallet, and the only place I used it was your restaurant."', 'describing the card — "It is a blue debit card with a white bank logo in the corner, and my name is printed on the front. It has no sticker or mark on it, and the last four numbers are on the back."', 'how to get it back — "Could you check the counter or the drawer near the register? If it is there, could you keep it for me until tomorrow evening? I can come by after work, or if that is difficult, I can send someone with my name."'],

@@ -682,7 +682,7 @@ QDB.push(
     mis: ['문제 → 대처 → 결과 순서로 답하기', '태풍 이름·피해 규모만 말하지 않기'] },
 
   { id: 'x5wt04', cat: 'weather', topic: 'weather', fn: '묘사',
-    q: 'How was the weather today where you are? Was it cold or warm? Talk about today\\\'s weather in detail.',
+    q: 'How was the weather today where you are? Was it cold or warm? Talk about today\'s weather in detail.',
     ko: '오늘 계신 곳의 날씨는 어땠나요? 추웠나요, 따뜻했나요? 오늘 날씨를 자세히 말해 주세요.',
     open: 'Today where I am it is cold and clear, the first properly winter morning of the year.',
     body: ['the morning — "It was about minus three when I left home, with a wind that made it feel colder. The sky was completely clear, so the sun was bright and did nothing for the temperature, and everyone at the bus stop was standing with their shoulders up."', 'the afternoon — "By lunchtime it had warmed up a little, maybe four degrees, and the wind stopped. People who had worn heavy coats in the morning were carrying them by three o\'clock, which happens every year in early December."', 'what it means — "The air is dry, so the skin on my hands is already cracking, and the forecast says it will be colder tomorrow. This is the week when the winter coat stops being optional."'],
@@ -1078,7 +1078,7 @@ QDB.push(
     mis: ['언제·무엇을 주문·무엇을 하는지 모두 답하기', '주문만 말하고 그곳에서 하는 일을 빼지 않기'] },
 
   { id: 'x5cf03', cat: 'cafe', topic: 'cafe', fn: '묘사',
-    q: 'You\\\'ve indicated that you go to coffee shops. Tell me about the cafes or coffee in your community. Please describe it in detail.',
+    q: 'You\'ve indicated that you go to coffee shops. Tell me about the cafes or coffee in your community. Please describe it in detail.',
     ko: '카페에 간다고 하셨습니다. 사는 동네의 카페와 커피에 대해 자세히 묘사해 주세요.',
     open: 'My neighborhood has three kinds of cafe within five minutes of each other, and people choose them by what they want to do, not by the coffee.',
     body: ['the roastery — "The small one behind the market is for coffee itself: the owner roasts, there are six tables, and people come alone with a book. It closes at seven, which tells you it is not for laptops."', 'the chain — "The big chain on the main road is for meeting someone: it is loud, it has long tables, and nobody minds if you sit for two hours. The coffee is fine and the point is the address."', 'the bakery cafe — "The third one is a bakery with a cafe attached, and it is full on weekend mornings with families. People go there for bread and stay for the space, and the coffee is almost an afterthought."'],
@@ -1330,7 +1330,7 @@ QDB.push(
     mis: ['교통수단 설명과 가장 많이 쓰는 수단·이유를 모두 답하기', '좋은 점만 말하고 약점을 한 문장 넣기'] },
 
   { id: 'x5tn02', cat: 'transit', topic: 'transit', fn: '비교',
-    q: 'I\\\'d like to know how the public transportation system in your country has changed over time. What are the differences between the types of transportation you used as a child and the types you use today?',
+    q: 'I\'d like to know how the public transportation system in your country has changed over time. What are the differences between the types of transportation you used as a child and the types you use today?',
     ko: '우리나라 대중교통이 어떻게 변해 왔는지 알고 싶습니다. 어릴 적 이용하던 수단과 오늘 이용하는 수단의 차이는 무엇인가요?',
     open: 'The transportation I used as a child and the transportation I use now differ less in the vehicles than in the information.',
     body: ['as a child — "We took the bus, and the bus came when it came. You needed a coin or a paper ticket, and a transfer meant paying again. A trip across the city took an hour and you planned the day around it."', 'now — "The subway arrived, then more lines, then a card that works everywhere. Fares are calculated by distance and transfers are free, and the app tells me exactly when the next train is and which carriage is least crowded."', 'what really changed — "The vehicles are faster and cleaner, but the biggest change is that I no longer wait without knowing. Uncertainty was most of what made travel tiring, and it has mostly gone."'],
