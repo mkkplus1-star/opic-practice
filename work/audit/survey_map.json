@@ -1,7 +1,12 @@
 {
  "SURVEY_EXTRA": {
   "alone": [
-   "sv_home120"
+   "sv_home120",
+   "sv_home_role",
+   "sv_home2"
+  ],
+  "cafe": [
+   "x6s_cafe2"
   ],
   "concert": [
    "sv_perf2"
@@ -10,10 +15,14 @@
    "sv_cook2"
   ],
   "dorm": [
-   "sv_home120"
+   "sv_home120",
+   "sv_home_role",
+   "sv_home2"
   ],
   "family": [
-   "sv_home120"
+   "sv_home120",
+   "sv_home_role",
+   "sv_home2"
   ],
   "hiking": [
    "sv_hike120"
@@ -28,20 +37,30 @@
    "sv_music120"
   ],
   "park": [
-   "x5s_park"
+   "x5s_park",
+   "x6s_park2"
   ],
   "performance": [
    "sv_perf2"
   ],
+  "pet": [
+   "sv_pet2"
+  ],
   "roommate": [
-   "sv_home120"
+   "sv_home120",
+   "sv_home_role",
+   "sv_home2"
+  ],
+  "shopping": [
+   "sv_fashion"
   ],
   "staycation": [
    "x5s_staycation2"
   ],
   "trip_domestic": [
    "x5s_hotel",
-   "x5s_staycation"
+   "x5s_staycation",
+   "x6s_trip_domestic2"
   ],
   "trip_overseas": [
    "x5s_hotel"
