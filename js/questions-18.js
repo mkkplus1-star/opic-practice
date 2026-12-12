@@ -1,5 +1,6 @@
 /* ============================================================
    2026-12-12 보강 — 병원 · 치과 · 공원 · 주택(housing) 기출 5문항
+              + 카페 (사람들이 카페에서 하는 일) 1문항
    ------------------------------------------------------------
    사용자 지시 두 건으로 넣은 문항이다.
      ① "오픽 시험에 병원이나 치과 방문 질문, 공원 관련 질문도 있었다"
@@ -23,6 +24,15 @@
            모음] housing 집 기출 문제 정리」 5번
    · hh02  주택 관련 뉴스·이슈 — 같은 글 16번
            https://innieworld.tistory.com/m/4
+
+   · cf11  사람들이 카페에서 하는 일 — daebal, 2024-01-15,
+           「[2024 OPIC IM2] 영포자의 오픽 후기 및 출제 질문 정리」의
+           2023년 12월 4-4 실제 출제 지문 6번
+           '당신의 나라 사람들은 카페에 가서 주로 무엇을 하나요?'
+           https://daebal.tistory.com/14
+           (후기에 한국어로만 적혀 있어 발문 영어는 OPIc 형식으로 옮기고
+            source_type 을 review_ko 로 남겼다. 같은 회차 5번·7번은
+            이미 있는 x5cf03·x5cf06 과 같은 문항이다.)
 
    답변(open·body·close·voc·il·im·ih·mis)은 이 저장소 형식대로 새로 썼다.
    ============================================================ */
@@ -86,5 +96,17 @@ QDB.push(
     il: "In Korea, people talk about house prices a lot. Apartments in Seoul are very expensive. We also have jeonse, a deposit system. These days people worry about jeonse because of fraud. I saw a news story about young people who lost their money.",
     im: "In Korea, people talk about housing all the time. The first topic is apartment prices in Seoul, and the second is jeonse, the deposit system. When interest rates went up, many people could not get their deposit back. I remember a news story about jeonse fraud in 2023. A man took deposits from young people and disappeared. Some of them lost everything.",
     ih: "The story changed how I read a contract, because I realised that the risk is not the apartment but the person who owns it.",
-    mis: ['주제(가격·전세)와 뉴스 사례를 구분해 말하기', '뉴스 사례를 남의 일처럼만 말하고 내 생활과 연결하지 않기'] }
+    mis: ['주제(가격·전세)와 뉴스 사례를 구분해 말하기', '뉴스 사례를 남의 일처럼만 말하고 내 생활과 연결하지 않기'] },
+
+  { id: 'cf11', cat: 'cafe', topic: 'cafe', fn: '습관/루틴',
+    q: "Tell me about what people in your country usually do at cafes. Who do they go with, when do they go, and what do they do there? Please give me as many details as possible.",
+    ko: "우리나라 사람들이 카페에서 보통 무엇을 하는지 말해 주세요. 누구와 가고, 언제 가며, 그곳에서 무엇을 하나요? 가능한 한 자세히 말해 주세요.",
+    open: "Cafes in Korea are used for almost everything except drinking coffee quickly, and that is the first thing visitors notice.",
+    body: ['who goes and when — "On weekday mornings the tables are full of people with laptops: students who have an exam coming, freelancers, and office workers who would rather not sit in the office that day. In the afternoon it is mothers with small children and friends who meet once every few months. On weekends the same cafe is full of couples and families, and you wait ten minutes for a table."', 'what they do there — "Most people order one drink and stay for two or three hours, which is why the seat matters more than the coffee. Students spread books and notes over the whole table, office workers take calls quietly in a corner, and friends talk in low voices for hours. Some cafes put a sign on one row of tables that says no laptops, or a two-hour limit, because the owner needs the tables to move."', 'the small habits — "There is a photo habit too: people take pictures of the drink and the window before they touch it, and some cafes are built for exactly that. And when the weather is good, everyone wants the window seat, so the person who sits down first keeps it until they leave."'],
+    close: "So when someone in Korea says let us meet at a cafe, it does not mean coffee. It means two hours of talking, studying, or working in a warm place with a bathroom and wi-fi.",
+    voc: ['the tables are full of people with laptops', 'wait for a table', 'the seat matters more than the coffee', 'a two-hour limit', 'the window seat'],
+    il: "In Korea, many people go to cafes. Students study there. People meet friends and talk. Some people work on their laptops. Most people stay a long time.",
+    im: "In Korea, people use cafes for many things. On weekdays, students study there and office workers use their laptops. On weekends, friends meet and families go together. Most people order one drink and stay for two or three hours, so the seat is more important than the coffee.",
+    ih: "What makes Korean cafes different is that almost nobody is there for the coffee; the drink is the price of a seat, and people stay until they have finished what they came to do.",
+    mis: ['내가 카페에서 하는 일만 말하고 사람들 일반의 행동으로 넓히지 않기', '묘사(어떻게 생겼나)로 흘러가고 무엇을 하는지를 빼먹기'] }
 );

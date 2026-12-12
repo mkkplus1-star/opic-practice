@@ -92,6 +92,7 @@ const SURVEY_SET = {
 
 /* 서베이 항목 id → 두 번째 콤보 세트 (같은 주제를 다른 각도로) */
 const SURVEY_EXTRA = {
+  cafe: ['x6s_cafe2'],
   movie: ['sv_movie120'],
   music: ['sv_music120'],
   park: ['x5s_park', 'x6s_park2'],
@@ -99,7 +100,7 @@ const SURVEY_EXTRA = {
   family: ['sv_home120', 'sv_home_role', 'sv_home2'],
   roommate: ['sv_home120', 'sv_home_role', 'sv_home2'],
   dorm: ['sv_home120', 'sv_home_role', 'sv_home2'],
-  trip_domestic: ['x5s_hotel', 'x5s_staycation'],
+  trip_domestic: ['x5s_hotel', 'x5s_staycation', 'x6s_trip_domestic2'],
   trip_overseas: ['x5s_hotel'],
   staycation: ['x5s_staycation2'],
   shopping: ['sv_fashion'],
@@ -127,9 +128,14 @@ const COMBO_SETS = {
        세 번째 발문(pk08)은 오픽만수르 2023-04-12 공원 스크립트의 기출 발문 그대로. */
     { id: 'x6s_park2', label: '공원 · 최근 방문', pick: ['park'], items: ['x5pk01', 'x5pk02', 'pk08'], topics: ['park'] },
     { id: 'x5s_cafe', label: '카페 · 단골 카페', pick: ['cafe'], items: ['x5cf01', 'x5cf02', 'x5cf04'], topics: ['cafe', 'food'] },
+    /* 2026-12-12 — 카페 두 번째 각도(실제 4-4 시험 5·6·7번): 동네 카페 묘사 → 사람들이 카페에서 하는 일 → 카페에서 기억나는 일. */
+    { id: 'x6s_cafe2', label: '카페 · 사람들이 카페에서 하는 일', pick: ['cafe'], items: ['x5cf03', 'cf11', 'x5cf06'], topics: ['cafe'] },
     { id: 'x5s_movie', label: '영화 · 장르와 극장', pick: ['movie'], items: ['x5mv01', 'x5mv07', 'x5mv03'], topics: ['movie'] },
     { id: 'x5s_music', label: '음악 · 장르와 계기', pick: ['music'], items: ['x5mu01', 'x5mu05', 'x5mu02'], topics: ['music'] },
     { id: 'x5s_trip_domestic', label: '국내여행 · 좋아하는 곳', pick: ['trip_domestic'], items: ['x5tr01', 'x5tr06', 'x5tr02'], topics: ['trip_domestic', 'travel'] },
+    /* 2026-12-12 — 국내여행 콤보를 실제 시험 구성(자주 가는 곳 → 어렸을 때 간 여행 → 여행 중 에피소드)으로 재구성.
+       세 문항 모두 이미 있던 기출이고 새 발문은 없다. */
+    { id: 'x6s_trip_domestic2', label: '국내여행 · 자주 가는 곳과 에피소드', pick: ['trip_domestic'], items: ['x5tr01', 'x5tr02', 'x5tr03'], topics: ['trip_domestic', 'travel'] },
     { id: 'x5s_trip_overseas', label: '해외여행 · 인기 여행지', pick: ['trip_overseas'], items: ['x5tr09', 'x5tr05', 'x5tr10'], topics: ['trip_overseas', 'travel'] },
     { id: 'x5s_hotel', label: '호텔 · 시설과 도착 루틴', pick: ['trip_domestic', 'trip_overseas', 'biz_domestic', 'biz_overseas'], items: ['x5tr13', 'x5tr15', 'x5tr14'], topics: ['travel', 'hotel', 'biz'] },
     { id: 'x5s_home', label: '집 · 지금 사는 집', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hm02', 'x5hm03', 'x5hm07'], topics: ['home', 'family'] },
@@ -241,6 +247,9 @@ const COMBO_SETS = {
   /* 롤플레이 (11~13번) */
   roleplay: [
     { id: 'rp_mp3', label: '음악 기기 구매·고장', items: ['rp301', 'rp302', 'rp303'], topics: ['music', 'tech', 'device'] },
+    /* 2026-12-12 — 실제 시험 MP3 롤플레이 3문항(친구에게 질문 → 빌린 MP3 고장 대안 → 기기 고장 경험).
+       11·12번은 매장이 아니라 친구에게 거는 전화라 rp301·rp302 와 다른 문항으로 넣었다. */
+    { id: 'rp_mp3friend', label: 'MP3 플레이어 · 친구에게 묻고 고장 대안', items: ['rp332', 'rp333', 'rp334'], topics: ['music', 'tech', 'appliance'] },
     { id: 'rp_parkclose', label: '공원 약속·휴장', items: ['rp304', 'rp305', 'rp306'], topics: ['park'] },
     { id: 'rp_directions', label: '길 안내·공사', items: ['rp307', 'rp308', 'rp309'], topics: ['drive', 'transit', 'park'] },
     { id: 'rp_lockeddoor', label: '늦은 도착·문 잠김', items: ['rp310', 'rp311', 'rp312'], topics: ['travel', 'trip_domestic', 'trip_overseas'] },

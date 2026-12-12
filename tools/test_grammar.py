@@ -70,6 +70,9 @@ CASES = [
     ('묘사', "I have a dog and a cat. My dog likes to run in the park, and my cat sleeps all day.", {'tense': 0, 'article': 0, 'plural': 0}),
     ('이슈', "I think it is a big problem because many people do not have time to cook at home.", {'tense': 0, 'article': 0, 'plural': 0}),
     ('롤플레이', "I would like to book a table for two people at seven. Is there a window seat?", {'tense': 0, 'article': 0, 'plural': 0}),
+    # 약어는 글자 이름으로 읽는다 — an MP3(em) · a USB(you)
+    ('롤플레이', "I want to buy an MP3 player, and I need a USB cable for it.", {'tense': 0, 'article': 0, 'plural': 0}),
+    ('롤플레이', "I want to buy a MP3 player this weekend.", {'article': 1}),
     ('과거경험', "Last year I go to the beach with my family.", {'tense': 1}),
     ('과거경험', "When I was young, my family move to another city.", {'tense': 1}),
     ('묘사', "There are three room in my apartment.", {'plural': 1}),

@@ -142,6 +142,8 @@
 
   /* 모음 소리로 읽는 h 예외 → an */
   const H_VOWEL = mkSet(['hour', 'hours', 'honest', 'honor', 'honour', 'heir']);
+  /* 약어는 글자 이름으로 읽는다 — 첫 글자 이름이 모음으로 시작하면 an (MP3·MRI → an, USB → a) */
+  const LETTER_VOWEL = mkSet(['a', 'e', 'f', 'h', 'i', 'l', 'm', 'n', 'o', 'r', 's', 'x']);
   /* 자음 소리로 읽는 u/eu/one 예외 → a */
   const U_CONSONANT = mkSet([
     'university', 'universities', 'unique', 'unit', 'union', 'uniform', 'user', 'users',
@@ -302,6 +304,7 @@
   }
   function isVowelSound(w) {
     if (H_VOWEL[w]) return true;
+    if (/^[a-z]{1,5}[0-9]+$/.test(w)) return !!LETTER_VOWEL[w[0]];  /* MP3·MRI·USB 같은 약어 */
     if (/^x[-']?/.test(w)) return true;            /* x-ray → an x-ray */
     if (U_CONSONANT[w] || /^one[-']/.test(w) || /^eu/.test(w)) return false;
     return /^[aeiou]/.test(w);
@@ -537,7 +540,7 @@
       const low = sent.toLowerCase();
 
       /* A1 · a + 모음소리 */
-      low.replace(/\ba\s+([a-z][a-z'-]*)/g, (m, w, idx) => {
+      low.replace(/\ba\s+([a-z][a-z0-9'-]*)/g, (m, w, idx) => {
         if (isVowelSound(w)) {
           out.push({
             type: 'article', rule: 'A1', sev: 'high',
@@ -550,7 +553,7 @@
       });
 
       /* A2 · an + 자음소리 */
-      low.replace(/\ban\s+([a-z][a-z'-]*)/g, (m, w) => {
+      low.replace(/\ban\s+([a-z][a-z0-9'-]*)/g, (m, w) => {
         if (!isVowelSound(w)) {
           out.push({
             type: 'article', rule: 'A2', sev: 'high',

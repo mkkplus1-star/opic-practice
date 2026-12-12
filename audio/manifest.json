@@ -87,6 +87,10 @@
 "bytes": 33120,
 "file": "br12.mp3"
 },
+"cf11": {
+"bytes": 60624,
+"file": "cf11.mp3"
+},
 "ck01": {
 "bytes": 29232,
 "file": "ck01.mp3"
@@ -626,6 +630,18 @@
 "rp331": {
 "bytes": 93888,
 "file": "rp331.mp3"
+},
+"rp332": {
+"bytes": 104976,
+"file": "rp332.mp3"
+},
+"rp333": {
+"bytes": 87120,
+"file": "rp333.mp3"
+},
+"rp334": {
+"bytes": 82800,
+"file": "rp334.mp3"
 },
 "rq01": {
 "bytes": 75456,
