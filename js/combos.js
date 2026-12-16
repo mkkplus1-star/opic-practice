@@ -289,7 +289,8 @@ const COMBO_SETS = {
     { id: 'x5m_cycling', label: '자전거 · 비교와 구매 문의', items: ['m_cy01', 'm_cy02'], topics: ['cycling'] },
     { id: 'm_home_role', label: '집 · 역할 비교와 질문', items: ['mh01', 'mh02'], topics: ['home', 'family'] },
     { id: 'm_season', label: '날씨 · 특징과 질문', items: ['wf01', 'mw01'], topics: ['weather'] },
-    { id: 'm_tech', label: '휴대폰 · 5년 변화와 기능 문의', items: ['tc21', 'mp01'], topics: ['mobile', 'tech'] }
+    { id: 'm_tech', label: '휴대폰 · 5년 변화와 기능 문의', items: ['tc21', 'mp01'], topics: ['mobile', 'tech'] },
+    { id: 'n26m_internet', label: '인터넷 · 경험과 변화', items: ['n26in01', 'n26in02'], topics: ['internet', 'tech'] }
   ],
 
   /* 어드밴스 (난이도 5~6의 14~15번, 비교·분석 → 사회 이슈) */
@@ -311,7 +312,8 @@ const COMBO_SETS = {
     { id: 'ad_art120', label: '그림 · 화가 비교와 AI 논쟁', level: 5, items: ['ad_art01', 'ad_art02'], topics: ['drawing', 'art'] },
     { id: 'ad_work120', label: '직업 · 제품 변화와 인기', level: 5, items: ['ad_wk01', 'ad_wk02'], topics: ['work', 'industry'] },
     { id: 'a_gathering', label: '모임 · 도시와 시골, 불만', level: 6, items: ['ag01', 'ag02'], topics: ['gathering'] },
-    { id: 'a_news', label: '사회 이슈 · 생활비와 SNS', level: 6, items: ['an01', 'an02'], topics: ['issue', 'community'] }
+    { id: 'a_news', label: '사회 이슈 · 생활비와 SNS', level: 6, items: ['an01', 'an02'], topics: ['issue', 'community'] },
+    { id: 'n26a_envtech', label: '환경·기술 · 변화와 의견', level: 5, items: ['n26en01', 'n26tc01'], topics: ['environment', 'tech'] }
   ]
 };
 
