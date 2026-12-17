@@ -69,6 +69,19 @@
    "hobby"
   ]
  },
+ "ad_person": {
+  "items": [
+   "et11",
+   "x5et01"
+  ],
+  "kind": "advanced",
+  "label": "가족·친구 · 한 사람 소개와 비교",
+  "note": "2026-11-18 응시(AL) 마지막 문항. https://tami-u.tistory.com/84",
+  "source": "handoff-20261218",
+  "topics": [
+   "family"
+  ]
+ },
  "ad_shop120": {
   "items": [
    "v046",
@@ -78,6 +91,19 @@
   "label": "쇼핑 · 과거와 매장 전략",
   "topics": [
    "shopping"
+  ]
+ },
+ "ad_technew": {
+  "items": [
+   "tc41",
+   "tc42"
+  ],
+  "kind": "advanced",
+  "label": "기술 · 새 기술과 사회 영향",
+  "note": "2026-09-06 복기 기술 세트(14·15번). https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419",
+  "source": "handoff-20261218",
+  "topics": [
+   "tech"
   ]
  },
  "ad_vacation120": {
@@ -90,6 +116,19 @@
   "topics": [
    "vacation",
    "travel"
+  ]
+ },
+ "ad_weather": {
+  "items": [
+   "x5wt02",
+   "wt11"
+  ],
+  "kind": "advanced",
+  "label": "날씨 · 변화와 뉴스",
+  "note": "2025-07-28 실제 응시(AL) 15번. https://www.youtube.com/watch?v=YiEpnsYnUns (그린오픽, 2025-08-14)",
+  "source": "handoff-20261218",
+  "topics": [
+   "weather"
   ]
  },
  "ad_work120": {
@@ -445,6 +484,21 @@
    "travel"
   ]
  },
+ "rp_workid": {
+  "items": [
+   "rp340",
+   "rp341",
+   "rp342"
+  ],
+  "kind": "roleplay",
+  "label": "입사 후 사원증 · 발급과 오타",
+  "note": "2026-08-28 실제 시험(6-6, AL) 11~13번. 발문 영어 원문: https://www.youtube.com/watch?v=W7ZWwlbmXPo (연수연 2026-09-25), 같은 시험 후기 https://m.blog.naver.com/sophia4902/224422703606",
+  "source": "handoff-20261218",
+  "topics": [
+   "work",
+   "biz"
+  ]
+ },
  "sv_badminton": {
   "items": [
    "bd01",
@@ -455,6 +509,21 @@
   "label": "배드민턴 · 장소와 경기",
   "topics": [
    "badminton"
+  ]
+ },
+ "sv_badminton2": {
+  "items": [
+   "bd01",
+   "bd11",
+   "bd02"
+  ],
+  "kind": "survey",
+  "label": "배드민턴 · 준비와 경험",
+  "note": "2026-02-09 IH 후기 배드민턴 콤보 1번(bd11) 추가. https://m.blog.naver.com/success_fail_story/224177165026",
+  "source": "handoff-20261218",
+  "topics": [
+   "badminton",
+   "exercise"
   ]
  },
  "sv_bar": {
@@ -588,6 +657,20 @@
   ],
   "kind": "survey",
   "label": "게임 · 종류와 규칙",
+  "topics": [
+   "game"
+  ]
+ },
+ "sv_game2": {
+  "items": [
+   "gm01",
+   "gm12",
+   "gm13"
+  ],
+  "kind": "survey",
+  "label": "게임 · 마음가짐과 변화",
+  "note": "같은 후기 5~7번 중 6·7번(gm12·gm13)을 새로 넣고 5번은 기존 gm01 로 대체(같은 문항이라 중복 제외).",
+  "source": "handoff-20261218",
   "topics": [
    "game"
   ]
@@ -842,6 +925,20 @@
    "school"
   ]
  },
+ "sv_school2": {
+  "items": [
+   "sc11",
+   "sc12",
+   "sc13"
+  ],
+  "kind": "survey",
+  "label": "학교 · 선생님과 프로젝트",
+  "note": "2026-11-15 대학연합 IH 후기(6-6) 8~10번 복기. https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661",
+  "source": "handoff-20261218",
+  "topics": [
+   "school"
+  ]
+ },
  "sv_shop120": {
   "items": [
    "v042",
@@ -936,6 +1033,20 @@
   ],
   "kind": "survey",
   "label": "TV · 저녁과 채널",
+  "topics": [
+   "tv"
+  ]
+ },
+ "sv_tv2": {
+  "items": [
+   "tv11",
+   "tv03",
+   "tv12"
+  ],
+  "kind": "survey",
+  "label": "TV · 좋아하는 쇼와 변화",
+  "note": "2026-09-06 시험 복기 TV쇼 세트. https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419",
+  "source": "handoff-20261218",
   "topics": [
    "tv"
   ]
@@ -1590,6 +1701,21 @@
    "travel"
   ]
  },
+ "x6d_phone": {
+  "items": [
+   "mp11",
+   "tc21",
+   "x5tc10"
+  ],
+  "kind": "drop",
+  "label": "휴대폰 · 고른 과정과 변화",
+  "note": "2026-05-10 AL 후기 기계 1문제(mp11). https://brunch.co.kr/@angiethinks/118",
+  "source": "handoff-20261218",
+  "topics": [
+   "mobile",
+   "tech"
+  ]
+ },
  "x6d_tech": {
   "items": [
    "tc31",
@@ -1602,6 +1728,21 @@
   "topics": [
    "tech",
    "internet"
+  ]
+ },
+ "x6d_work": {
+  "items": [
+   "wk11",
+   "wk12",
+   "wk13"
+  ],
+  "kind": "drop",
+  "label": "직장 · 환경 묘사와 첫 직장",
+  "note": "2026-09-06 복기의 Workplace 세트. https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419",
+  "source": "handoff-20261218",
+  "topics": [
+   "work",
+   "biz"
   ]
  },
  "x6s_cafe2": {

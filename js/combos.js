@@ -110,7 +110,14 @@ const SURVEY_EXTRA = {
   hiking: ['sv_hike120'],
   cooking: ['sv_cook2'],
   performance: ['sv_perf2'],
-  concert: ['sv_perf2']
+  concert: ['sv_perf2'],
+  /* 2026-12-18 — 2025~2026 응시 후기로 확인한 두 번째 각도 */
+  student: ['sv_school2'],
+  degree: ['sv_school2'],
+  lifelong: ['sv_school2'],
+  game: ['sv_game2'],
+  badminton: ['sv_badminton2'],
+  tv: ['sv_tv2']
 };
 
 /* 운동 관련 서베이 항목 — 이 중 하나라도 고르지 않았거나 "운동을 전혀 하지 않음"만
@@ -191,7 +198,15 @@ const COMBO_SETS = {
     { id: 'sv_perf2', label: '공연 · 관람과 기억', pick: ['concert', 'performance'], items: ['pf01', 'pf02', 'pf03'], topics: ['concert', 'performance', 'music'] },
     { id: 'sv_fashion', label: '패션 · 옷차림과 유행', pick: ['shopping'], items: ['x5fs01', 'x5fs02', 'x5fs03'], topics: ['fashion', 'shopping'] },
     { id: 'sv_home_role', label: '집안일 · 어릴 적 역할과 기억', pick: ['alone', 'family', 'roommate', 'dorm'], items: ['x5hw03', 'hm03', 'x5hw05'], topics: ['home', 'housework'] },
-    { id: 'sv_pet2', label: '반려동물 · 첫 주와 하루', pick: ['pet'], items: ['pt11', 'pt12', 'pt13'], topics: ['pet'] }
+    { id: 'sv_pet2', label: '반려동물 · 첫 주와 하루', pick: ['pet'], items: ['pt11', 'pt12', 'pt13'], topics: ['pet'] },
+    /* 2026-12-18 — 2026-11-15 대학연합 실제 시험(school 돌발) 복기: 선생님 묘사 → 프로젝트 → 재미있는 일 */
+    { id: 'sv_school2', label: '학교 · 선생님과 프로젝트', pick: ['student', 'degree', 'lifelong'], items: ['sc11', 'sc12', 'sc13'], topics: ['school'] },
+    /* 2026-12-18 — 같은 시험 게임 콤보: 종류와 규칙(기존 gm01) → 게임할 때 마음가짐 → 옛날 게임과 지금 게임 비교 */
+    { id: 'sv_game2', label: '게임 · 마음가짐과 변화', pick: ['game'], items: ['gm01', 'gm12', 'gm13'], topics: ['game'] },
+    /* 2026-12-18 — 2026-02-09 IH 후기 배드민턴 콤보: 장소 묘사 → 준비물과 루틴 → 경험 */
+    { id: 'sv_badminton2', label: '배드민턴 · 준비와 경험', pick: ['badminton'], items: ['bd01', 'bd11', 'bd02'], topics: ['badminton', 'exercise'] },
+    /* 2026-12-18 — 2026-09-06 복기 TV쇼 콤보: 좋아하는 쇼 → 최근에 본 쇼 → 어릴 때와 지금 비교 */
+    { id: 'sv_tv2', label: 'TV · 좋아하는 쇼와 변화', pick: ['tv'], items: ['tv11', 'tv03', 'tv12'], topics: ['tv'] }
   ],
 
   /* 돌발 : 서베이와 무관하게 나오는 생활 주제 (8~10번) */
@@ -241,7 +256,11 @@ const COMBO_SETS = {
     { id: 'dr_concert2', label: '공연 · 라이브와 예매 취소', items: ['x5mu04', 'x5mu08', 'x5mu09'], topics: ['concert', 'performance'] },
     /* 2026-12-12 — 기술 돌발 기출 콤보 (사람들이 쓰는 기술 → 기술 하나의 10년 변화 → 기기 고장 경험).
        세 문항 모두 https://m.blog.naver.com/sampi52/222876281289 의 영어 발문 그대로. */
-    { id: 'x6d_tech', label: '기술 · 쓰는 기술과 10년 변화', items: ['tc31', 'tc32', 'tc33'], topics: ['tech', 'internet'] }
+    { id: 'x6d_tech', label: '기술 · 쓰는 기술과 10년 변화', items: ['tc31', 'tc32', 'tc33'], topics: ['tech', 'internet'] },
+    /* 2026-12-18 — 2026-09-06 복기의 Workplace 세트: 지역 직장 묘사 → 직장 환경 변화 → 첫 직장 */
+    { id: 'x6d_work', label: '직장 · 환경 묘사와 첫 직장', items: ['wk11', 'wk12', 'wk13'], topics: ['work', 'biz'] },
+    /* 2026-12-18 — 2026-05-10 AL 후기: 쓰는 휴대폰을 고른 과정 → 5년 사이 변화 → 기술 고장 경험 */
+    { id: 'x6d_phone', label: '휴대폰 · 고른 과정과 변화', items: ['mp11', 'tc21', 'x5tc10'], topics: ['mobile', 'tech'] }
   ],
 
   /* 롤플레이 (11~13번) */
@@ -272,7 +291,9 @@ const COMBO_SETS = {
        11번 여행사 문의(x5rp01) → 12번 항공편 취소(rp331, 네이버 블로그 기출)
        → 13번 항공권 취소 경험(v102). 12번만 새 문항이고 나머지는 이미
        출처가 기록된 문항을 그대로 쓰다. */
-    { id: 'rp_travelcancel', label: '해외여행 · 여행사 문의와 항공편 취소', items: ['x5rp01', 'rp331', 'v102'], topics: ['trip_overseas', 'travel'] }
+    { id: 'rp_travelcancel', label: '해외여행 · 여행사 문의와 항공편 취소', items: ['x5rp01', 'rp331', 'v102'], topics: ['trip_overseas', 'travel'] },
+    /* 2026-12-18 — 2026-08-28 실제 시험(6-6) 11~13번 그대로: 사원증 발급 질문 → 이름 오타 대안 → 사원증 문제 경험 */
+    { id: 'rp_workid', label: '입사 후 사원증 · 발급과 오타', items: ['rp340', 'rp341', 'rp342'], topics: ['work', 'biz'] }
   ],
 
   /* 난이도 3~4의 14~15번 (비교 → 같은 주제로 질문하기) */
@@ -313,7 +334,13 @@ const COMBO_SETS = {
     { id: 'ad_work120', label: '직업 · 제품 변화와 인기', level: 5, items: ['ad_wk01', 'ad_wk02'], topics: ['work', 'industry'] },
     { id: 'a_gathering', label: '모임 · 도시와 시골, 불만', level: 6, items: ['ag01', 'ag02'], topics: ['gathering'] },
     { id: 'a_news', label: '사회 이슈 · 생활비와 SNS', level: 6, items: ['an01', 'an02'], topics: ['issue', 'community'] },
-    { id: 'n26a_envtech', label: '환경·기술 · 변화와 의견', level: 5, items: ['n26en01', 'n26tc01'], topics: ['environment', 'tech'] }
+    { id: 'n26a_envtech', label: '환경·기술 · 변화와 의견', level: 5, items: ['n26en01', 'n26tc01'], topics: ['environment', 'tech'] },
+    /* 2026-12-18 — 2026-09-06 복기 기술 세트: 요즘 뜨는 새 기술 → AI·GPS가 사회에 미치는 영향 */
+    { id: 'ad_technew', label: '기술 · 새 기술과 사회 영향', level: 6, items: ['tc41', 'tc42'], topics: ['tech'] },
+    /* 2026-12-18 — 2025-07 실제 응시 15번: 날씨 변화 → 날씨 관련 뉴스 */
+    { id: 'ad_weather', label: '날씨 · 변화와 뉴스', level: 5, items: ['x5wt02', 'wt11'], topics: ['weather'] },
+    /* 2026-12-18 — 2026-11-18 AL 후기 14·15번: 한 사람 소개 → 두 사람 비교 */
+    { id: 'ad_person', label: '가족·친구 · 한 사람 소개와 비교', level: 5, items: ['et11', 'x5et01'], topics: ['family'] }
   ]
 };
 

@@ -76,6 +76,18 @@
    "https://m.blog.naver.com/mint1680/223319790176"
   ]
  },
+ "bd11": {
+  "names": [
+   "모아앙 · 2026-02-09 오픽 IH 후기(난이도 6-6, 역삼 메이플넥스)"
+  ],
+  "note": "배드민턴 콤보 1번(준비물) 한국어 복기.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://m.blog.naver.com/success_fail_story/224177165026"
+  ]
+ },
  "br11": {
   "names": [
    "platypus137 · 2025-05-07 IH 후기"
@@ -176,6 +188,42 @@
   "tier": "C",
   "urls": [
    "https://m.blog.naver.com/mint1680/223319790176"
+  ]
+ },
+ "et11": {
+  "names": [
+   "우타미 · 2026-11-23 「일본어 한자 몰라도 오픽 AL 받음」(2026-11-18 응시, AL)"
+  ],
+  "note": "마지막 문항(친구·가족 중 한 명 소개) 한국어 복기.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://tami-u.tistory.com/84"
+  ]
+ },
+ "gm12": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-15 대학연합 IH 후기(난이도 6-6, 8~10·5~7번 복기)"
+  ],
+  "note": "응시자가 한국어로 복기한 질문. 영어 발문은 OPIc 형식으로 옮겼다(원문 한국어는 js/questions-19.js 주석).",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661"
+  ]
+ },
+ "gm13": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-15 대학연합 IH 후기(난이도 6-6, 8~10·5~7번 복기)"
+  ],
+  "note": "응시자가 한국어로 복기한 질문. 영어 발문은 OPIc 형식으로 옮겼다(원문 한국어는 js/questions-19.js 주석).",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661"
   ]
  },
  "hd01": {
@@ -340,6 +388,18 @@
    "https://varsika.tistory.com/928"
   ]
  },
+ "mp11": {
+  "names": [
+   "angie 앤지 · 2026-05-10 3주 만에 AL 후기(난이도 6-6, 문제 유형 정리)"
+  ],
+  "note": "기계 1문제(휴대폰 선택 과정) 한국어 복기.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://brunch.co.kr/@angiethinks/118"
+  ]
+ },
  "mw01": {
   "names": [
    "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
@@ -349,6 +409,146 @@
   "tier": "B",
   "urls": [
    "https://kora1492.tistory.com/325"
+  ]
+ },
+ "n26cl01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26cl02": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26en01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26hl01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26hl02": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26in01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26in02": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26rp01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26rp02": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
+  ]
+ },
+ "n26tc01": {
+  "names": [
+   "달달에듀 2026-11 2주차 모의고사(난이도 5-5, 2026-11-12)",
+   "달달에듀 2026-11 3주차 모의고사(난이도 6-6, 2026-11-19)"
+  ],
+  "note": "기출이 아닌 모의고사 문항(js/questions-19.js 주석). 2026-12-17 다른 작업에서 추가.",
+  "source": "handoff-20261217",
+  "source_type": "mock",
+  "tier": "C",
+  "urls": [
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w2-5-5",
+   "https://opic.daldaledu.com/blog/opic-mock-2026-11-w3-6-6"
   ]
  },
  "on01": {
@@ -451,6 +651,82 @@
    "https://m.blog.naver.com/jce03rs/224398363797"
   ]
  },
+ "r26rc01": {
+  "names": [
+   "youbeen · 2025-09-27 응시 후기(IH→AL)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 새로 쓴 재구성 문항.",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://www.youbeen.com/entry/OPIC-IH-%EB%95%8C%EB%B3%B4%EB%8B%A4-%EC%A4%80%EB%B9%84-%EB%8D%9C%ED%95%98%EA%B3%A0-AL-%EB%B0%9B%EC%9D%80-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "r26rc02": {
+  "names": [
+   "youbeen · 2025-09-27 응시 후기(IH→AL)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 새로 쓴 재구성 문항.",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://www.youbeen.com/entry/OPIC-IH-%EB%95%8C%EB%B3%B4%EB%8B%A4-%EC%A4%80%EB%B9%84-%EB%8D%9C%ED%95%98%EA%B3%A0-AL-%EB%B0%9B%EC%9D%80-%ED%9B%84%EA%B8%B0"
+  ]
+ },
+ "r26sa01": {
+  "names": [
+   "인포팝콘 · 2026-12-11 첫 응시 후기(IM2)",
+   "인스타그램 · 2026-11-24 강사 응시 후기(미용실 새 세트)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 발문·답변을 새로 쓴 재구성 문항(js/questions-20.js 주석).",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://infopopcorn.com/review-of-my-first-opic-exam-achieving-im2-and-a-comparison-with-toeic-speaking-december-2026/",
+   "https://www.instagram.com/p/DgH3dyrmO7u/"
+  ]
+ },
+ "r26sa02": {
+  "names": [
+   "인포팝콘 · 2026-12-11 첫 응시 후기(IM2)",
+   "인스타그램 · 2026-11-24 강사 응시 후기(미용실 새 세트)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 발문·답변을 새로 쓴 재구성 문항(js/questions-20.js 주석).",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://infopopcorn.com/review-of-my-first-opic-exam-achieving-im2-and-a-comparison-with-toeic-speaking-december-2026/",
+   "https://www.instagram.com/p/DgH3dyrmO7u/"
+  ]
+ },
+ "r26tv01": {
+  "names": [
+   "인스타그램 · 2026-11-24 강사 응시 후기(미디어 시청 방식 변화)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 새로 쓴 재구성 문항.",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://www.instagram.com/p/DgH3dyrmO7u/"
+  ]
+ },
+ "r26wt01": {
+  "names": [
+   "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
+  ],
+  "note": "후기에서 주제·질문 방향만 가져와 새로 쓴 재구성 문항.",
+  "source": "handoff-20261217",
+  "source_type": "supplement",
+  "tier": "B",
+  "urls": [
+   "https://kora1492.tistory.com/325"
+  ]
+ },
  "rc01": {
   "names": [
    "김형훈 · 2025-06-21 돌발 script 정리"
@@ -544,6 +820,48 @@
    "https://opicmansur.com/%EC%98%A4%ED%94%BD-mp3-%EB%A1%A4%ED%94%8C%EB%A0%88%EC%9D%B4-%EC%BD%A4%EB%B3%B4-%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8-ih-al/"
   ]
  },
+ "rp340": {
+  "names": [
+   "연수연 · 2026-09-25 「이렇게 짧아도 AL 나옵니다. 오픽 AL 실제 답변 (최신 2026 ver.)」(2026-08-28 응시, 6-6, AL)",
+   "연수연 · 2026-09-25 네이버 블로그 후기·답변 정리(같은 시험)"
+  ],
+  "note": "11~13번 발문은 영상에서 다시 들려준 영어 문장 그대로.",
+  "source": "handoff-20261218",
+  "source_type": "review",
+  "tier": "A",
+  "urls": [
+   "https://www.youtube.com/watch?v=W7ZWwlbmXPo",
+   "https://m.blog.naver.com/sophia4902/224422703606"
+  ]
+ },
+ "rp341": {
+  "names": [
+   "연수연 · 2026-09-25 「이렇게 짧아도 AL 나옵니다. 오픽 AL 실제 답변 (최신 2026 ver.)」(2026-08-28 응시, 6-6, AL)",
+   "연수연 · 2026-09-25 네이버 블로그 후기·답변 정리(같은 시험)"
+  ],
+  "note": "11~13번 발문은 영상에서 다시 들려준 영어 문장 그대로.",
+  "source": "handoff-20261218",
+  "source_type": "review",
+  "tier": "A",
+  "urls": [
+   "https://www.youtube.com/watch?v=W7ZWwlbmXPo",
+   "https://m.blog.naver.com/sophia4902/224422703606"
+  ]
+ },
+ "rp342": {
+  "names": [
+   "연수연 · 2026-09-25 「이렇게 짧아도 AL 나옵니다. 오픽 AL 실제 답변 (최신 2026 ver.)」(2026-08-28 응시, 6-6, AL)",
+   "연수연 · 2026-09-25 네이버 블로그 후기·답변 정리(같은 시험)"
+  ],
+  "note": "11~13번 발문은 영상에서 다시 들려준 영어 문장 그대로.",
+  "source": "handoff-20261218",
+  "source_type": "review",
+  "tier": "A",
+  "urls": [
+   "https://www.youtube.com/watch?v=W7ZWwlbmXPo",
+   "https://m.blog.naver.com/sophia4902/224422703606"
+  ]
+ },
  "rq01": {
   "names": [
    "바르시카 · 2026-04-24 오픽 최신 기출 문제 취합"
@@ -597,6 +915,42 @@
   "tier": "B",
   "urls": [
    "https://m.blog.naver.com/jack9978/224076438003"
+  ]
+ },
+ "sc11": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-15 대학연합 IH 후기(난이도 6-6, 8~10·5~7번 복기)"
+  ],
+  "note": "응시자가 한국어로 복기한 질문. 영어 발문은 OPIc 형식으로 옮겼다(원문 한국어는 js/questions-19.js 주석).",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661"
+  ]
+ },
+ "sc12": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-15 대학연합 IH 후기(난이도 6-6, 8~10·5~7번 복기)"
+  ],
+  "note": "응시자가 한국어로 복기한 질문. 영어 발문은 OPIc 형식으로 옮겼다(원문 한국어는 js/questions-19.js 주석).",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661"
+  ]
+ },
+ "sc13": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-11-15 대학연합 IH 후기(난이도 6-6, 8~10·5~7번 복기)"
+  ],
+  "note": "응시자가 한국어로 복기한 질문. 영어 발문은 OPIc 형식으로 옮겼다(원문 한국어는 js/questions-19.js 주석).",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=51661"
   ]
  },
  "sn01": {
@@ -701,6 +1055,54 @@
    "https://m.blog.naver.com/sampi52/222876281289"
   ]
  },
+ "tc41": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "tc42": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "tv11": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "tv12": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
  "wf01": {
   "names": [
    "kora1492 · 2025-11-26 시청센터 응시 후기(4-4)"
@@ -710,6 +1112,54 @@
   "tier": "B",
   "urls": [
    "https://kora1492.tistory.com/325"
+  ]
+ },
+ "wk11": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "wk12": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "wk13": {
+  "names": [
+   "오픽 마이너 갤러리 · 2026-09-06 시험 직후 복기(난이도 5-5, 세트별 정리)"
+  ],
+  "note": "세트별로 주제·문항을 한국어로 적은 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=50419"
+  ]
+ },
+ "wt11": {
+  "names": [
+   "그린오픽 · 2025-08-14 「오픽 최신기출공개(25년7월)」(2025-07-28 실제 응시, AL)"
+  ],
+  "note": "15번(날씨 관련 기사)을 영상에서 한국어로 복기. 영어 발문은 OPIc 형식으로 옮겼다.",
+  "source": "handoff-20261218",
+  "source_type": "review_ko",
+  "tier": "A",
+  "urls": [
+   "https://www.youtube.com/watch?v=YiEpnsYnUns"
   ]
  }
 }

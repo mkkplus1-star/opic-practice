@@ -19,8 +19,9 @@ import sys
 import edge_tts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js', 'js/questions-16.js', 'js/questions-17.js', 'js/questions-18.js',
-       'js/roleplay-4.js', 'js/roleplay-5.js', 'js/roleplay-6.js']
+SRC = ['js/data.js', 'js/questions-13.js', 'js/questions-14.js', 'js/questions-15.js', 'js/questions-16.js', 'js/questions-17.js', 'js/questions-18.js', 'js/questions-19.js', 'js/questions-20.js',
+       'js/questions-21.js', 'js/roleplay-4.js', 'js/roleplay-5.js', 'js/roleplay-6.js',
+       'js/roleplay-7.js']
 OUT = os.path.join(ROOT, 'audio')
 VOICE = 'en-US-AvaMultilingualNeural'
 RATE = '-5%'          # 실제 OPIc 화자와 비슷한 속도 (살짝 천천히)

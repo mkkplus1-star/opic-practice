@@ -118,7 +118,8 @@ def run_cases(ctx):
 
 def load_qdb(ctx):
     for name in ['data.js', 'questions-13.js', 'questions-14.js', 'questions-15.js', 'questions-16.js', 'questions-17.js', 'questions-18.js',
-                 'roleplay-4.js', 'roleplay-5.js', 'roleplay-6.js']:
+                 'questions-19.js', 'questions-20.js', 'questions-21.js',
+                 'roleplay-4.js', 'roleplay-5.js', 'roleplay-6.js', 'roleplay-7.js']:
         path = os.path.join(JS, name)
         if os.path.exists(path):
             with open(path, encoding='utf-8') as f:
