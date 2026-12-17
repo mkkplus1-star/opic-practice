@@ -228,6 +228,15 @@ a:hover{text-decoration:underline}
 .rec-opt{display:flex;align-items:center;gap:6px;margin:-2px 0 4px;font-size:.74rem;color:var(--muted-2);cursor:pointer}
 .rec-opt input{width:15px;height:15px;accent-color:#6ea8fe;cursor:pointer}
 .chrome-hint{display:block;margin:0 0 12px;font-size:.78rem;color:#8fc9ff;text-decoration:underline}
+.mic-level{display:inline-block;width:90px;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;vertical-align:middle}
+.mic-level i{display:block;height:100%;width:0;background:#7fe3c0;border-radius:999px;transition:width .15s}
+.mic-level[hidden]{display:none}
+.stt-interim{margin:0 0 8px;font-size:.85rem;font-style:italic;color:var(--muted-2);min-height:1.2em}
+.stt-interim[hidden]{display:none}
+.stt-review{margin-top:10px;font-size:.78rem;color:#f3c26b;line-height:1.7}
+.stt-review[hidden]{display:none}
+.stt-review .seg{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border:1px solid rgba(245,196,81,.45);border-radius:999px;background:rgba(245,196,81,.08);color:#f3e2b8;font-size:.76rem;cursor:pointer;font-family:inherit}
+.stt-review .seg:hover{background:rgba(245,196,81,.18)}
 .q-combo{margin:6px 0 0;font-size:.74rem;font-weight:700;color:#8fc9ff;letter-spacing:.01em}
 .q-combo[hidden]{display:none}
 .answer-box{width:100%;background:#0c1526;border:1px solid var(--line-2);border-radius:12px;color:var(--text);padding:14px;font-size:.94rem;line-height:1.6;font-family:inherit;resize:vertical;min-height:180px}

@@ -155,6 +155,9 @@
     recogSessionGotResult: false,
     recogBackoff: 0,
     manualEdit: false,
+    sttLowSegs: [],       /* confidence 낮은 확정 구간 — 확인·수정 안내용 */
+    lastResultAt: 0,      /* 마지막 인식 결과 시각 — 무음 안내용 */
+    noSpeechWarned: false,
     result: null,
     /* 긴 침묵 감지 상태 (문항마다 초기화) */
     pause: { started: false, silenceStart: 0, count: 0, totalSec: 0, lastResultAt: 0,
@@ -742,7 +745,13 @@
     S.sttAutoPeriod = false;
     S.sttConf = [];
     S.sttUsed = false;
+    S.sttLowSegs = [];
+    S.lastResultAt = 0;
+    S.noSpeechWarned = false;
     S.recogBackoff = 0;
+    paintInterim('');
+    paintSttReview();
+    paintMicLevel(0);
     S.replayUsed = 0;
     S.replayLeft = (S.optReplay && S.mode === 'exam') ? 1 : 99;
     S.heardOnce = false;
@@ -1005,6 +1014,78 @@
     el.dataset.tone = tone || '';
   }
 
+  /* 확정 전 임시 인식문 — 답변 상자와 분리해 보여 준다 (채점에 섞이지 않게) */
+  function paintInterim(t) {
+    const el = $('#sttInterim');
+    if (!el) return;
+    el.textContent = t ? '… ' + t : '';
+    el.hidden = !t;
+  }
+
+  /* 마이크 입력 레벨 (녹음 스트림이 있을 때만 실제로 움직인다) */
+  function paintMicLevel(rms) {
+    const wrap = $('#micLevel'), fill = $('#micLevelFill');
+    if (!wrap || !fill) return;
+    if (!S.recWanted) { wrap.hidden = true; fill.style.width = '0'; return; }
+    wrap.hidden = false;
+    fill.style.width = Math.min(100, Math.round((rms || 0) * 420)) + '%';
+  }
+
+  /* confidence가 낮은 확정 구간을 눌러서 바로 고칠 수 있게 표시 */
+  function paintSttReview() {
+    const el = $('#sttReview');
+    if (!el) return;
+    const segs = S.sttLowSegs || [];
+    if (!segs.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '⚠ 인식이 불안정했던 구간입니다. 눌러서 확인하고, 틀렸으면 직접 고치거나 그 부분만 다시 말해 보세요.<br>' +
+      segs.map((s, i) => `<button type="button" class="seg" data-seg="${i}">${escapeHtml(s.text)}</button>`).join('');
+    el.onclick = (e) => {
+      const b = e.target.closest('[data-seg]');
+      if (!b) return;
+      const seg = segs[Number(b.dataset.seg)];
+      const box = $('#answerBox');
+      if (!seg || !box) return;
+      const at = box.value.indexOf(seg.text);
+      box.focus();
+      if (at !== -1) {
+        box.setSelectionRange(at, at + seg.text.length);
+        box.scrollTop = Math.max(0, (at / Math.max(1, box.value.length)) * box.scrollHeight - 60);
+      }
+    };
+  }
+
+  /* 답변 상자를 recogText로 맞춘다. 사용자가 직접 고치는 중이면 커서를 지킨다. */
+  function syncAnswerBox() {
+    const box = $('#answerBox');
+    if (!box) return;
+    const focused = document.activeElement === box;
+    const sel = focused ? box.selectionStart : null;
+    box.value = S.recogText;
+    if (focused && sel != null) {
+      const pos = Math.min(sel, box.value.length);
+      try { box.setSelectionRange(pos, pos); } catch (e) {}
+    } else {
+      box.scrollTop = box.scrollHeight;
+    }
+    updateWordCount();
+  }
+
+  /* 확정 전 interim을 버리지 않고 답변에 합친다 (중지·다음 문항 직전 동기 호출) */
+  function flushInterim() {
+    if (!S.lastInterim) { paintInterim(''); return; }
+    const m = mergeInterimStt(S.recogText, S.lastInterim);
+    if (m.merged) {
+      S.recogText = m.text;
+      S.sttUsed = true;
+      S.sttAutoPeriod = !!m.auto;
+      S.lastFinalAt = Date.now();
+    }
+    S.lastInterim = '';
+    paintInterim('');
+    syncAnswerBox();
+  }
+
   function micIntroText() {
     if (srSupported()) {
       if (IS_ANDROID && inAppBrowser()) {
@@ -1034,13 +1115,19 @@
     S.recogRestarts = 0;
     S.recogErr = '';
     S.recogActive = false;
-    S.recogText = S.recogText || '';
+    /* 이미 적힌 답변(직접 수정 포함) 뒤에 이어서 받아쓴다 */
+    const box0 = $('#answerBox');
+    if (box0 && box0.value.trim()) S.recogText = box0.value.replace(/\s+/g, ' ').trim();
+    else S.recogText = S.recogText || '';
     S.manualEdit = false;
+    S.lastResultAt = Date.now();
+    S.noSpeechWarned = false;
     S.recStart = Date.now();
     S.curDur = 0;
     S.recToken = (S.recToken || 0) + 1;
     paintRecUI(true);
-    setMicNote('🎤 음성인식을 시작합니다. 말하는 영어가 그대로 채워집니다.', 'on');
+    paintMicLevel(0);
+    setMicNote('🎤 음성인식을 시작합니다. 조용한 곳에서 마이크 가까이, 평소 속도로 말하면 인식이 가장 잘 됩니다.', 'on');
 
     /* 인식은 마이크 권한 요청과 함께 먼저 시작 — Android Chrome 마이크 점유 충돌을 피한다 */
     startRecog();
@@ -1051,6 +1138,11 @@
       const d = Math.floor((Date.now() - S.recStart) / 1000);
       $('#recTime').textContent = String(Math.floor(d / 60)).padStart(2, '0') + ':' + String(d % 60).padStart(2, '0');
       S.curDur = d;
+      /* 9초 넘게 인식 결과가 없으면 마이크·환경을 점검하게 안내 */
+      if (S.recWanted && !S.noSpeechWarned && S.lastResultAt && Date.now() - S.lastResultAt > 9000) {
+        S.noSpeechWarned = true;
+        setMicNote('🎤 목소리가 잘 안 들립니다. 마이크에 더 가까이 대고, TV·선풍기 소리를 줄인 뒤 다시 말해 보세요. 이어폰 마이크가 있으면 더 정확합니다.', 'warn');
+      }
     }, 500);
   }
 
@@ -1092,7 +1184,9 @@
   }
 
   function stopRecording(silent) {
+    flushInterim();   /* 확정 전 마지막 말을 잃지 않게 먼저 합친다 */
     S.recWanted = false;
+    paintMicLevel(0);
     if (S.recTick) { clearInterval(S.recTick); S.recTick = null; }
     if (S.recogTimer) { clearTimeout(S.recogTimer); S.recogTimer = null; }
     stopPauseWatch();
@@ -1161,6 +1255,7 @@
       sum += v * v;
     }
     const rms = Math.sqrt(sum / P.buf.length);
+    paintMicLevel(rms);
     const now = Date.now();
     if (rms > PAUSE_RMS) {
       if (P.silenceStart) {
@@ -1325,25 +1420,62 @@
     return out;
   }
 
+  /* 편집 거리 1 이내인지 (발음이 뭉개져 한 글자만 틀린 대안도 부분 인정) */
+  function sttNearWord(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  }
+
   function sttKeywordScore(text, kws) {
-    const low = ' ' + String(text || '').toLowerCase() + ' ';
+    const toks = sttTokens(text).map(sttKey).filter(Boolean);
     let n = 0;
-    kws.forEach(k => { if (k.length >= 4 && low.indexOf(k) !== -1) n++; });
+    kws.forEach(k => {
+      if (k.length < 4) return;
+      if (toks.some(t => t === k || (t.length >= 4 && (t.indexOf(k) === 0 || k.indexOf(t) === 0)))) n += 1;
+      else if (k.length >= 5 && toks.some(t => t.length >= 4 && sttNearWord(t, k))) n += 0.5;
+    });
     return n;
   }
 
   /* 문법적으로 자연스러운 대안에 주는 소폭 가산 — 반복·잡음·토막 감점 */
   const STT_FUNC = ['a', 'an', 'the', 'is', 'am', 'are', 'was', 'were', 'be', 'do', 'does', 'did', 'to', 'in', 'on', 'at', 'of', 'for', 'with', 'and', 'but', 'so', 'because', 'i', 'you', 'we', 'they', 'he', 'she', 'it', 'my', 'your', 'his', 'her', 'our', 'their', 'that', 'this', 'have', 'has', 'had', 'not', 'very', 'really'];
 
+  /* 흔한 동사 — 동사가 없는 토막·명사 나열 대안을 걸러낸다 */
+  const STT_VERBS = ['is', 'am', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did', 'go', 'goes', 'went', 'get', 'got', 'like', 'love', 'think', 'feel', 'felt', 'want', 'need', 'use', 'used', 'make', 'made', 'take', 'took', 'see', 'saw', 'live', 'lived', 'work', 'worked', 'play', 'played', 'visit', 'visited', 'enjoy', 'enjoyed', 'spend', 'spent', 'buy', 'bought', 'eat', 'ate', 'drink', 'meet', 'met', 'watch', 'watched', 'listen', 'study', 'studied', 'travel', 'traveled', 'help', 'helped', 'start', 'started', 'try', 'tried', 'keep', 'kept', 'look', 'looked', 'come', 'came', 'give', 'gave', 'find', 'found', 'tell', 'told', 'say', 'said', 'know', 'knew', 'remember', 'prefer'];
+
   function sttNaturalScore(text) {
     const w = sttTokens(text);
     if (!w.length) return 0;
     let s = 0;
     const low = String(text).toLowerCase();
-    const fn = w.filter(x => STT_FUNC.indexOf(sttKey(x)) !== -1).length / w.length;
+    const keys = w.map(sttKey);
+    const fn = keys.filter(x => STT_FUNC.indexOf(x) !== -1).length / w.length;
     if (fn >= 0.2 && fn <= 0.55) s += 2;
+    else if (w.length >= 5 && fn < 0.08) s -= 3;   /* 기능어 없는 단어 나열 */
+    if (keys.some(x => STT_VERBS.indexOf(x) !== -1 || /ed$/.test(x))) s += 2;
+    else if (w.length >= 4) s -= 3;                 /* 동사 없는 대안 */
+    /* 모음 없는 긴 토큰·자음 뭉침 = 잡음 오인식 */
+    keys.forEach(x => {
+      if (x.length >= 4 && !/[aeiouy]/.test(x)) s -= 2;
+      else if (/[^aeiou]{5,}/.test(x)) s -= 2;
+    });
     if (/(^|\s)(uh|um|er|ah)(\s|$)/.test(low)) s -= 2;
-    for (let i = 1; i < w.length; i++) if (sttKey(w[i]) && sttKey(w[i]) === sttKey(w[i - 1])) { s -= 2; break; }
+    for (let i = 1; i < w.length; i++) if (keys[i] && keys[i] === keys[i - 1]) { s -= 2; break; }
+    /* 같은 두 단어 쌍 반복 */
+    const seen = {};
+    for (let i = 1; i < keys.length; i++) {
+      const bg = keys[i - 1] + ' ' + keys[i];
+      if (seen[bg]) { s -= 2; break; }
+      seen[bg] = 1;
+    }
     return s;
   }
 
@@ -1351,7 +1483,7 @@
      (1순위 confidence가 압도적으로 높고 키워드 우위도 없으면 1순위를 그대로 둔다) */
   function pickBestAlternative(res, q) {
     const list = [];
-    const n = Math.min((res && res.length) || 0, 8);
+    const n = Math.min((res && res.length) || 0, 10);
     for (let j = 0; j < n; j++) {
       const a = res[j];
       const text = normalizeStt(a && a.transcript);
@@ -1363,7 +1495,7 @@
     const kws = questionKeywords(q);
     let best = list[0], bestScore = -1e9;
     list.forEach(c => {
-      let s = c.conf * 100 + sttKeywordScore(c.text, kws) * 10 + sttNaturalScore(c.text) * 2;
+      let s = c.conf * 100 + sttKeywordScore(c.text, kws) * 8 + sttNaturalScore(c.text) * 3;
       if (c.i === 0) s += 3;   /* 1순위 후보에 약한 가산 — 어휘가 맞는 대안은 뒤집힐 수 있다 */
       c.score = s;
       if (s > bestScore) { bestScore = s; best = c; }
@@ -1402,7 +1534,7 @@
       r.lang = 'en-US';
       r.continuous = true;        /* Android Chrome은 무시하고 끊기므로 onend에서 재시작 */
       r.interimResults = true;
-      r.maxAlternatives = 5;      /* 발음이 뭉개질 때 문항 어휘에 맞는 대안을 고르기 위해 */
+      r.maxAlternatives = 10;     /* 발음이 뭉개질 때 문항 어휘·문법에 맞는 대안을 고르기 위해 */
       S.recogSessionGotResult = false;
 
       r.onstart = () => {
@@ -1429,12 +1561,26 @@
             S.sttUsed = true;
             /* 인식 명료도(0~1) — 문항별 평균을 결과 화면에 보여 준다 */
             if (pick.confidence > 0) S.sttConf.push(pick.confidence);
+            /* 불안정한 구간은 따로 모아 확인·수정할 수 있게 한다 */
+            if (pick.confidence > 0 && pick.confidence < 0.65 && pick.text.length >= 3 &&
+                !S.sttLowSegs.some(s => s.text === pick.text)) {
+              S.sttLowSegs.push({ text: pick.text, conf: pick.confidence });
+              if (S.sttLowSegs.length > 8) S.sttLowSegs.shift();
+              paintSttReview();
+            }
           } else {
             const it = res[0] ? res[0].transcript : '';
             if (it) interimTxt = interimTxt ? interimTxt + ' ' + it : it;
           }
         }
         noteResultGap();
+        if (finalTxt || interimTxt) {
+          S.lastResultAt = now;
+          if (S.noSpeechWarned) {
+            S.noSpeechWarned = false;
+            setMicNote('🎤 듣는 중입니다. 영어로 말하면 답변이 자동으로 채워집니다.', 'on');
+          }
+        }
         if (finalTxt) {
           const gap = S.lastFinalAt ? now - S.lastFinalAt : null;
           const out = appendStt(S.recogText, finalTxt, { gapMs: gap, prevAuto: S.sttAutoPeriod });
@@ -1443,12 +1589,8 @@
           S.lastFinalAt = now;
         }
         S.lastInterim = normalizeStt(interimTxt);
-        const box = $('#answerBox');
-        if (!S.manualEdit) {
-          box.value = (S.recogText + (S.lastInterim ? ' ' + S.lastInterim : '')).trim();
-          box.scrollTop = box.scrollHeight;
-        }
-        updateWordCount();
+        paintInterim(S.lastInterim);
+        syncAnswerBox();
       };
       r.onerror = (e) => {
         const err = e.error || '';
@@ -1485,21 +1627,7 @@
         if (S.recog === r) S.recog = null;
         S.recogActive = false;
         /* 세션이 끊기기 직전까지 듣던 interim을 버리지 않고 병합한다 */
-        if (token === S.recToken && S.lastInterim) {
-          const m = mergeInterimStt(S.recogText, S.lastInterim);
-          if (m.merged) {
-            S.recogText = m.text;
-            S.sttUsed = true;
-            S.sttAutoPeriod = !!m.auto;
-            S.lastFinalAt = Date.now();
-            if (!S.manualEdit) {
-              const box = $('#answerBox');
-              if (box) { box.value = S.recogText; box.scrollTop = box.scrollHeight; }
-              updateWordCount();
-            }
-          }
-          S.lastInterim = '';
-        }
+        if (token === S.recToken) flushInterim();
         if (S.recWanted && token === S.recToken) {
           S.recogRestarts = (S.recogRestarts || 0) + 1;
           if (S.recogRestarts > 120) {
@@ -2345,6 +2473,7 @@
      흐름 제어
      ========================================================== */
   function saveAnswer() {
+    flushInterim();
     const q = S.questions[S.idx];
     const text = ($('#answerBox').value || '').trim();
     const P = S.pause || {};
@@ -2415,6 +2544,7 @@
   }
 
   function finish() {
+    flushInterim();
     stopTimer();
     stopSpeech();
     stopRecording(true);
@@ -2483,13 +2613,21 @@
     }
 
     $('#answerBox').addEventListener('input', () => {
+      /* 직접 고쳐도 이후 음성인식이 그 뒤에 이어 붙는다 (예전엔 수정 후 인식이 버려졌다) */
       S.manualEdit = true;
+      S.recogText = $('#answerBox').value;
       updateWordCount();
     });
 
     $('#clearBtn').onclick = () => {
       $('#answerBox').value = '';
       S.recogText = '';
+      S.lastInterim = '';
+      S.sttLowSegs = [];
+      S.sttConf = [];
+      S.manualEdit = false;
+      paintInterim('');
+      paintSttReview();
       updateWordCount();
     };
 
@@ -2559,6 +2697,7 @@
     splitSents: splitSents, punctuateStt: punctuateStt, wordsIn: wordsIn, resetPause: resetPause,
     normalizeStt: normalizeStt, appendStt: appendStt, mergeInterimStt: mergeInterimStt,
     dedupeStt: dedupeStt, pickBestAlternative: pickBestAlternative, questionKeywords: questionKeywords,
+    sttNaturalScore: sttNaturalScore, sttKeywordScore: sttKeywordScore, flushInterim: flushInterim,
     sttSummary: sttSummary,
     LONG_PAUSE_MS: LONG_PAUSE_MS,
     buildExam: buildExam, surveyReady: surveyReady, surveyTopics: surveyTopics };

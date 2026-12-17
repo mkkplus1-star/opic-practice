@@ -340,14 +340,18 @@ gtag('event','affiliate_click',{link_url:h,page_path:location.pathname,link_text
           <div class="rec-row">
             <button class="btn btn-rec" id="recBtn"><span class="dot"></span> 녹음 시작</button>
             <span class="rec-time" id="recTime">00:00</span>
+            <span class="mic-level" id="micLevel" hidden aria-hidden="true"><i id="micLevelFill"></i></span>
             <audio id="recAudio" controls hidden></audio>
           </div>
           <label class="rec-opt"><input type="checkbox" id="optRecFile"> 녹음 파일도 저장 (끄면 음성인식만)</label>
           <p class="mic-note" id="micNote">버튼을 누르면 영어 음성인식이 시작되고, 말한 대로 답변이 채워집니다.</p>
           <a class="chrome-hint" id="openChrome" href="#" target="_blank" rel="noopener" hidden>🌐 크롬에서 열기 (인앱 브라우저는 마이크가 막혀 있습니다)</a>
 
+          <p class="stt-interim" id="sttInterim" hidden></p>
+
           <label class="sr-only" for="answerBox">내 답변</label>
           <textarea id="answerBox" class="answer-box" rows="9" placeholder="여기에 답변을 말하거나 입력하세요. (음성인식 지원 시 말하면 자동으로 채워집니다)"></textarea>
+          <div class="stt-review" id="sttReview" hidden></div>
 
           <div class="a-meta">
             <span id="wordCount">0 단어</span>
