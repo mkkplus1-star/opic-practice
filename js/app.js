@@ -2338,7 +2338,7 @@
     bar.innerHTML = `<b>OPIc 준비에 도움되는 책</b>
       <a href="https://link.coupang.com/a/i4L1LD8uxo" target="_blank" rel="sponsored noopener">시원스쿨 오픽 실전 모의고사 10회</a>
       <a href="https://link.coupang.com/a/i4L3cXMOce" target="_blank" rel="sponsored noopener">파고다 오픽의 신 IM2-AL</a>
-      <span class="aff-fine">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>`;
+      <span class="aff-fine">이 페이지의 링크로 구매해도 구매 가격에는 변동이 없으며, 판매자로부터 일정 수수료를 제공받습니다.</span>`;
   }
 
   /* ==========================================================
